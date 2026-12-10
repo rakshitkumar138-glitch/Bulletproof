@@ -3,7 +3,7 @@
   assign selected_variant = product.selected_or_first_available_variant
   assign model_url = section.settings.model_url
   if model_url == blank
-    assign model_url = 'multipress-v17.glb' | file_url
+    assign model_url = 'https://cdn.shopify.com/3d/models/7ed20e088a7718f6/Untitled123.glb'
   endif
 -%}
 {{ 'nautilus-xpload-configurator.css' | asset_url | stylesheet_tag }}
