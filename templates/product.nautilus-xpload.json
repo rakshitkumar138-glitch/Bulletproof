@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "nautilus-finish-test",
+      "settings": {
+        "model_url": ""
+      }
+    }
+  },
+  "order": ["main"]
+}
