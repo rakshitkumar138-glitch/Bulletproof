@@ -14448,10 +14448,21 @@ function Id(e) {
 			}), t.dispose();
 		}, new lu().setMeshoptDecoder(jd).load(e.dataset.model, ({ scene: t }) => {
 			if (y) {
-				if (t.traverse((e) => {
-					if (e.isMesh) for (let t of [].concat(e.material)) t.name === "Frame finish" && c.frame.add(t), t.name === "Matching upholstery" && c.fabric.add(t);
-				}), !c.frame.size || !c.fabric.size) a.textContent = "Incorrect model file: use Multi Press v17.";
-				else {
+				const modelMeshes = [], modelMaterials = [];
+				t.traverse((e) => {
+					if (e.isMesh) {
+						modelMeshes.push(e.name || "(unnamed mesh)");
+						for (let material of [].concat(e.material)) {
+							if (!material) continue;
+							modelMaterials.push(material.name || "(unnamed material)");
+							if (material.name === "Frame finish") c.frame.add(material);
+							if (material.name === "Matching upholstery") c.fabric.add(material);
+						}
+					}
+				});
+				if (!c.frame.size || !c.fabric.size) {
+					a.textContent = "GLB loaded, but required recolor materials were not found. Materials: " + [...new Set(modelMaterials)].join(", ") + ". Meshes: " + [...new Set(modelMeshes)].join(", ") + ".";
+				} else {
 					n.add(t), o.hidden = !1, e.querySelector(".nautilus-configurator__fallback")?.setAttribute("hidden", "");
 					for (let e of Object.keys(s)) p(e, s[e]);
 					a.textContent = "Drag to rotate · Scroll or pinch to zoom", _();
