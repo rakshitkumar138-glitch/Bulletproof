@@ -1,7 +1,7 @@
 {
   "sections": {
     "main": {
-      "type": "nautilus-finish-test",
+      "type": "nautilus-xpload-configurator",
       "settings": {
         "model_url": ""
       }
