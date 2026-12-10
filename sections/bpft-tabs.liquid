@@ -1,0 +1,848 @@
+{% liquid
+  assign has_tabs = false
+  for block in section.blocks
+    assign block_title = block.settings.title | default: block.settings.page.title
+    assign block_content = block.settings.page.content | default: block.settings.content
+    assign block_metafield_key = block.settings.metafield_key
+    assign block_html = blank
+    if block_metafield_key != blank
+      assign block_html = product.metafields.custom[block_metafield_key].value
+    endif
+
+    if block_title != blank and block_content != blank
+      assign has_tabs = true
+      break
+    endif
+
+    if block_title != blank and block_html != blank
+      assign has_tabs = true
+      break
+    endif
+  endfor
+%}
+
+{% if has_tabs %}
+  <section
+    id="bpft-tabs-{{ section.id }}"
+    class="bpft-tabs-section {{ section.settings.custom_class }}"
+    style="
+      --bpft-bg: {{ section.settings.section_bg }};
+      --bpft-tab-bg: {{ section.settings.tabs_bg }};
+      --bpft-tab-text: {{ section.settings.tab_text_color }};
+      --bpft-tab-active: {{ section.settings.tab_active_color }};
+      --bpft-tab-underline: {{ section.settings.tab_underline_color }};
+      --bpft-heading: {{ section.settings.heading_color }};
+      --bpft-text: {{ section.settings.text_color }};
+      --bpft-card-border: {{ section.settings.card_border_color }};
+      --bpft-card-bg: {{ section.settings.card_bg }};
+      --bpft-width: {% if section.settings.content_width == 'small' %}980px{% elsif section.settings.content_width == 'medium' %}1200px{% else %}1400px{% endif %};
+      --bpft-pt: {{ section.settings.padding_top }}px;
+      --bpft-pb: {{ section.settings.padding_bottom }}px;
+    "
+  >
+    <div class="bpft-tabs__container">
+      <div class="bpft-tabs" data-tabs-wrapper>
+
+        <div class="bpft-tabs__nav-wrap">
+          <div
+            class="bpft-tabs__nav"
+            role="tablist"
+            aria-label="{{ section.settings.tabs_label | escape }}"
+          >
+            {% assign tab_index = 0 %}
+
+            {% for block in section.blocks %}
+              {% liquid
+                assign title = block.settings.title | default: block.settings.page.title
+                assign content = block.settings.page.content | default: block.settings.content
+                assign metafield_key = block.settings.metafield_key
+                assign html_content = blank
+
+                if metafield_key != blank
+                  assign html_content = product.metafields.custom[metafield_key].value
+                endif
+              %}
+
+              {% if title != blank %}
+                {% if content != blank or html_content != blank %}
+                  <button
+                    type="button"
+                    id="bpft-tab-btn-{{ section.id }}-{{ block.id }}"
+                    class="bpft-tabs__button{% if tab_index == 0 %} is-active{% endif %}"
+                    role="tab"
+                    aria-selected="{% if tab_index == 0 %}true{% else %}false{% endif %}"
+                    aria-controls="bpft-tab-panel-{{ section.id }}-{{ block.id }}"
+                    tabindex="{% if tab_index == 0 %}0{% else %}-1{% endif %}"
+                    data-tab-button
+                    {{ block.shopify_attributes }}
+                  >
+                    {{ title | escape }}
+                  </button>
+
+                  {% assign tab_index = tab_index | plus: 1 %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="bpft-tabs__content">
+          {% assign panel_index = 0 %}
+
+          {% for block in section.blocks %}
+            {% liquid
+              assign title = block.settings.title | default: block.settings.page.title
+              assign content = block.settings.page.content | default: block.settings.content
+              assign metafield_key = block.settings.metafield_key
+              assign html_content = blank
+
+              if metafield_key != blank
+                assign html_content = product.metafields.custom[metafield_key].value
+              endif
+            %}
+
+            {% if title != blank %}
+              {% if content != blank or html_content != blank %}
+                <div
+                  id="bpft-tab-panel-{{ section.id }}-{{ block.id }}"
+                  class="bpft-tabs__panel{% if panel_index == 0 %} is-active{% endif %}"
+                  role="tabpanel"
+                  aria-labelledby="bpft-tab-btn-{{ section.id }}-{{ block.id }}"
+                  {% unless panel_index == 0 %}
+                    hidden
+                  {% endunless %}
+                  data-tab-panel
+                >
+                  <div class="bpft-tabs__prose rte">
+                    {% if html_content != blank %}
+                      {{ html_content }}
+                    {% else %}
+                      {{ content }}
+                    {% endif %}
+                  </div>
+                </div>
+
+                {% assign panel_index = panel_index | plus: 1 %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <div class="bpft-tabs__accordion">
+          {% for block in section.blocks %}
+            {% liquid
+              assign title = block.settings.title | default: block.settings.page.title
+              assign content = block.settings.page.content | default: block.settings.content
+              assign metafield_key = block.settings.metafield_key
+              assign html_content = blank
+
+              if metafield_key != blank
+                assign html_content = product.metafields.custom[metafield_key].value
+              endif
+            %}
+
+            {% if title != blank %}
+              {% if content != blank or html_content != blank %}
+                <details
+                  class="bpft-accordion__item"
+                  {% if forloop.first and section.settings.open_first_mobile %}
+                    open
+                  {% endif %}
+                >
+                  <summary
+                    class="bpft-accordion__summary"
+                    {{ block.shopify_attributes }}
+                  >
+                    <span>{{ title | escape }}</span>
+                    <span class="bpft-accordion__icon"></span>
+                  </summary>
+
+                  <div class="bpft-accordion__content rte">
+                    {% if html_content != blank %}
+                      {{ html_content }}
+                    {% else %}
+                      {{ content }}
+                    {% endif %}
+                  </div>
+                </details>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <style>
+    #bpft-tabs-{{ section.id }} {
+      background: var(--bpft-bg);
+      padding-top: var(--bpft-pt);
+      padding-bottom: var(--bpft-pb);
+      overflow-x: clip;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__container {
+      width: 100%;
+      box-sizing: border-box;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /*
+      DESKTOP TAB BAR
+
+      Breaks the black navigation bar outside of the Shopify/theme
+      content container so it can reach almost edge-to-edge.
+    */
+    #bpft-tabs-{{ section.id }} .bpft-tabs__nav-wrap {
+      width: 100%;
+      max-width: 1600px;
+      position: relative;
+      margin-right: 0;
+      margin-bottom: 42px;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__nav {
+      width: 100%;
+
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+
+      gap: 0;
+
+      background: var(--bpft-tab-bg);
+
+      border-radius: 4px;
+      overflow: hidden;
+
+      box-sizing: border-box;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__button {
+      appearance: none;
+
+      border: 0;
+
+      background: transparent;
+
+      color: var(--bpft-tab-text);
+
+      cursor: pointer;
+
+      padding: 14px 16px;
+
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.1;
+
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+
+      position: relative;
+
+      transition: color 0.2s ease;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__button:hover {
+      color: var(--bpft-tab-active);
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__button.is-active {
+      color: var(--bpft-tab-active);
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__button.is-active::after {
+      content: "";
+
+      position: absolute;
+
+      left: 16px;
+      right: 16px;
+      bottom: 0;
+
+      height: 3px;
+
+      background: var(--bpft-tab-underline);
+
+      border-radius: 2px 2px 0 0;
+    }
+
+    /*
+      CONTENT BELOW TABS
+
+      Content stays centered rather than stretching across
+      the entire browser.
+    */
+    #bpft-tabs-{{ section.id }} .bpft-tabs__content,
+    #bpft-tabs-{{ section.id }} .bpft-tabs__accordion {
+      width: 100%;
+
+      max-width: var(--bpft-width);
+
+      margin-left: auto;
+      margin-right: auto;
+
+      padding-left: 12px;
+      padding-right: 12px;
+
+      box-sizing: border-box;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__content {
+      display: block;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__panel {
+      color: var(--bpft-text);
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose {
+      max-width: 100%;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose h1,
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose h2,
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose h3,
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose h4,
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose h5,
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose h6 {
+      color: var(--bpft-heading);
+
+      margin: 0 0 22px;
+
+      line-height: 1.1;
+
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose h1 {
+      font-size: 44px;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose h2 {
+      font-size: 40px;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose h3 {
+      font-size: 34px;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose h4 {
+      font-size: 28px;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose p,
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose li {
+      color: var(--bpft-text);
+
+      font-size: 18px;
+      line-height: 1.7;
+
+      margin: 0 0 18px;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose ul,
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose ol {
+      margin: 0 0 22px 22px;
+      padding: 0;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose a {
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    /*
+      FEATURE GRID
+    */
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose .bpft-feature-grid {
+      display: grid;
+
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+
+      gap: 28px;
+
+      margin-top: 34px;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose .bpft-feature-card {
+      border: 1px solid var(--bpft-card-border);
+
+      background: var(--bpft-card-bg);
+
+      padding: 30px 28px;
+
+      min-height: 220px;
+
+      box-sizing: border-box;
+
+      border-radius: 4px;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose .bpft-feature-card h4,
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose .bpft-feature-card h5,
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose .bpft-feature-card h6 {
+      margin-bottom: 18px;
+
+      font-size: 18px;
+
+      color: var(--bpft-heading);
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-tabs__prose .bpft-feature-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    /*
+      MOBILE ACCORDION
+    */
+    #bpft-tabs-{{ section.id }} .bpft-tabs__accordion {
+      display: none;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-accordion__item {
+      border-top: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-accordion__item:last-child {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-accordion__summary {
+      list-style: none;
+
+      cursor: pointer;
+
+      padding: 18px 0;
+
+      font-size: 15px;
+      font-weight: 700;
+
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+
+      color: var(--bpft-heading);
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      gap: 16px;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-accordion__summary::-webkit-details-marker {
+      display: none;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-accordion__icon {
+      width: 14px;
+      height: 14px;
+
+      position: relative;
+
+      flex: 0 0 14px;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-accordion__icon::before,
+    #bpft-tabs-{{ section.id }} .bpft-accordion__icon::after {
+      content: "";
+
+      position: absolute;
+
+      background: currentColor;
+
+      left: 50%;
+      top: 50%;
+
+      transform: translate(-50%, -50%);
+
+      transition: transform 0.2s ease;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-accordion__icon::before {
+      width: 14px;
+      height: 2px;
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-accordion__icon::after {
+      width: 2px;
+      height: 14px;
+    }
+
+    #bpft-tabs-{{ section.id }} details[open] .bpft-accordion__icon::after {
+      transform: translate(-50%, -50%) scaleY(0);
+    }
+
+    #bpft-tabs-{{ section.id }} .bpft-accordion__content {
+      padding: 0 0 20px;
+
+      color: var(--bpft-text);
+    }
+
+    /*
+      MOBILE
+    */
+    @media screen and (max-width: 989px) {
+      #bpft-tabs-{{ section.id }} .bpft-tabs__nav-wrap,
+      #bpft-tabs-{{ section.id }} .bpft-tabs__content {
+        display: none;
+      }
+
+      #bpft-tabs-{{ section.id }} .bpft-tabs__accordion {
+        display: block;
+      }
+
+      #bpft-tabs-{{ section.id }} .bpft-tabs__container {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      #bpft-tabs-{{ section.id }} .bpft-tabs__accordion {
+        padding-left: 0;
+        padding-right: 0;
+      }
+
+      #bpft-tabs-{{ section.id }} .bpft-tabs__prose h1 {
+        font-size: 32px;
+      }
+
+      #bpft-tabs-{{ section.id }} .bpft-tabs__prose h2 {
+        font-size: 30px;
+      }
+
+      #bpft-tabs-{{ section.id }} .bpft-tabs__prose h3 {
+        font-size: 26px;
+      }
+
+      #bpft-tabs-{{ section.id }} .bpft-tabs__prose h4 {
+        font-size: 22px;
+      }
+
+      #bpft-tabs-{{ section.id }} .bpft-tabs__prose p,
+      #bpft-tabs-{{ section.id }} .bpft-tabs__prose li {
+        font-size: 16px;
+      }
+
+      #bpft-tabs-{{ section.id }} .bpft-tabs__prose .bpft-feature-grid {
+        grid-template-columns: 1fr;
+
+        gap: 18px;
+      }
+
+      #bpft-tabs-{{ section.id }} .bpft-tabs__prose .bpft-feature-card {
+        min-height: auto;
+
+        padding: 22px 20px;
+      }
+    }
+  </style>
+
+  <script>
+    (function() {
+      var section = document.getElementById('bpft-tabs-{{ section.id }}');
+
+      if (!section) return;
+
+      var buttons = section.querySelectorAll('[data-tab-button]');
+      var panels = section.querySelectorAll('[data-tab-panel]');
+
+      if (!buttons.length || !panels.length) return;
+
+      function activateTab(index) {
+        buttons.forEach(function(button, buttonIndex) {
+          var isActive = buttonIndex === index;
+
+          button.classList.toggle('is-active', isActive);
+
+          button.setAttribute(
+            'aria-selected',
+            isActive ? 'true' : 'false'
+          );
+
+          button.setAttribute(
+            'tabindex',
+            isActive ? '0' : '-1'
+          );
+        });
+
+        panels.forEach(function(panel, panelIndex) {
+          var isActive = panelIndex === index;
+
+          panel.classList.toggle('is-active', isActive);
+
+          if (isActive) {
+            panel.removeAttribute('hidden');
+          } else {
+            panel.setAttribute('hidden', 'hidden');
+          }
+        });
+      }
+
+      buttons.forEach(function(button, index) {
+        button.addEventListener('click', function() {
+          activateTab(index);
+        });
+
+        button.addEventListener('keydown', function(event) {
+          var newIndex = null;
+
+          if (event.key === 'ArrowRight') {
+            newIndex = (index + 1) % buttons.length;
+          } else if (event.key === 'ArrowLeft') {
+            newIndex = (index - 1 + buttons.length) % buttons.length;
+          } else if (event.key === 'Home') {
+            newIndex = 0;
+          } else if (event.key === 'End') {
+            newIndex = buttons.length - 1;
+          }
+
+          if (newIndex !== null) {
+            event.preventDefault();
+
+            activateTab(newIndex);
+
+            buttons[newIndex].focus();
+          }
+        });
+      });
+    })();
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "BPFT Tabs",
+  "tag": "section",
+  "class": "shopify-section-bpft-tabs",
+
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+
+  "max_blocks": 12,
+
+  "settings": [    
+    {
+      "type": "text",
+      "id": "custom_class",
+      "label": "Custom Class"
+    },
+    {
+      "type": "text",
+      "id": "tabs_label",
+      "label": "Tabs label",
+      "default": "Product information tabs"
+    },
+
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "Content width",
+
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+
+      "default": "large"
+    },
+
+    {
+      "type": "checkbox",
+      "id": "open_first_mobile",
+      "label": "Open first tab on mobile",
+      "default": true
+    },
+
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section background",
+      "default": "#f7f7f7"
+    },
+
+    {
+      "type": "color",
+      "id": "tabs_bg",
+      "label": "Tabs bar background",
+      "default": "#101010"
+    },
+
+    {
+      "type": "color",
+      "id": "tab_text_color",
+      "label": "Tab text color",
+      "default": "#8b8b8b"
+    },
+
+    {
+      "type": "color",
+      "id": "tab_active_color",
+      "label": "Active tab text color",
+      "default": "#ffffff"
+    },
+
+    {
+      "type": "color",
+      "id": "tab_underline_color",
+      "label": "Active underline color",
+      "default": "#e3342f"
+    },
+
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#121212"
+    },
+
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#6a6a6a"
+    },
+
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Card border color",
+      "default": "#dddddd"
+    },
+
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card background",
+      "default": "#ffffff"
+    }
+  ],
+
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Rich-text content",
+
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Tab 1"
+        },
+
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<h3>The perfect starting point</h3><p>Use this tab to share product details, compatibility, shipping, specs, or any custom product information.</p>"
+        },
+
+        {
+          "type": "page",
+          "id": "page",
+          "label": "Page",
+          "info": "If selected, this page content will replace the rich text content."
+        },
+
+        {
+          "type": "text",
+          "id": "metafield_key",
+          "label": "Metafield Key (overrides above)",
+          "info": "Enter the metafield key only. Example: tab_html_description. Namespace 'custom' is automatic."
+        }
+      ]
+    }
+  ],
+
+  "presets": [
+    {
+      "name": "BPFT Tabs",
+      "category": "Product",
+
+      "blocks": [
+        {
+          "type": "tab",
+
+          "settings": {
+            "title": "Description",
+            "content": "<h3>The perfect starting point</h3><p>Use this area to describe your product in detail. Add specifications, highlights, materials, care instructions, or anything else your customers should know.</p>"
+          }
+        },
+
+        {
+          "type": "tab",
+
+          "settings": {
+            "title": "Compatibility",
+            "content": "<p>Explain which models, sizes, or accessories this product works with.</p>"
+          }
+        },
+
+        {
+          "type": "tab",
+
+          "settings": {
+            "title": "In the Box",
+            "content": "<p>List exactly what customers receive with their purchase.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

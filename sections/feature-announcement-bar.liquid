@@ -1,0 +1,376 @@
+
+<div id="feature-bar-{{ section.id }}" class="feature-bar">
+  <div class="feature-bar__inner">
+
+    {% for block in section.blocks %}
+      <div class="feature-bar__item" {{ block.shopify_attributes }}>
+
+        {% if block.settings.text != blank %}
+          <p class="feature-bar__text">
+            {{ block.settings.text | escape }}
+          </p>
+        {% endif %}
+
+      </div>
+
+      {% unless forloop.last %}
+        <span class="feature-bar__separator" aria-hidden="true">
+          {{ section.settings.separator }}
+        </span>
+      {% endunless %}
+
+    {% endfor %}
+
+  </div>
+</div>
+
+
+{% style %}
+  #feature-bar-{{ section.id }} {
+    width: 100%;
+    background: {{ section.settings.bg_color }};
+    border-top: {{ section.settings.border_width }}px solid {{ section.settings.border_color }};
+    border-bottom: {{ section.settings.border_width }}px solid {{ section.settings.border_color }};
+    overflow: hidden;
+  }
+
+  #feature-bar-{{ section.id }} .feature-bar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: {{ section.settings.alignment }};
+    width: 100%;
+    max-width: {{ section.settings.max_width }}px;
+    margin: 0 auto;
+    padding: {{ section.settings.padding_y }}px {{ section.settings.padding_x }}px;
+  }
+
+  #feature-bar-{{ section.id }} .feature-bar__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    gap: {{ section.settings.item_gap }}px;
+    text-align: center;
+  }
+
+  #feature-bar-{{ section.id }} .feature-bar__text {
+    color: {{ section.settings.text_color }};
+    font-size: {{ section.settings.font_size }}px;
+    font-weight: {{ section.settings.font_weight }};
+    text-transform: {{ section.settings.text_transform }};
+    line-height: 1.3;
+    letter-spacing: {{ section.settings.letter_spacing }}px;
+    margin: 0;
+    font-family: var(--font-h1--family);
+  }
+
+  #feature-bar-{{ section.id }} .feature-bar__separator {
+    color: {{ section.settings.separator_color }};
+    font-size: {{ section.settings.separator_size }}px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin: 0 {{ section.settings.separator_spacing }}px;
+  }
+
+  @media screen and (max-width: 749px) {
+    #feature-bar-{{ section.id }} .feature-bar__inner {
+      justify-content: flex-start;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: {{ section.settings.mobile_padding_y }}px 15px;
+    }
+
+    #feature-bar-{{ section.id }} .feature-bar__inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    #feature-bar-{{ section.id }} .feature-bar__item {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    #feature-bar-{{ section.id }} .feature-bar__text {
+      font-size: {{ section.settings.mobile_font_size }}px;
+    }
+
+    #feature-bar-{{ section.id }} .feature-bar__separator {
+      font-size: {{ section.settings.mobile_separator_size }}px;
+    }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "Feature Announcement Bar",
+  "settings": [
+    {
+      "type": "header",
+      "content": "General Settings"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#222222"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border Color",
+      "default": "#D9D9D9"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "Border Width",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum Content Width",
+      "min": 800,
+      "max": 2000,
+      "step": 50,
+      "default": 1600
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "space-between",
+          "label": "Space Between"
+        },
+        {
+          "value": "flex-start",
+          "label": "Left"
+        }
+      ],
+      "default": "space-between"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Desktop Font Size",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "label": "Mobile Font Size",
+      "min": 9,
+      "max": 24,
+      "step": 1,
+      "default": 11
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font Weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Text Transform",
+      "options": [
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "Capitalize"
+        },
+        {
+          "value": "none",
+          "label": "Normal"
+        }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "letter_spacing",
+      "label": "Letter Spacing",
+      "min": 0,
+      "max": 3,
+      "step": 0.5,
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Star Separator"
+    },
+    {
+      "type": "text",
+      "id": "separator",
+      "label": "Separator Symbol",
+      "default": "✳"
+    },
+    {
+      "type": "color",
+      "id": "separator_color",
+      "label": "Separator Color",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "separator_size",
+      "label": "Desktop Separator Size",
+      "min": 12,
+      "max": 35,
+      "step": 1,
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_separator_size",
+      "label": "Mobile Separator Size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "separator_spacing",
+      "label": "Separator Spacing",
+      "min": 5,
+      "max": 40,
+      "step": 1,
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "item_gap",
+      "label": "Text Gap",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Desktop Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "label": "Vertical Padding",
+      "min": 5,
+      "max": 35,
+      "step": 1,
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "label": "Horizontal Padding",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Mobile Spacing"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_y",
+      "label": "Mobile Vertical Padding",
+      "min": 5,
+      "max": 25,
+      "step": 1,
+      "default": 12
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Feature Text",
+          "default": "All Steel Construction"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Feature Announcement Bar",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "text": "Patent-Pending Design"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "text": "All Steel Construction"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "text": "700 LB Tested Capacity"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "text": "Made For Your Rack"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

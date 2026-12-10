@@ -1,0 +1,284 @@
+{% doc %}
+  @prompt
+    Generate me a product tab section where each tab is connected to a metafield that displays the html from it., make each tab its own block.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-product-tab-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+  }
+
+  .ai-product-tab__button-{{ ai_gen_id }} {
+    background: none;
+    border: none;
+    padding: {{ block.settings.tab_padding }}px;
+    cursor: pointer;
+    font-size: {{ block.settings.tab_font_size }}px;
+    color: {{ block.settings.tab_text_color }};
+    border-bottom: {{ block.settings.tab_border_width }}px solid transparent;
+    transition: all 0.3s ease;
+    position: relative;
+    width: 100%;
+    text-align: left;
+  }
+
+  .ai-product-tab__button-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.tab_hover_color }};
+  }
+
+  .ai-product-tab__button-{{ ai_gen_id }}.active {
+    color: {{ block.settings.tab_active_color }};
+    border-bottom-color: {{ block.settings.tab_active_border_color }};
+  }
+
+  .ai-product-tab__content-{{ ai_gen_id }} {
+    display: none;
+    color: {{ block.settings.content_text_color }};
+    font-size: {{ block.settings.content_font_size }}px;
+    line-height: 1.6;
+    padding: {{ block.settings.content_padding }}px 0;
+  }
+
+  .ai-product-tab__content-{{ ai_gen_id }}.active {
+    display: block;
+  }
+
+  .ai-product-tab__empty-state-{{ ai_gen_id }} {
+    padding: 40px 20px;
+    text-align: center;
+    color: {{ block.settings.empty_state_color }};
+    font-style: italic;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-product-tab__button-{{ ai_gen_id }} {
+      font-size: {{ block.settings.tab_font_size | times: 0.9 }}px;
+      padding: {{ block.settings.tab_padding | times: 0.8 }}px;
+    }
+
+    .ai-product-tab__content-{{ ai_gen_id }} {
+      padding: {{ block.settings.content_padding | times: 0.7 }}px 0;
+    }
+  }
+{% endstyle %}
+
+<product-tab-{{ ai_gen_id }} 
+  class="ai-product-tab-{{ ai_gen_id }}" 
+  data-tab-id="{{ block.id }}"
+  {{ block.shopify_attributes }}
+>
+  {% liquid
+    assign tab_metafield = product.metafields[block.settings.metafield_namespace][block.settings.metafield_key]
+  %}
+
+  {% if tab_metafield != blank %}
+    <button
+      class="ai-product-tab__button-{{ ai_gen_id }}"
+      role="tab"
+      aria-selected="false"
+      aria-controls="ai-product-tab-content-{{ ai_gen_id }}"
+      data-tab-button
+    >
+      {{ block.settings.tab_title }}
+    </button>
+
+    <div
+      class="ai-product-tab__content-{{ ai_gen_id }}"
+      role="tabpanel"
+      id="ai-product-tab-content-{{ ai_gen_id }}"
+      data-tab-content
+    >
+      {{ tab_metafield }}
+    </div>
+  {% else %}
+    <div class="ai-product-tab__empty-state-{{ ai_gen_id }}">
+      Configure metafield namespace and key for "{{ block.settings.tab_title }}"
+    </div>
+  {% endif %}
+</product-tab-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ProductTab{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.tabButton = this.querySelector('[data-tab-button]');
+        this.tabContent = this.querySelector('[data-tab-content]');
+        
+        if (this.tabButton) {
+          this.setupEventListeners();
+          this.registerWithContainer();
+        }
+      }
+
+      setupEventListeners() {
+        this.tabButton.addEventListener('click', () => {
+          this.activateTab();
+        });
+      }
+
+      registerWithContainer() {
+        const container = this.closest('[data-product-tabs-container]');
+        if (container && container.registerTab) {
+          container.registerTab(this);
+        }
+      }
+
+      activateTab() {
+        const container = this.closest('[data-product-tabs-container]');
+        if (container && container.activateTab) {
+          container.activateTab(this.dataset.tabId);
+        }
+      }
+
+      setActive(isActive) {
+        if (this.tabButton && this.tabContent) {
+          this.tabButton.classList.toggle('active', isActive);
+          this.tabButton.setAttribute('aria-selected', isActive);
+          this.tabContent.classList.toggle('active', isActive);
+        }
+      }
+    }
+
+    customElements.define('product-tab-{{ ai_gen_id }}', ProductTab{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product tab",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Tab content"
+    },
+    {
+      "type": "text",
+      "id": "tab_title",
+      "label": "Tab title",
+      "default": "Tab"
+    },
+    {
+      "type": "text",
+      "id": "metafield_namespace",
+      "label": "Metafield namespace",
+      "default": "custom"
+    },
+    {
+      "type": "text",
+      "id": "metafield_key",
+      "label": "Metafield key",
+      "default": "tab_content"
+    },
+    {
+      "type": "header",
+      "content": "Tab style"
+    },
+    {
+      "type": "range",
+      "id": "tab_padding",
+      "label": "Tab padding",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "tab_font_size",
+      "label": "Tab font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "tab_border_width",
+      "label": "Tab border width",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "header",
+      "content": "Content style"
+    },
+    {
+      "type": "range",
+      "id": "content_padding",
+      "label": "Content padding",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "content_font_size",
+      "label": "Content font size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "tab_text_color",
+      "label": "Tab text",
+      "default": "#737373"
+    },
+    {
+      "type": "color",
+      "id": "tab_hover_color",
+      "label": "Tab hover",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "tab_active_color",
+      "label": "Tab active text",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "tab_active_border_color",
+      "label": "Tab active border",
+      "default": "#dc2828"
+    },
+    {
+      "type": "color",
+      "id": "content_text_color",
+      "label": "Content text",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "empty_state_color",
+      "label": "Empty state text",
+      "default": "#999999"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product tab"
+    }
+  ]
+}
+{% endschema %}

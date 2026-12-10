@@ -1,0 +1,1041 @@
+{% comment %}
+  ╔══════════════════════════════════════════════════════════════╗
+  ║  BPFE TRUST BADGES BAR — Horizon-native custom section      ║
+  ║  Responsive icon/image + title + description badges        ║
+  ║  Uses Horizon-style section wrappers and color scheme      ║
+  ╚══════════════════════════════════════════════════════════════╝
+{% endcomment %}
+
+{%- liquid
+  assign section_width_class = ''
+  if section.settings.section_width == 'full'
+    assign section_width_class = 'section--full-width'
+  else
+    assign section_width_class = 'section--page-width'
+  endif
+
+  assign border_class = ''
+  if section.settings.borders == 'solid'
+    assign border_class = 'section--bordered'
+  endif
+
+  assign border_alpha = section.settings.border_opacity | divided_by: 100.0
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --badge-icon-size: {{ section.settings.icon_size }}px;
+    --badge-gap: {{ section.settings.badge_gap }}px;
+    --badge-divider-color: {{ section.settings.divider_color }};
+    --badge-corner-radius: {{ section.settings.corner_radius }}px;
+
+    --border-width: {{ section.settings.border_thickness }}px;
+    --border-style: solid;
+    --border-radius: {{ section.settings.corner_radius }}px;
+    --border-color: {{ section.settings.border_color | color_modify: 'alpha', border_alpha }};
+  }
+{%- endstyle -%}
+
+<style>
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'badge' -%}
+      {%- liquid
+        assign title_font = block.settings.title_font
+        assign title_size = block.settings.title_size
+        assign title_color = block.settings.title_color
+        assign title_bg = block.settings.title_background
+        assign title_case = block.settings.title_case
+
+        assign desc_font = block.settings.desc_font
+        assign desc_size = block.settings.desc_size
+        assign desc_color = block.settings.desc_color
+        assign desc_bg = block.settings.desc_background
+        assign desc_case = block.settings.desc_case
+
+        case block.settings.title_line_height
+          when 'tight'
+            assign title_lh_val = '1.1'
+          when 'loose'
+            assign title_lh_val = '1.6'
+          else
+            assign title_lh_val = '1.3'
+        endcase
+
+        case block.settings.title_letter_spacing
+          when 'tight'
+            assign title_ls_val = '-0.04em'
+          when 'loose'
+            assign title_ls_val = '0.08em'
+          else
+            assign title_ls_val = '0em'
+        endcase
+
+        case block.settings.desc_line_height
+          when 'tight'
+            assign desc_lh_val = '1.1'
+          when 'loose'
+            assign desc_lh_val = '1.7'
+          else
+            assign desc_lh_val = '1.45'
+        endcase
+
+        case block.settings.desc_letter_spacing
+          when 'tight'
+            assign desc_ls_val = '-0.04em'
+          when 'loose'
+            assign desc_ls_val = '0.08em'
+          else
+            assign desc_ls_val = '0em'
+        endcase
+      -%}
+
+      #shopify-section-{{ section.id }} .trust-badge[data-block-id="{{ block.id }}"] {
+        --badge-padding-top: {{ block.settings.badge_padding_top }}px;
+        --badge-padding-bottom: {{ block.settings.badge_padding_bottom }}px;
+        --badge-padding-left: {{ block.settings.badge_padding_left }}px;
+        --badge-padding-right: {{ block.settings.badge_padding_right }}px;
+      }
+
+      #shopify-section-{{ section.id }} .trust-badge[data-block-id="{{ block.id }}"] .trust-badge__title {
+        {%- if title_font == 'body' -%}
+          font-family: var(--font-body-family);
+          font-style: var(--font-body-style);
+          font-weight: var(--font-body-weight);
+        {%- elsif title_font == 'heading' -%}
+          font-family: var(--font-heading-family);
+          font-style: var(--font-heading-style);
+          font-weight: var(--font-subheading--weight);
+        {%- elsif title_font == 'accent' -%}
+          font-family: var(--font-accent-family, var(--font-heading-family));
+          font-style: var(--font-accent-style, italic);
+        {%- else -%}
+          font-family: var(--font-heading-family);
+          font-style: var(--font-heading-style);
+          font-weight: 600;
+        {%- endif -%}
+        font-size: {{ title_size }}px;
+        line-height: {{ title_lh_val }};
+        letter-spacing: {{ title_ls_val }};
+        text-transform: {{ title_case }};
+        {%- if title_color == 'heading' -%}
+          color: var(--color-foreground-heading);
+        {%- elsif title_color == 'link' -%}
+          color: var(--color-link, var(--color-foreground));
+        {%- else -%}
+          color: var(--color-foreground-heading);
+        {%- endif -%}
+        {%- if title_bg -%}
+          padding: 2px 5px;
+          border-radius: 3px;
+          display: inline-block;
+        {%- endif -%}
+      }
+
+      #shopify-section-{{ section.id }} .trust-badge[data-block-id="{{ block.id }}"] .trust-badge__description {
+        {%- if desc_font == 'subheading' -%}
+          font-family: var(--font-heading-family);
+          font-style: var(--font-heading-style);
+          font-weight: 600;
+        {%- elsif desc_font == 'heading' -%}
+          font-family: var(--font-heading-family);
+          font-style: var(--font-heading-style);
+          font-weight: var(--font-heading-weight);
+        {%- elsif desc_font == 'accent' -%}
+          font-family: var(--font-accent-family, var(--font-heading-family));
+          font-style: var(--font-accent-style, italic);
+        {%- else -%}
+          font-family: var(--font-body-family);
+          font-style: var(--font-body-style);
+          font-weight: var(--font-body-weight);
+        {%- endif -%}
+        font-size: {{ desc_size }}px;
+        line-height: {{ desc_lh_val }};
+        letter-spacing: {{ desc_ls_val }};
+        text-transform: {{ desc_case }};
+        {%- if desc_color == 'heading' -%}
+          color: rgba(var(--color-foreground), 1);
+        {%- elsif desc_color == 'link' -%}
+          color: rgba(var(--color-link, var(--color-foreground)), 1);
+        {%- else -%}
+          color: rgba(var(--color-foreground), 0.65);
+        {%- endif -%}
+        {%- if desc_bg -%}
+          background-color: rgba(var(--color-foreground), 0.06);
+          padding: 2px 5px;
+          border-radius: 3px;
+          display: inline-block;
+        {%- endif -%}
+      }
+    {%- endif -%}
+  {%- endfor -%}
+</style>
+
+<div class="section-background {{ border_class }} color-{{ section.settings.color_scheme }}"></div>
+
+<div
+  class="section {{ section_width_class }}  color-{{ section.settings.color_scheme }}"
+  data-section-id="{{ section.id }}"
+  data-section-type="trust-badges"
+  style="
+    padding-top: var(--section-padding-top);
+    padding-bottom: var(--section-padding-bottom);
+    border-radius: var(--badge-corner-radius);
+    overflow: hidden;
+  "
+>
+  {%- if section.settings.background_overlay -%}
+    <div class="section__overlay" aria-hidden="true"></div>
+  {%- endif -%}
+
+  <div
+    class="trust-badges-bar trust-badges-bar--{{ section.settings.layout_style }}"
+    id="TrustBadgesBar-{{ section.id }}"
+    role="region"
+    aria-label="{{ section.settings.section_aria_label | default: 'Trust badges' }}"
+  >
+    <div
+      class="trust-badges-bar__inner-wrap{% if section.settings.section_height != 'auto' %} trust-badges-bar__inner-wrap--fixed{% endif %}"
+      {% if section.settings.section_height != 'auto' %}
+        style="min-height: {{ section.settings.section_height }}px;"
+      {% endif %}
+    >
+      <ul
+        class="trust-badges-bar__list"
+        role="list"
+        style="--badge-columns: {{ section.blocks.size }};"
+      >
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'badge' -%}
+            <li
+              class="trust-badge{% if section.settings.show_dividers and forloop.last == false %} trust-badge--divider{% endif %}"
+              data-block-id="{{ block.id }}"
+              {{ block.shopify_attributes }}
+            >
+              <div class="trust-badge__cell">
+                {%- if block.settings.badge_image != blank -%}
+                  <div class="trust-badge__icon trust-badge__icon--image">
+                    {{
+                      block.settings.badge_image
+                      | image_url: width: 96
+                      | image_tag:
+                        loading: 'lazy',
+                        width: block.settings.icon_size_override,
+                        height: block.settings.icon_size_override,
+                        alt: block.settings.badge_title,
+                        class: 'trust-badge__img'
+                    }}
+                  </div>
+                {%- elsif block.settings.badge_icon != blank -%}
+                  <div class="trust-badge__icon trust-badge__icon--svg" aria-hidden="true">
+                    {%- case block.settings.badge_icon -%}
+                      {%- when 'flag' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                      {%- when 'award' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+                      {%- when 'trophy' -%}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trophy w-4 h-4 sm:w-5 sm:h-5 text-foreground flex-shrink-0"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+                      {%- when 'shield' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                      {%- when 'shield-check' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                      {%- when 'users' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                      {%- when 'star' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                      {%- when 'check-circle' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                      {%- when 'truck' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                      {%- when 'package' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                      {%- when 'lock' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      {%- when 'heart' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                      {%- when 'globe' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                      {%- when 'leaf' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22 16 8"/><path d="M3.5 12.5A12 12 0 0 1 22 2c0 6-6 8-6 14H8"/></svg>
+                      {%- when 'zap' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                      {%- when 'tool' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                      {%- else -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    {%- endcase -%}
+                  </div>
+                {%- endif -%}
+
+                <div class="trust-badge__content">
+                  {%- if block.settings.badge_title != blank -%}
+                    <p class="trust-badge__title">{{ block.settings.badge_title }}</p>
+                  {%- endif -%}
+                  {%- if block.settings.badge_description != blank -%}
+                    <p class="trust-badge__description">{{ block.settings.badge_description }}</p>
+                  {%- endif -%}
+                </div>
+              </div>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  #shopify-section-{{ section.id }} {
+    position: relative;
+  }
+
+  #shopify-section-{{ section.id }} .section-background {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #shopify-section-{{ section.id }} .section {
+    position: relative;
+    z-index: 1;
+  }
+
+  #shopify-section-{{ section.id }} .section--page-width {
+    max-width: var(--page-width);
+    margin-inline: auto;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+  }
+
+  #shopify-section-{{ section.id }} .section--full-width {
+    max-width: 100%;
+    padding-inline: 0;
+  }
+
+  #shopify-section-{{ section.id }} .section--bordered {
+    border-top-width: var(--border-width);
+    border-bottom-width: var(--border-width);
+    border-left-width: 0;
+    border-right-width: 0;
+    border-style: var(--border-style);
+    border-color: var(--border-color);
+    border-radius: var(--border-radius);
+  }
+
+  #shopify-section-{{ section.id }} .section__overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(var(--color-background, 255 255 255), 0.55);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  #shopify-section-{{ section.id }} .trust-badges-bar {
+    position: relative;
+    z-index: 2;
+  }
+
+  #shopify-section-{{ section.id }} .trust-badges-bar__inner-wrap {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  #shopify-section-{{ section.id }} .trust-badges-bar__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--badge-columns, 5), minmax(0, 1fr));
+    width: 100%;
+    align-items: stretch;
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding-top: var(--badge-padding-top, 8px);
+    padding-bottom: var(--badge-padding-bottom, 8px);
+    padding-left: var(--badge-padding-left, 20px);
+    padding-right: var(--badge-padding-right, 20px);
+    min-width: 0;
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge:first-child {
+    padding-left: var(--badge-padding-left, 0);
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge:last-child {
+    padding-right: var(--badge-padding-right, 0);
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge--divider::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--badge-divider-color, rgba(var(--color-foreground, 26 26 26), 0.15));
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge__cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #shopify-section-{{ section.id }} .trust-badges-bar--stacked .trust-badge__cell {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  #shopify-section-{{ section.id }} .trust-badges-bar--centered .trust-badge__cell {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge__icon {
+    flex-shrink: 0;
+    width: var(--badge-icon-size, 28px);
+    height: var(--badge-icon-size, 28px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-foreground-heading);
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge__icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge__content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge__title {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-heading-family, inherit);
+    font-style: var(--font-heading-style, normal);
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge__description {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-body-family, inherit);
+  }
+
+  @media screen and (max-width: 1100px) {
+    #shopify-section-{{ section.id }} .trust-badges-bar__list {
+      grid-template-columns: repeat(min(var(--badge-columns, 5), 3), minmax(0, 1fr));
+    }
+
+    #shopify-section-{{ section.id }} .trust-badge {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding-top: var(--badge-padding-top, 8px);
+    padding-bottom: var(--badge-padding-bottom, 8px);
+    padding-left: var(--badge-padding-left, 20px);
+    padding-right: var(--badge-padding-right, 20px);
+    min-width: 0;
+    border-bottom: 1px solid #dedede;
+}
+  }
+
+  @media screen and (max-width: 900px) {
+    #shopify-section-{{ section.id }} .trust-badges-bar__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #shopify-section-{{ section.id }} .trust-badge--divider::after {
+      display: none;
+    }
+
+    #shopify-section-{{ section.id }} .trust-badge {
+      padding-inline: 12px;
+    }
+
+    #shopify-section-{{ section.id }} .trust-badge:first-child,
+    #shopify-section-{{ section.id }} .trust-badge:last-child {
+      padding-inline: 12px;
+    }
+    #shopify-section-{{ section.id }} .trust-badges-bar__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge--divider::after {
+    display: none;
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge {
+    padding-inline: 12px;
+    border-bottom: 1px solid var(--badge-divider-color, #dedede);
+  }
+
+  #shopify-section-{{ section.id }} .trust-badge:nth-child(odd) {
+    border-right: 1px solid var(--badge-divider-color, #dedede);
+  }
+  }
+
+  @media screen and (max-width: 640px) {
+    #shopify-section-{{ section.id }} .trust-badges-bar__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /*@media screen and (max-width: 480px) {
+    #shopify-section-{{ section.id }} .trust-badges-bar__list {
+      grid-template-columns: 1fr;
+    }
+  */
+
+@media screen and (max-width: 480px) {
+    #shopify-section-{{ section.id }} .trust-badges-bar__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #shopify-section-{{ section.id }} .trust-badge:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      max-width: 50%;
+      margin-inline: auto;
+    }
+
+    #shopify-section-{{ section.id }} .trust-badge:last-child {
+      border-bottom: none;
+    }
+
+    #shopify-section-{{ section.id }} .trust-badge {
+      padding-top: 14px;
+      padding-bottom: 14px;
+      border-left: none;
+      border-right: none !important;
+      border-bottom: 1px solid var(--badge-divider-color, #dedede);
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "BPFE Trust Badges Bar",
+  "tag": "section",
+  "class": "section-trust-badges",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Size"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        { "value": "page", "label": "Page" },
+        { "value": "full", "label": "Full" }
+      ],
+      "default": "page"
+    },
+    {
+      "type": "select",
+      "id": "section_height",
+      "label": "Height",
+      "options": [
+        { "value": "auto", "label": "Auto" },
+        { "value": "60", "label": "Small" },
+        { "value": "80", "label": "Medium" },
+        { "value": "100", "label": "Large" },
+        { "value": "120", "label": "Extra large" }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "borders",
+      "label": "Borders",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "solid", "label": "Solid" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "range",
+      "id": "border_thickness",
+      "label": "Border thickness",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "border_opacity",
+      "label": "Border opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "background_overlay",
+      "label": "Background overlay",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Badge layout"
+    },
+    {
+      "type": "select",
+      "id": "layout_style",
+      "label": "Icon & text layout",
+      "options": [
+        { "value": "inline", "label": "Inline (icon left)" },
+        { "value": "stacked", "label": "Stacked (icon above)" },
+        { "value": "centered", "label": "Centered" }
+      ],
+      "default": "inline"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dividers",
+      "label": "Show dividers between badges",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider color",
+      "default": "#dedede"
+    },
+    {
+      "type": "range",
+      "id": "badge_gap",
+      "label": "Spacing between badges",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Icon"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Default icon size",
+      "min": 16,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "Accessibility"
+    },
+    {
+      "type": "text",
+      "id": "section_aria_label",
+      "label": "Section aria-label",
+      "default": "Why shop with us"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Badge",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Icon or image"
+        },
+        {
+          "type": "select",
+          "id": "badge_icon",
+          "label": "SVG icon",
+          "info": "Upload a custom image below to override.",
+          "options": [
+            { "value": "flag", "label": "Flag — origin / USA" },
+            { "value": "award", "label": "Award / medal" },
+            { "value": "trophy", "label": "Trophy" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "shield-check", "label": "Shield check" },
+            { "value": "users", "label": "Users / community" },
+            { "value": "star", "label": "Star" },
+            { "value": "check-circle", "label": "Check circle" },
+            { "value": "truck", "label": "Truck / shipping" },
+            { "value": "package", "label": "Package" },
+            { "value": "lock", "label": "Lock / secure" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "globe", "label": "Globe" },
+            { "value": "leaf", "label": "Leaf / eco" },
+            { "value": "zap", "label": "Zap / speed" },
+            { "value": "tool", "label": "Tool / built" }
+          ],
+          "default": "shield-check"
+        },
+        {
+          "type": "image_picker",
+          "id": "badge_image",
+          "label": "Custom image icon",
+          "info": "Overrides SVG. Use square transparent PNG, min 80×80 px."
+        },
+        {
+          "type": "range",
+          "id": "icon_size_override",
+          "label": "Icon size override",
+          "info": "Overrides section default for this badge only.",
+          "min": 16,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "default": 28
+        },
+        {
+          "type": "header",
+          "content": "Title"
+        },
+        {
+          "type": "text",
+          "id": "badge_title",
+          "label": "Title text",
+          "default": "Designed & Tested in the USA"
+        },
+        {
+          "type": "header",
+          "content": "Title — Layout"
+        },
+        {
+          "type": "select",
+          "id": "title_font",
+          "label": "Font",
+          "options": [
+            { "value": "body", "label": "Body" },
+            { "value": "subheading", "label": "Subheading" },
+            { "value": "heading", "label": "Heading" },
+            { "value": "accent", "label": "Accent" }
+          ],
+          "default": "subheading"
+        },
+        {
+          "type": "range",
+          "id": "title_size",
+          "label": "Size",
+          "min": 10,
+          "max": 32,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "select",
+          "id": "title_line_height",
+          "label": "Line height",
+          "options": [
+            { "value": "tight", "label": "Tight" },
+            { "value": "normal", "label": "Normal" },
+            { "value": "loose", "label": "Loose" }
+          ],
+          "default": "normal"
+        },
+        {
+          "type": "select",
+          "id": "title_letter_spacing",
+          "label": "Letter spacing",
+          "options": [
+            { "value": "tight", "label": "Tight" },
+            { "value": "normal", "label": "Normal" },
+            { "value": "loose", "label": "Loose" }
+          ],
+          "default": "normal"
+        },
+        {
+          "type": "select",
+          "id": "title_case",
+          "label": "Case",
+          "options": [
+            { "value": "none", "label": "Default" },
+            { "value": "uppercase", "label": "Uppercase" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "select",
+          "id": "title_color",
+          "label": "Color",
+          "options": [
+            { "value": "text", "label": "Text" },
+            { "value": "heading", "label": "Heading" },
+            { "value": "link", "label": "Link" }
+          ],
+          "default": "heading"
+        },
+        {
+          "type": "checkbox",
+          "id": "title_background",
+          "label": "Background",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Description"
+        },
+        {
+          "type": "text",
+          "id": "badge_description",
+          "label": "Description text",
+          "default": "Engineered with American precision"
+        },
+        {
+          "type": "header",
+          "content": "Description — Layout"
+        },
+        {
+          "type": "select",
+          "id": "desc_font",
+          "label": "Font",
+          "options": [
+            { "value": "body", "label": "Body" },
+            { "value": "subheading", "label": "Subheading" },
+            { "value": "heading", "label": "Heading" },
+            { "value": "accent", "label": "Accent" }
+          ],
+          "default": "body"
+        },
+        {
+          "type": "range",
+          "id": "desc_size",
+          "label": "Size",
+          "min": 9,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "select",
+          "id": "desc_line_height",
+          "label": "Line height",
+          "options": [
+            { "value": "tight", "label": "Tight" },
+            { "value": "normal", "label": "Normal" },
+            { "value": "loose", "label": "Loose" }
+          ],
+          "default": "normal"
+        },
+        {
+          "type": "select",
+          "id": "desc_letter_spacing",
+          "label": "Letter spacing",
+          "options": [
+            { "value": "tight", "label": "Tight" },
+            { "value": "normal", "label": "Normal" },
+            { "value": "loose", "label": "Loose" }
+          ],
+          "default": "normal"
+        },
+        {
+          "type": "select",
+          "id": "desc_case",
+          "label": "Case",
+          "options": [
+            { "value": "none", "label": "Default" },
+            { "value": "uppercase", "label": "Uppercase" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "select",
+          "id": "desc_color",
+          "label": "Color",
+          "options": [
+            { "value": "text", "label": "Text" },
+            { "value": "heading", "label": "Heading" },
+            { "value": "link", "label": "Link" }
+          ],
+          "default": "text"
+        },
+        {
+          "type": "checkbox",
+          "id": "desc_background",
+          "label": "Background",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "badge_padding_top",
+          "label": "Padding top",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "badge_padding_bottom",
+          "label": "Padding bottom",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "badge_padding_left",
+          "label": "Padding left",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "default": 20
+        },
+        {
+          "type": "range",
+          "id": "badge_padding_right",
+          "label": "Padding right",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "default": 20
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "BPFE Trust Badges Bar",
+      "category": "Promotional",
+      "blocks": [
+        {
+          "type": "badge",
+          "settings": {
+            "badge_icon": "flag",
+            "badge_title": "Designed & Tested in the USA",
+            "badge_description": "Engineered with American precision"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "badge_icon": "award",
+            "badge_title": "60+ Patents",
+            "badge_description": "Industry-leading innovation"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "badge_icon": "trophy",
+            "badge_title": "Commercial Grade",
+            "badge_description": "Same quality, fraction of the cost"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "badge_icon": "shield-check",
+            "badge_title": "Built by a WBFF Pro",
+            "badge_description": "Designed by a world-ranked athlete"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "badge_icon": "users",
+            "badge_title": "Built with Community",
+            "badge_description": "Designed with real athlete feedback"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

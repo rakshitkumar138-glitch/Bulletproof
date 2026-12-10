@@ -1,0 +1,423 @@
+{%- comment -%}
+  VTS FAQ section
+  Save as: sections/vts-faq.liquid
+
+  - Left: eyebrow, heading, description and a call-to-action link.
+  - Right: accordion. Every question/answer is a block (add, remove, reorder in the editor).
+  - Optional: only one open at a time, first item open by default, FAQ schema (JSON-LD) for Google.
+{%- endcomment -%}
+
+{%- liquid
+  assign uid = 'vts-faq-' | append: section.id
+-%}
+
+<style>
+  {{ section.settings.heading_font | font_face: font_display: 'swap' }}
+  {{ section.settings.body_font | font_face: font_display: 'swap' }}
+
+  #{{ uid }} {
+    --f-bg: {{ section.settings.bg_color }};
+    --f-text: {{ section.settings.text_color }};
+    --f-muted: {{ section.settings.muted_color }};
+    --f-accent: {{ section.settings.accent_color }};
+    --f-line: {{ section.settings.line_color }};
+    --f-cols: {{ section.settings.columns }};
+    --f-gap: {{ section.settings.gap }}px;
+    --f-max: {{ section.settings.page_width }}px;
+    --f-q: {{ section.settings.question_size }}px;
+    --f-head-font: {{ section.settings.heading_font.family }}, {{ section.settings.heading_font.fallback_families }};
+    --f-body-font: {{ section.settings.body_font.family }}, {{ section.settings.body_font.fallback_families }};
+    background: var(--f-bg);
+    color: var(--f-text);
+    font-family: var(--f-body-font);
+    padding: {{ section.settings.padding_top }}px 24px {{ section.settings.padding_bottom }}px;
+  }
+  #{{ uid }} *, #{{ uid }} *::before, #{{ uid }} *::after { box-sizing: border-box; }
+  #{{ uid }} button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  #{{ uid }} button:focus-visible, #{{ uid }} a:focus-visible { outline: 2px solid var(--f-accent); outline-offset: 4px; }
+
+  #{{ uid }} .vf__inner {
+    max-width: var(--f-max); margin: 0 auto;
+    display: grid; grid-template-columns: var(--f-cols); gap: var(--f-gap); align-items: start;
+  }
+
+  /* Left */
+  #{{ uid }} .vf__intro { {% if section.settings.sticky_intro %}position: sticky; top: 110px;{% endif %} }
+  #{{ uid }} .vf__eyebrow { color: var(--f-accent); font-size: 14px; font-weight: 600; text-transform: uppercase; margin: 0 0 10px; }
+  #{{ uid }} .vf__heading {
+    font-family: var(--f-head-font); font-weight: 400; text-transform: uppercase;
+    font-size: clamp(38px, 4.6vw, {{ section.settings.heading_size }}px); line-height: 1; margin: 0 0 24px;
+  }
+  #{{ uid }} .vf__desc { color: var(--f-muted); font-size: 17px; line-height: 1.5; max-width: 540px; }
+  #{{ uid }} .vf__desc p { margin: 0 0 .75em; }
+  #{{ uid }} .vf__desc p:last-child { margin-bottom: 0; }
+  #{{ uid }} .vf__cta {
+    display: inline-block; margin-top: 32px; color: var(--f-accent); text-decoration: none;
+    font-size: clamp(20px, 2vw, {{ section.settings.button_size }}px); font-weight: 600; text-transform: uppercase;
+    border-bottom: 2px solid currentColor; line-height: 1.15; padding-bottom: 1px;
+    transition: opacity .2s;
+  }
+  #{{ uid }} .vf__cta:hover { opacity: .75; }
+
+  /* Accordion */
+  #{{ uid }} .vf__list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--f-line); }
+  #{{ uid }} .vf__item { border-top: 1px solid var(--f-line); }
+  #{{ uid }} .vf__q { margin: 0; font: inherit; }
+  #{{ uid }} .vf__btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    padding: 24px 0; font-size: var(--f-q); font-weight: 600; line-height: 1.25;
+  }
+  #{{ uid }} .vf__icon { position: relative; flex: none; width: 16px; height: 16px; color: var(--f-accent); }
+  #{{ uid }} .vf__icon::before, #{{ uid }} .vf__icon::after {
+    content: ""; position: absolute; background: currentColor; border-radius: 1px; transition: transform .25s ease;
+  }
+  #{{ uid }} .vf__icon::before { left: 0; right: 0; top: 7px; height: 2px; }
+  #{{ uid }} .vf__icon::after { top: 0; bottom: 0; left: 7px; width: 2px; }
+  #{{ uid }} .vf__item.is-open .vf__icon::after { transform: scaleY(0); }
+  {% if section.settings.icon_style == 'chevron' %}
+  #{{ uid }} .vf__icon::before, #{{ uid }} .vf__icon::after { display: none; }
+  #{{ uid }} .vf__icon { border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; width: 11px; height: 11px; transform: rotate(45deg); margin-right: 3px; transition: transform .25s ease; }
+  #{{ uid }} .vf__item.is-open .vf__icon { transform: rotate(-135deg); }
+  {% endif %}
+
+  #{{ uid }} .vf__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease, visibility 0s .3s; visibility: hidden; }
+  #{{ uid }} .vf__item.is-open .vf__panel { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .3s ease, visibility 0s 0s; }
+  #{{ uid }} .vf__panel-inner { overflow: hidden; min-height: 0; }
+  #{{ uid }} .vf__answer { color: var(--f-muted); font-size: 17px; line-height: 1.5; max-width: 92%; padding: 0 0 28px; }
+  #{{ uid }} .vf__answer p { margin: 0 0 .8em; }
+  #{{ uid }} .vf__answer p:last-child { margin-bottom: 0; }
+  #{{ uid }} .vf__answer a { color: var(--f-accent); }
+
+  @media (max-width: 899px) {
+    #{{ uid }} { padding-left: 16px; padding-right: 16px; }
+    #{{ uid }} .vf__inner { grid-template-columns: 1fr; gap: 32px; }
+    #{{ uid }} .vf__intro { position: static; }
+    #{{ uid }} .vf__btn { padding: 20px 0; font-size: min(var(--f-q), 20px); }
+    #{{ uid }} .vf__answer { max-width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #{{ uid }} * { transition: none !important; }
+  }
+</style>
+
+<noscript>
+  <style>
+    #{{ uid }} .vf__panel { grid-template-rows: 1fr; visibility: visible; }
+    #{{ uid }} .vf__icon { display: none; }
+  </style>
+</noscript>
+
+<section id="{{ uid }}" class="vf" data-multiple="{{ section.settings.allow_multiple }}">
+   <div class="section--page-width">
+  <div class="vf__inner">
+    <div class="vf__intro">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="vf__eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="vf__heading">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.description != blank -%}
+        <div class="vf__desc">{{ section.settings.description }}</div>
+      {%- endif -%}
+      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+        <a
+          class="vf__cta"
+          href="{{ section.settings.button_link }}"
+          {% if section.settings.button_new_tab %}
+            target="_blank" rel="noopener"
+          {% endif %}
+        >
+          {{- section.settings.button_label -}}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <ul class="vf__list" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign is_open = false
+          if block.settings.open_by_default
+            assign is_open = true
+          elsif section.settings.first_open and forloop.first
+            assign is_open = true
+          endif
+          assign panel_id = uid | append: '-panel-' | append: block.id
+          assign btn_id = uid | append: '-btn-' | append: block.id
+        -%}
+        <li class="vf__item{% if is_open %} is-open{% endif %}" data-vf-item {{ block.shopify_attributes }}>
+          <h3 class="vf__q">
+            <button
+              type="button"
+              class="vf__btn"
+              id="{{ btn_id }}"
+              data-vf-btn
+              aria-expanded="{{ is_open }}"
+              aria-controls="{{ panel_id }}"
+            >
+              <span>{{ block.settings.question }}</span>
+              <span class="vf__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="vf__panel" id="{{ panel_id }}" role="region" aria-labelledby="{{ btn_id }}">
+            <div class="vf__panel-inner">
+              <div class="vf__answer">{{ block.settings.answer }}</div>
+            </div>
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+  </div>
+  {%- if section.settings.enable_schema and section.blocks.size > 0 -%}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {%- for block in section.blocks -%}
+            {
+              "@type": "Question",
+              "name": {{ block.settings.question | strip_html | json }},
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": {{ block.settings.answer | strip_html | json }}
+              }
+            }{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ]
+      }
+    </script>
+  {%- endif -%}
+
+  <script>
+    (function () {
+      var root = document.getElementById('{{ uid }}');
+      if (!root || root.dataset.ready) return;
+      root.dataset.ready = '1';
+
+      var multiple = root.dataset.multiple === 'true';
+      var items = root.querySelectorAll('[data-vf-item]');
+
+      function setOpen(item, open) {
+        item.classList.toggle('is-open', open);
+        var btn = item.querySelector('[data-vf-btn]');
+        if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      items.forEach(function (item) {
+        var btn = item.querySelector('[data-vf-btn]');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          var willOpen = !item.classList.contains('is-open');
+          if (willOpen && !multiple) {
+            items.forEach(function (other) {
+              if (other !== item) setOpen(other, false);
+            });
+          }
+          setOpen(item, willOpen);
+        });
+      });
+
+      /* Theme editor: open the item that is being edited */
+      root.addEventListener('shopify:block:select', function (e) {
+        var item = e.target.closest ? e.target.closest('[data-vf-item]') : null;
+        if (!item) return;
+        if (!multiple)
+          items.forEach(function (other) {
+            if (other !== item) setOpen(other, false);
+          });
+        setOpen(item, true);
+      });
+    })();
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "VTS FAQ",
+  "tag": "div",
+  "class": "section-vts-faq",
+  "max_blocks": 30,
+  "settings": [
+    { "type": "header", "content": "Left side content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "QUESTIONS, ANSWERED" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Know before you load." },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Still unsure about your setup? Our equipment specialists can verify compatibility before you order.</p>"
+    },
+    { "type": "text", "id": "button_label", "label": "Link text", "default": "Talk to an expert" },
+    { "type": "url", "id": "button_link", "label": "Link URL" },
+    { "type": "checkbox", "id": "button_new_tab", "label": "Open link in new tab", "default": false },
+    {
+      "type": "checkbox",
+      "id": "sticky_intro",
+      "label": "Keep left side visible while scrolling (desktop)",
+      "default": false
+    },
+
+    { "type": "header", "content": "Accordion" },
+    { "type": "checkbox", "id": "first_open", "label": "Open the first question by default", "default": true },
+    { "type": "checkbox", "id": "allow_multiple", "label": "Allow several questions open at once", "default": false },
+    {
+      "type": "select",
+      "id": "icon_style",
+      "label": "Icon",
+      "options": [
+        { "value": "plus", "label": "Plus / minus" },
+        { "value": "chevron", "label": "Arrow" }
+      ],
+      "default": "plus"
+    },
+    {
+      "type": "range",
+      "id": "question_size",
+      "label": "Question size",
+      "min": 16,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_schema",
+      "label": "Add FAQ schema for Google search",
+      "info": "Use on one FAQ section per page only.",
+      "default": true
+    },
+
+    { "type": "header", "content": "Typography" },
+    { "type": "font_picker", "id": "heading_font", "label": "Heading font", "default": "oswald_n7" },
+    { "type": "font_picker", "id": "body_font", "label": "Body font", "default": "inter_n4" },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 32,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Link size (desktop)",
+      "min": 16,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#1a1a1a" },
+    { "type": "color", "id": "muted_color", "label": "Description and answers", "default": "#666a70" },
+    { "type": "color", "id": "accent_color", "label": "Accent (eyebrow, link, icons)", "default": "#e11d1d" },
+    { "type": "color", "id": "line_color", "label": "Divider lines", "default": "#dcdde0" },
+
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Column widths (left / right)",
+      "options": [
+        { "value": "1fr 1fr", "label": "Equal" },
+        { "value": "5fr 6fr", "label": "Slightly wider right" },
+        { "value": "2fr 3fr", "label": "Wider right" },
+        { "value": "3fr 2fr", "label": "Wider left" }
+      ],
+      "default": "1fr 1fr"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap between columns",
+      "min": 24,
+      "max": 400,
+      "step": 8,
+      "unit": "px",
+      "default": 280
+    },
+    {
+      "type": "range",
+      "id": "page_width",
+      "label": "Max width",
+      "min": 900,
+      "max": 1920,
+      "step": 20,
+      "unit": "px",
+      "default": 1620
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Will the VTS fit my rack?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Answer goes here.</p>" },
+        { "type": "checkbox", "id": "open_by_default", "label": "Open by default", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "VTS FAQ",
+      "blocks": [
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Will the VTS fit my rack?",
+            "answer": "<p>VTS is designed for a wide range of 3 × 3 and 2 × 3 racks. Upright size, hole spacing, and clear vertical travel all matter. Use the compatibility check before ordering and our team will verify your setup.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": { "question": "Can I use my existing barbell?", "answer": "<p>Add your answer here.</p>" }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "What is included in the Essentials package?",
+            "answer": "<p>Add your answer here.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": { "question": "How difficult is installation?", "answer": "<p>Add your answer here.</p>" }
+        },
+        {
+          "type": "faq",
+          "settings": { "question": "What warranty is included?", "answer": "<p>Add your answer here.</p>" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

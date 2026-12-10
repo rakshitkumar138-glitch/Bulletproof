@@ -1,0 +1,975 @@
+{% doc %}
+  @prompt
+    Create a Testimonials Section Like Design Image attached Need Below Settings
+    Main Settings
+    Color Scheme, Page Width, Desktop and Mobile Display Option like Grid or Crousel, Column Control for desktop and Mobile, Gap between Cards, Font and style control
+    Quote Blocks with font and color scheme control,  Testimonial author image control
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-testimonials-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    padding: 40px 20px;
+  }
+
+  .ai-testimonials-container-{{ ai_gen_id }} {
+    max-width: {% if block.settings.page_width == 'narrow' %}1200px{% elsif block.settings.page_width == 'normal' %}1400px{% else %}1600px{% endif %};
+    margin: 0 auto;
+  }
+
+  .ai-testimonials-grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat({{ block.settings.columns_desktop }}, 1fr);
+    gap: {{ block.settings.gap }}px;
+  }
+
+  .ai-testimonials-carousel-{{ ai_gen_id }} {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-testimonials-carousel-track-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.gap }}px;
+    transition: transform 0.5s ease;
+  }
+
+  .ai-testimonials-carousel-{{ ai_gen_id }} .ai-testimonial-card-{{ ai_gen_id }} {
+    flex: 0 0 calc((100% - ({{ block.settings.columns_desktop | minus: 1 }} * {{ block.settings.gap }}px)) / {{ block.settings.columns_desktop }});
+  }
+
+  .ai-testimonial-card-{{ ai_gen_id }} {
+    background-color: {{ block.settings.card_background }};
+    border: {{ block.settings.card_border_width }}px solid {{ block.settings.card_border_color }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    padding: {{ block.settings.card_padding }}px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: 100%;
+  }
+
+  .ai-testimonial-quote-{{ ai_gen_id }} {
+    font-family: {{ block.settings.quote_font.family }}, {{ block.settings.quote_font.fallback_families }};
+    font-weight: {{ block.settings.quote_font.weight }};
+    font-style: {{ block.settings.quote_font.style }};
+    font-size: {{ block.settings.quote_font_size }}px;
+    line-height: {{ block.settings.quote_line_height }};
+    color: {{ block.settings.quote_color }};
+    margin: 0;
+  }
+
+  .ai-testimonial-author-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: auto;
+  }
+
+  .ai-testimonial-author-image-{{ ai_gen_id }} {
+    width: {{ block.settings.author_image_size }}px;
+    height: {{ block.settings.author_image_size }}px;
+    border-radius: {{ block.settings.author_image_radius }}px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .ai-testimonial-author-image-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-testimonial-author-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: {{ block.settings.card_border_color }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-testimonial-author-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-testimonial-author-info-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ai-testimonial-author-name-{{ ai_gen_id }} {
+    font-family: {{ block.settings.author_font.family }}, {{ block.settings.author_font.fallback_families }};
+    font-weight: {{ block.settings.author_font.weight }};
+    font-style: {{ block.settings.author_font.style }};
+    font-size: {{ block.settings.author_font_size }}px;
+    color: {{ block.settings.author_color }};
+    margin: 0;
+  }
+
+  .ai-testimonial-author-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.author_title_font_size }}px;
+    color: {{ block.settings.author_title_color }};
+    margin: 0;
+  }
+
+  .ai-testimonial-rating-{{ ai_gen_id }} {
+    display: flex;
+    gap: 4px;
+  }
+
+  .ai-testimonial-star-{{ ai_gen_id }} {
+    width: {{ block.settings.star_size }}px;
+    height: {{ block.settings.star_size }}px;
+    color: {{ block.settings.star_color }};
+  }
+
+  .ai-carousel-controls-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+  }
+
+  .ai-carousel-button-{{ ai_gen_id }} {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: {{ block.settings.card_background }};
+    border: 2px solid {{ block.settings.card_border_color }};
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .ai-carousel-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.card_border_color }};
+  }
+
+  .ai-carousel-button-{{ ai_gen_id }}:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .ai-carousel-dots-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .ai-carousel-dot-{{ ai_gen_id }} {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: {{ block.settings.card_border_color }};
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.3s ease;
+  }
+
+  .ai-carousel-dot-{{ ai_gen_id }}.active {
+    background-color: {{ block.settings.quote_color }};
+    width: 30px;
+    border-radius: 5px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-testimonials-grid-{{ ai_gen_id }} {
+      {% if block.settings.columns_mobile == 'one' %}
+        grid-template-columns: 1fr;
+      {% else %}
+        grid-template-columns: repeat(2, 1fr);
+      {% endif %}
+    }
+
+    .ai-testimonials-carousel-{{ ai_gen_id }} .ai-testimonial-card-{{ ai_gen_id }} {
+      {% if block.settings.columns_mobile == 'one' %}
+        flex: 0 0 100%;
+      {% else %}
+        flex: 0 0 calc((100% - {{ block.settings.gap }}px) / 2);
+      {% endif %}
+    }
+
+    .ai-testimonial-quote-{{ ai_gen_id }} {
+      font-size: {{ block.settings.quote_font_size | times: 0.9 }}px;
+    }
+
+    .ai-testimonial-author-name-{{ ai_gen_id }} {
+      font-size: {{ block.settings.author_font_size | times: 0.9 }}px;
+    }
+  }
+{% endstyle %}
+
+<testimonials-block-{{ ai_gen_id }} 
+  class="ai-testimonials-{{ ai_gen_id }}" 
+  data-columns-mobile="{{ block.settings.columns_mobile }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-testimonials-container-{{ ai_gen_id }}">
+    {% if block.settings.desktop_display == 'grid' %}
+      <div class="ai-testimonials-grid-{{ ai_gen_id }} ai-testimonials-desktop-grid-{{ ai_gen_id }}">
+        {% for i in (1..6) %}
+          {% liquid
+            assign quote_key = 'testimonial_' | append: i | append: '_quote'
+            assign name_key = 'testimonial_' | append: i | append: '_name'
+            assign title_key = 'testimonial_' | append: i | append: '_title'
+            assign image_key = 'testimonial_' | append: i | append: '_image'
+            assign rating_key = 'testimonial_' | append: i | append: '_rating'
+
+            assign quote = block.settings[quote_key]
+            assign name = block.settings[name_key]
+            assign title = block.settings[title_key]
+            assign image = block.settings[image_key]
+            assign rating = block.settings[rating_key]
+          %}
+
+          {% if quote != blank or name != blank %}
+            <div class="ai-testimonial-card-{{ ai_gen_id }}">
+              {% if block.settings.show_rating and rating > 0 %}
+                <div class="ai-testimonial-rating-{{ ai_gen_id }}">
+                  {% for star in (1..rating) %}
+                    <svg class="ai-testimonial-star-{{ ai_gen_id }}" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                    </svg>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if quote != blank %}
+                <blockquote class="ai-testimonial-quote-{{ ai_gen_id }}">
+                  "{{ quote }}"
+                </blockquote>
+              {% endif %}
+
+              <div class="ai-testimonial-author-{{ ai_gen_id }}">
+                {% if block.settings.show_author_image %}
+                  <div class="ai-testimonial-author-image-{{ ai_gen_id }}">
+                    {% if image %}
+                      <img src="{{ image | image_url: width: 200 }}" alt="{{ name | escape }}" loading="lazy" width="200" height="200">
+                    {% else %}
+                      <div class="ai-testimonial-author-placeholder-{{ ai_gen_id }}">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                      </div>
+                    {% endif %}
+                  </div>
+                {% endif %}
+
+                <div class="ai-testimonial-author-info-{{ ai_gen_id }}">
+                  {% if name != blank %}
+                    <p class="ai-testimonial-author-name-{{ ai_gen_id }}">{{ name }}</p>
+                  {% endif %}
+                  {% if title != blank %}
+                    <p class="ai-testimonial-author-title-{{ ai_gen_id }}">{{ title }}</p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="ai-testimonials-carousel-{{ ai_gen_id }}">
+        <div class="ai-testimonials-carousel-track-{{ ai_gen_id }}" data-track>
+          {% for i in (1..6) %}
+            {% liquid
+              assign quote_key = 'testimonial_' | append: i | append: '_quote'
+              assign name_key = 'testimonial_' | append: i | append: '_name'
+              assign title_key = 'testimonial_' | append: i | append: '_title'
+              assign image_key = 'testimonial_' | append: i | append: '_image'
+              assign rating_key = 'testimonial_' | append: i | append: '_rating'
+
+              assign quote = block.settings[quote_key]
+              assign name = block.settings[name_key]
+              assign title = block.settings[title_key]
+              assign image = block.settings[image_key]
+              assign rating = block.settings[rating_key]
+            %}
+
+            {% if quote != blank or name != blank %}
+              <div class="ai-testimonial-card-{{ ai_gen_id }}">
+                {% if block.settings.show_rating and rating > 0 %}
+                  <div class="ai-testimonial-rating-{{ ai_gen_id }}">
+                    {% for star in (1..rating) %}
+                      <svg class="ai-testimonial-star-{{ ai_gen_id }}" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                      </svg>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+
+                {% if quote != blank %}
+                  <blockquote class="ai-testimonial-quote-{{ ai_gen_id }}">
+                    "{{ quote }}"
+                  </blockquote>
+                {% endif %}
+
+                <div class="ai-testimonial-author-{{ ai_gen_id }}">
+                  {% if block.settings.show_author_image %}
+                    <div class="ai-testimonial-author-image-{{ ai_gen_id }}">
+                      {% if image %}
+                        <img src="{{ image | image_url: width: 200 }}" alt="{{ name | escape }}" loading="lazy" width="200" height="200">
+                      {% else %}
+                        <div class="ai-testimonial-author-placeholder-{{ ai_gen_id }}">
+                          <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                          </svg>
+                        </div>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+
+                  <div class="ai-testimonial-author-info-{{ ai_gen_id }}">
+                    {% if name != blank %}
+                      <p class="ai-testimonial-author-name-{{ ai_gen_id }}">{{ name }}</p>
+                    {% endif %}
+                    {% if title != blank %}
+                      <p class="ai-testimonial-author-title-{{ ai_gen_id }}">{{ title }}</p>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <div class="ai-carousel-controls-{{ ai_gen_id }}">
+          <button class="ai-carousel-button-{{ ai_gen_id }}" data-prev aria-label="Previous testimonials">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"/>
+            </svg>
+          </button>
+          <button class="ai-carousel-button-{{ ai_gen_id }}" data-next aria-label="Next testimonials">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="ai-carousel-dots-{{ ai_gen_id }}" data-dots></div>
+      </div>
+    {% endif %}
+  </div>
+</testimonials-block-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class TestimonialsBlock{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.currentIndex = 0;
+        this.isDesktop = window.innerWidth >= 750;
+      }
+
+      connectedCallback() {
+        const columnsMobile = this.getAttribute('data-columns-mobile');
+        const mobileColumns = columnsMobile === 'one' ? 1 : 2;
+        this.itemsPerView = this.isDesktop ? {{ block.settings.columns_desktop }} : mobileColumns;
+        
+        this.carousel = this.querySelector('.ai-testimonials-carousel-{{ ai_gen_id }}');
+        
+        if (this.carousel) {
+          this.track = this.querySelector('[data-track]');
+          this.prevButton = this.querySelector('[data-prev]');
+          this.nextButton = this.querySelector('[data-next]');
+          this.dotsContainer = this.querySelector('[data-dots]');
+          this.cards = this.track.querySelectorAll('.ai-testimonial-card-{{ ai_gen_id }}');
+          this.totalCards = this.cards.length;
+          this.maxIndex = Math.max(0, this.totalCards - this.itemsPerView);
+
+          this.setupCarousel();
+          this.setupEventListeners();
+          this.updateCarousel();
+
+          window.addEventListener('resize', () => {
+            const wasDesktop = this.isDesktop;
+            this.isDesktop = window.innerWidth >= 750;
+            
+            if (wasDesktop !== this.isDesktop) {
+              this.itemsPerView = this.isDesktop ? {{ block.settings.columns_desktop }} : mobileColumns;
+              this.maxIndex = Math.max(0, this.totalCards - this.itemsPerView);
+              this.currentIndex = Math.min(this.currentIndex, this.maxIndex);
+              this.setupCarousel();
+              this.updateCarousel();
+            }
+          });
+        }
+      }
+
+      setupCarousel() {
+        if (this.dotsContainer) {
+          this.dotsContainer.innerHTML = '';
+          
+          for (let i = 0; i <= this.maxIndex; i++) {
+            const dot = document.createElement('button');
+            dot.className = 'ai-carousel-dot-{{ ai_gen_id }}';
+            dot.setAttribute('aria-label', `Go to testimonial group ${i + 1}`);
+            dot.addEventListener('click', () => {
+              this.currentIndex = i;
+              this.updateCarousel();
+            });
+            this.dotsContainer.appendChild(dot);
+          }
+        }
+      }
+
+      setupEventListeners() {
+        if (this.prevButton) {
+          this.prevButton.addEventListener('click', () => {
+            if (this.currentIndex > 0) {
+              this.currentIndex--;
+              this.updateCarousel();
+            }
+          });
+        }
+
+        if (this.nextButton) {
+          this.nextButton.addEventListener('click', () => {
+            if (this.currentIndex < this.maxIndex) {
+              this.currentIndex++;
+              this.updateCarousel();
+            }
+          });
+        }
+      }
+
+      updateCarousel() {
+        if (!this.track) return;
+
+        const cardWidth = this.cards[0].offsetWidth;
+        const gap = {{ block.settings.gap }};
+        const offset = -(this.currentIndex * (cardWidth + gap));
+        
+        this.track.style.transform = `translateX(${offset}px)`;
+
+        if (this.prevButton) {
+          this.prevButton.disabled = this.currentIndex === 0;
+        }
+
+        if (this.nextButton) {
+          this.nextButton.disabled = this.currentIndex >= this.maxIndex;
+        }
+
+        if (this.dotsContainer) {
+          const dots = this.dotsContainer.querySelectorAll('.ai-carousel-dot-{{ ai_gen_id }}');
+          dots.forEach((dot, index) => {
+            if (index === this.currentIndex) {
+              dot.classList.add('active');
+            } else {
+              dot.classList.remove('active');
+            }
+          });
+        }
+      }
+    }
+
+    customElements.define('testimonials-block-{{ ai_gen_id }}', TestimonialsBlock{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "page_width",
+      "label": "Page width",
+      "options": [
+        {
+          "value": "narrow",
+          "label": "Narrow"
+        },
+        {
+          "value": "normal",
+          "label": "Normal"
+        },
+        {
+          "value": "wide",
+          "label": "Wide"
+        }
+      ],
+      "default": "normal"
+    },
+    {
+      "type": "select",
+      "id": "desktop_display",
+      "label": "Desktop display",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "select",
+      "id": "mobile_display",
+      "label": "Mobile display",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        }
+      ],
+      "default": "carousel"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Desktop columns",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Mobile columns",
+      "options": [
+        {
+          "value": "one",
+          "label": "1"
+        },
+        {
+          "value": "two",
+          "label": "2"
+        }
+      ],
+      "default": "one"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap between cards",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Card style"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "range",
+      "id": "card_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Padding",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Quote style"
+    },
+    {
+      "type": "font_picker",
+      "id": "quote_font",
+      "label": "Font",
+      "default": "inter_n4"
+    },
+    {
+      "type": "range",
+      "id": "quote_font_size",
+      "label": "Font size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "quote_line_height",
+      "label": "Line height",
+      "options": [
+        {
+          "value": "1.2",
+          "label": "Tight"
+        },
+        {
+          "value": "1.5",
+          "label": "Normal"
+        },
+        {
+          "value": "1.8",
+          "label": "Loose"
+        }
+      ],
+      "default": "1.5"
+    },
+    {
+      "type": "color",
+      "id": "quote_color",
+      "label": "Color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Author style"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author_image",
+      "label": "Show author image",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "author_image_size",
+      "label": "Image size",
+      "min": 30,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "author_image_radius",
+      "label": "Image border radius",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "font_picker",
+      "id": "author_font",
+      "label": "Name font",
+      "default": "inter_n5"
+    },
+    {
+      "type": "range",
+      "id": "author_font_size",
+      "label": "Name font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "author_color",
+      "label": "Name color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "author_title_font_size",
+      "label": "Title font size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "author_title_color",
+      "label": "Title color",
+      "default": "#737373"
+    },
+    {
+      "type": "header",
+      "content": "Rating"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show rating",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "star_size",
+      "label": "Star size",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star color",
+      "default": "#FFD700"
+    },
+    {
+      "type": "header",
+      "content": "Testimonial 1"
+    },
+    {
+      "type": "textarea",
+      "id": "testimonial_1_quote",
+      "label": "Quote",
+      "default": "This product exceeded my expectations! The quality is outstanding and it has made a real difference in my daily routine."
+    },
+    {
+      "type": "text",
+      "id": "testimonial_1_name",
+      "label": "Name",
+      "default": "Sarah Johnson"
+    },
+    {
+      "type": "text",
+      "id": "testimonial_1_title",
+      "label": "Title",
+      "default": "Verified Customer"
+    },
+    {
+      "type": "image_picker",
+      "id": "testimonial_1_image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "testimonial_1_rating",
+      "label": "Rating",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "Testimonial 2"
+    },
+    {
+      "type": "textarea",
+      "id": "testimonial_2_quote",
+      "label": "Quote",
+      "default": "Absolutely love it! Fast shipping and excellent customer service. Will definitely be ordering again."
+    },
+    {
+      "type": "text",
+      "id": "testimonial_2_name",
+      "label": "Name",
+      "default": "Michael Chen"
+    },
+    {
+      "type": "text",
+      "id": "testimonial_2_title",
+      "label": "Title",
+      "default": "Verified Customer"
+    },
+    {
+      "type": "image_picker",
+      "id": "testimonial_2_image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "testimonial_2_rating",
+      "label": "Rating",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "Testimonial 3"
+    },
+    {
+      "type": "textarea",
+      "id": "testimonial_3_quote",
+      "label": "Quote",
+      "default": "Great value for money. The product works exactly as described and I'm very satisfied with my purchase."
+    },
+    {
+      "type": "text",
+      "id": "testimonial_3_name",
+      "label": "Name",
+      "default": "Emily Rodriguez"
+    },
+    {
+      "type": "text",
+      "id": "testimonial_3_title",
+      "label": "Title",
+      "default": "Verified Customer"
+    },
+    {
+      "type": "image_picker",
+      "id": "testimonial_3_image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "testimonial_3_rating",
+      "label": "Rating",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "Testimonial 4"
+    },
+    {
+      "type": "textarea",
+      "id": "testimonial_4_quote",
+      "label": "Quote"
+    },
+    {
+      "type": "text",
+      "id": "testimonial_4_name",
+      "label": "Name"
+    },
+    {
+      "type": "text",
+      "id": "testimonial_4_title",
+      "label": "Title"
+    },
+    {
+      "type": "image_picker",
+      "id": "testimonial_4_image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "testimonial_4_rating",
+      "label": "Rating",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Testimonial 5"
+    },
+    {
+      "type": "textarea",
+      "id": "testimonial_5_quote",
+      "label": "Quote"
+    },
+    {
+      "type": "text",
+      "id": "testimonial_5_name",
+      "label": "Name"
+    },
+    {
+      "type": "text",
+      "id": "testimonial_5_title",
+      "label": "Title"
+    },
+    {
+      "type": "image_picker",
+      "id": "testimonial_5_image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "testimonial_5_rating",
+      "label": "Rating",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Testimonial 6"
+    },
+    {
+      "type": "textarea",
+      "id": "testimonial_6_quote",
+      "label": "Quote"
+    },
+    {
+      "type": "text",
+      "id": "testimonial_6_name",
+      "label": "Name"
+    },
+    {
+      "type": "text",
+      "id": "testimonial_6_title",
+      "label": "Title"
+    },
+    {
+      "type": "image_picker",
+      "id": "testimonial_6_image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "testimonial_6_rating",
+      "label": "Rating",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials"
+    }
+  ]
+}
+{% endschema %}

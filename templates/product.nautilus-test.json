@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "nautilus-finish-test", "settings": {} }
+  },
+  "order": ["main"]
+}

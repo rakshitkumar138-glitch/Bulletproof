@@ -1,0 +1,2063 @@
+<div {{ block.shopify_attributes }}>
+  {% render 'multi-step-bundle' %}
+</div>
+
+{% schema %}
+{
+  "name": "Custom Configurator",
+  "settings": [],
+  "blocks": [],
+  "presets": [
+    {
+      "name": "Custom Configurator"
+    }
+  ]
+}
+{% endschema %}
+  {% style %}
+/* Required*/  
+.form-option-item:has(input[required]) .form-option-item-head h5::after,
+.form-lower-card:has(input[required]) .form-heading h4::after,
+.mt-30:not(.camtype):has(input[required]) > .form-option-item-head h5::after,
+.mt-30 .form-option-item:has(input[required]) .form-option-item-head h5::after {
+  content: " *";
+  color: #e02b2b;
+  font-weight: 700;
+  margin-left: 2px;
+}
+.required-note {
+  color: #e02b2b;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  text-align: right;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.required-note.visible {
+  opacity: 1;
+}
+.required-note.shake {
+  animation: req-shake 0.4s ease;
+}
+@keyframes req-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-5px); }
+  40%      { transform: translateX(5px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+
+/* core  */
+.form-cta { font-size: 14px; padding: 18px 14px 16px; line-height: 1.1; font-weight: 700; border-radius: 8px; border: 1px solid transparent; background: transparent; transition: all .2s ease-in; }
+.form-cta.primary { background-color: #f21c0d; color: #fff; }
+.form-cta.primary:hover { box-shadow: 0 0 20px #f21c0d85; }
+.form-cta.primary-outline { border-color: #f21c0d; color: #f21c0d; }
+.form-cta.primary-outline:hover { background-color: #f21c0d; color: #fff; }
+.checker{ border:2px solid #cccccc7a;    cursor: pointer; }
+.checker:hover{ border-color:rgba(242, 28, 13, 0.58); }
+.checker:has(input:checked) {background: #f21c0d17; border-color: #f21c0da1; box-shadow: 0 0 0 2px #f21c0d3d; }
+.form-heading { text-align: left; margin-bottom: 24px; }
+.form-heading h4 {text-transform: uppercase; font-size: 24px; line-height: 32px;font-weight: 400; margin: 0;color: #141414;letter-spacing: .025em;}
+.form-heading p {line-height: 1.4em;margin-bottom: 4px;font-size: 12px;text-transform: uppercase;font-weight: 600;letter-spacing: 0.2em;color: #737373;}
+.mt-30{margin-top:30px;}
+.mb-0{margin-bottom:0 !Important}
+.mt-10{margin-top:10px;}
+.m-0{margin:0;}
+.mt-20{margin-top:20px;}
+.mb-30{margin-bottom:30px;}
+.mb-20{margin-bottom:20px;}
+p.red{color:#f21c0d;  display: flex; gap: 5px;}
+.uppercase { text-transform: uppercase;}
+/* card upper css  */
+.form-upper-card { }
+.form-upper-items { display: grid; grid-template-columns: repeat(3, minmax(80px, 1fr)); gap: 16px; }
+.form-upper-item { background: #fff;border-radius: 10px; padding: 20px 14px; position: relative; font-size: 13px; line-height: 1.4; margin: 0; transition: all .3s ease-in; display: flex; flex-flow: column;}
+.form-upper-item input { display: none; }
+.form-upper-item-icon { height: 44px; display: flex; align-items: center; justify-content: center; background-color: #f3f3f3; border-radius: 5px; margin-bottom: 10px; position: relative; }
+.form-upper-item-icon svg { width: 24px; height: 24px; fill: transparent; opacity: .6; }
+.form-upper-item h3 { font-size: 24px; line-height: 1.75rem; letter-spacing:0.05em; margin: 0 0 5px;}
+.form-upper-item p { color:#737373; font-size: 14px; line-height: 1.2; }
+.form-upper-item ul { list-style: none; font-size: 12px; padding: 0 !important; margin: 0; }
+.multi-step-form p { margin-block: 0 10px;}
+.bundle-builder { max-width: 700px; }
+.form-upper-items { display: grid; gap: 16px; }
+.form-upper-card:has(input:checked) .form-upper-ctas { display: none; }
+.form-upper-item { border: 1px solid #ddd; border-radius: 12px; padding: 20px; cursor: pointer; position: relative; }
+.form-upper-item input { position: absolute; opacity: 0; }
+.form-upper-item-price { font-weight: 700; }
+.bundle-form { margin-top: 18px; }
+.bundle-atc-btn { width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px; border: 2px solid #E24B3B; background: #fff; border-radius: 10px; padding: 12px 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; }
+.form-upper-item ul li { display: flex; align-items: start; gap: 5px; }
+.form-upper-item ul li svg { fill: transparent; width: 13px; color: #f21c0d !important; }
+.form-upper-item ul li + li { margin-top: 2px; }
+.form-upper-item-price { font-size: 18px; font-weight: 700; color: #f21c0d !important; margin-top: auto; padding-top: 10px; display: block; }
+.form-upper-item:has(input:checked) .form-upper-item-icon{background-color: #f9f9f9;}
+.form-upper-item-icon span { position: absolute; width: 30px; height: 30px; opacity: 0; border-radius: 50%; top: -10px; right: -5px; display: flex; align-items: center; justify-content: center; color: #fff; transition: all .3s ease-in; }
+.form-upper-item-icon span > svg { width: 30px; height: 30px; opacity:100;     fill: #f21c0d;}
+.form-upper-item:has(input:checked) .form-upper-item-icon span { opacity: 100; }
+.form-upper-ctas { display: flex; align-items: center; gap: 16px; justify-content: center;}
+.form-upper-ctas .form-cta:first-child { flex: 1; text-transform: uppercase; }
+.form-upper-ctas button { padding-inline: 30px; text-transform: uppercase; margin-top: 24px; }
+/* lower card  */
+.form-lower-card { padding: 30px; border-radius: 12px; border: 1px solid #e2e2e2;  margin-top:34px; }
+.form-step {display: none; border: none; padding: 0; margin: 0;}
+.form-step.active {display: block;}
+.step-form-controls { margin-top: 24px; display: flex; align-items: center; justify-content: space-between;}
+.controls-inn { display: flex; align-items: center; gap: 12px; margin-left: auto;}
+.controls-inn span { font-size: 16px; font-weight: 600; color: #9f9595;}
+.step-form-controls .form-cta { padding: 12px 24px; border-radius: 0px; }
+.step-form-controls .form-cta.primary{margin-left:auto;}
+
+.form-option-label-item p.info { display: flex; align-items: center; gap: 4px;font-weight: 300; color: #000;}
+.form-option-label-item p.info svg { width: 14px; height: 14px; flex-shrink:0;}
+
+.load-source-type .form-upper-item-icon.sm { width: 64px; height: 64px;}
+.load-source-type .form-upper-item-icon.sm svg { width: 34px; height: 34px; }
+
+.vts-loader-box { margin: 0; background: #f21c0d17; border-color: #f21c0da1; box-shadow: 0 0 0 2px #f21c0d3d; width: 100%; border-radius: 12px; padding: 16px; text-align: center; }
+.vts-loader-box h3 { font-size: 18px; }
+.vts-loader-icon { width: 36px; height: 36px; display: block; margin-inline: auto; margin-bottom: 10px; }
+.vts-loader-icon svg { width: 100%; height: 100%; object-fit: contain; fill: transparent; color: #f21c0d; }
+
+/* =================== */
+.form-option-item-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.form-option-item-head h5 { font-size: 15px; font-weight: 600; margin-bottom:0; line-height:1; font-family: 'GTStandard-M';  text-transform: uppercase; margin-top:0;}
+.form-option-item-link { font-size: 14px; color: #f21c0d; line-height:1;}
+.form-option-label-list {  display: grid; grid-template-columns: repeat(2, minmax(80px, 1fr)); gap: 12px; }
+.form-option-label-list.x2 {   grid-template-columns: repeat(2, minmax(80px, 1fr)); }
+.form-option-label-list.x1 {   grid-template-columns: repeat(1, minmax(80px, 1fr)); }
+.form-option-label-item { display: flex !important; flex-direction: column;  align-items: flex-start!important; padding: 13px; border-radius: 10px; margin: 0; font-size: 14px; font-weight: 600; position: relative; background: #fff; line-height: 1.2;}
+.form-option-label-item .color { width: 24px; height: 24px; display: block; background-color: var(--color); border-radius: 50%;}
+.form-option-label-color {  display: flex; align-items: start; gap: 6px; }
+
+/* card top  */
+.configration-card { display: flex; }
+.configration-card-thumb { width: 34%; aspect-ratio: 1; }
+.configration-card-content { flex: 1; padding-left: 20px; display: flex; flex-flow: column; justify-content: center; align-items: start; }
+.configration-card-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
+.configration-card-content h3 { font-weight: 600; text-transform: uppercase; font-size: 27px; line-height: 1;     margin-block: 0 10px;}
+.configration-card-content p { font-size: 16px; line-height: 1.3; opacity: .75; }
+.configration-card-label { padding: 12px; border-radius: 8px; position: relative; line-height: 1.2; background: #f21c0d17; border-color: #f21c0da1; box-shadow: 0 0 0 2px #f21c0d3d; display: flex; align-items: end; gap: 4px; }
+.configration-card-label .ccl-lg { font-size: 25px; line-height: 1; color: #f21c0d; font-weight: 700; }
+
+.form-option-label-item input { display: none; }
+.form-option-label-item .icon { opacity: 0; }
+.form-option-label-item:has(input:checked) .icon { opacity: 1; }
+.form-option-label-item .icon { position: absolute; right: 12px; top: 10px; width: 24px; height: 24px; fill: #f21c0d; }
+.form-option-label-item .icon svg { width: 24px; height: 24px; display: block; object-fit: contain; fill:#f21c0d;}
+.form-option-item + .form-option-item { margin-top: 30px; }
+.form-option-label-item h6 { font-size: 14px; font-weight: 500; margin-bottom: 6px; font-family: 'GTStandard-M'; position:relative; width: 100%; display: flex;
+    justify-content: space-between;}
+.form-option-label-item h6 span { color: #f21c0d;top: 0;}
+.form-option-label-item p + p { margin-top: 6px;}
+.form-option-label-item p { font-size: 12px; line-height: 1.2; margin: 0; }
+.load-source-type { display:grid!important; grid-template-columns: 1fr  1fr; }
+.load-source-type .form-upper-item { padding: 32px; text-align:center}
+.load-source-type .form-upper-item-icon { width: 80px; height: 80px; margin: 0 auto; margin-bottom: 12px; border-radius: 16px; }
+.load-source-type .form-upper-item-icon svg { width: 40px; height: 40px; fill: transparent; color: #f21c0d; opacity:100; }
+.lever-position-label-list { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(80px, 1fr)); }
+.configuration-label-item { max-width: 100%; }
+.label__price { margin-top: 8px; color: #c90524; font-weight: 700; font-size: 14px ! IMPORTANT; margin-bottom: 0 !IMPORTANT; }
+.attachment-box { padding: 18px; border-radius: 8px; margin-top: 28px; border: 1px solid #cccccc7a;  background: #fff;}
+.attachment-check-item { margin-bottom: 0; display: flex; gap: 10px; cursor: pointer }
+.attachment-check-item + .attachment-check-item { margin-top: 11px; }
+.attachment-check-item span { color: #666666; font-size: 14px; line-height: 1.2; }
+.attachment-check-item input[type="checkbox"] { accent-color: #f21c0d; }
+.attachment-box h4 { font-size: 18px; margin-bottom: 16px; line-height: 1.5; color: #1a1a1a; text-transform: uppercase; font-weight: 700;     font-family: 'GTStandard-M';}
+.available-pads-list { display: grid; grid-template-columns: repeat(2, 1fr); /* 2 cards per row */ gap: 16px; }
+.available-pad-item { padding: 16px; cursor: pointer; border-radius: 10px; border: 2px dashed #d9d9d9; position: relative; padding-right: 32px; background: #fff; transition: all .3s ease-in; }
+.available-pad-item h4 { font-size: 16px; margin-bottom: 8px; line-height: 1.2;     font-family: 'GTStandard-M';}
+.available-pad-item span { position: absolute; top: 50%; transform: translateY(-50%); right: 16px; }
+.available-pad-item span, .available-pad-item span .icon-plus{width: 14px; height: 14px;  font-size: 14px; vertical-align: super; color: #f21c0d;}
+.available-pad-item p { margin: 0; font-size: 14px; line-height: 1.2; color: #666666; }
+.available-pad-item:hover { border-color: #f21c0d; transition: all. 3s easein; }
+.form-option-label-item p svg {
+    vertical-align: bottom;
+}
+.selected-pads-box + .selected-pads-box{margin-top:10px;}
+.selected-pads-box { background: #fff; border: 2px solid #d9d9d9; border-radius: 16px; }
+.selected-pads-head {  position: relative; }
+.selected-pads-head-button { padding: 16px; position: relative; background-color: transparent; border: none; text-align: left;  width: 100%;}
+.selected-pads-head h4 { font-size: 16px; line-height: 1.2; margin-bottom: 4px; font-family: 'GTStandard-M'; margin-top:0}
+.selected-pads-head p { font-size: 14px; margin: 0; line-height: 1.2;}
+.selected-pads-check-icon { position: absolute; top: 50%; transform: translateY(-50%); left: 16px; }
+.selected-pads-check-icon svg { width: 32px; height: 32px; fill: #f21c0d; }
+.selected-pads-delete-icon { position: absolute; right: 16px; top: 25px;  background: transparent; border: transparent; border-radius: 4px;  transition: all .2s ease-in; }
+.selected-pads-delete-icon svg{color: #f21c0d; fill: #f21c0d;}
+.selected-pads-box.is-open .selected-pads-delete-icon svg{    transform: rotate(45deg);}
+.selected-pads-list { padding: 16px; border-top: 1px solid #d9d9d9; display:none }
+.selected-pads-box.is-open .selected-pads-list { display:block }
+.selected-pads-item h5 { font-size: 16px; margin-bottom: 8px; line-height: 1.2; color: #1a1a1a;     font-family: 'GTStandard-M';margin-top:0}
+.selected-pads-label-list { display: flex; align-items: center; gap: 6px;}
+.selected-pads-label-item{margin-bottom:0;}
+.selected-pads-label-item input { display: none; }
+.selected-pads-label-item span { display: inline-block; padding: 7px 22px; border: 2px solid #d9d9d9; background: transparent; border-radius: 8px; font-size: 14px; transition: 0.2s ease; margin: 0; font-weight: 500;}
+.selected-pads-label-item input:checked + span {border-color: #f21c0d; background: #f21c0d17; color: #000; }
+.selected-pads-label-item:hover span { border-color: #f21c0d;}
+.selected-pads-item + .selected-pads-item { margin-top: 16px; }
+
+.alert-note-wrapper { background: #f21c0d17; border: 1px solid #f21c0da1; border-radius: 10px; padding: 12px; padding-left: 36px; font-size: 13px; font-weight: 400; line-height: 1.25; position: relative; }
+.alert-note-icon { width: 19px; height: 19px; position: absolute; left: 11px; color: #f21c0d; }
+.alert-note-icon svg { width: 100%; height: 100%; object-fit: contain; }
+
+fieldset[data-flow~="ownSystem"] .camtype,
+fieldset[data-flow~="ownSystem"] .crossbowType{display:none;}
+.form-option-item:has(input[value="cam"]:checked) ~ .camtype{ display: block;}
+.form-option-item:has(input[value="crossbow"]:checked) ~ .crossbowType{ display: block;}
+
+.form-option-item:has(input[value="include_yes"]:checked) ~ .typeColorTexture{ display: block;}
+
+.attachments-box { border-radius: 8px; padding: 16px; }
+.attachments-head-checkbox { display: flex; cursor: pointer; padding-right: 30px; position: relative; align-items: center; gap: 10px; margin: 0; }
+.attachments-head-checkbox .icon { position: absolute; top: 0; right: 0; display: flex; width: 24px; height: 24px; }
+.attachments-head-checkbox .icon svg { width: 100%; height: 100%; fill: #f21c0d; }
+.attachments-head-checkbox input { width: 16px; height: 16px; accent-color: #f21c0d; }
+.attachments-head-checkbox h4 { font-size: 16px; line-height: 1.2; margin: 0; font-weight: 600; margin-bottom: 4px;letter-spacing:0.8px }
+.attachments-box-upper p { padding-left: 27px; }
+.attachments-box-lower { margin-top: 12px; padding-left: 26px; }
+.attachments-item + .attachments-item { margin-top: 20px; }
+.attachments-box-option { margin-top: 20px; }
+.attachments-box-option .form-option-label-item { background: transparent; }
+/* .attachments-box-option .form-option-item-head h5 { margin-bottom: 10px; } */
+.attachments-box-lower { display: none; }
+.attachments-head-checkbox input:checked~ .attachments-box-lower { display: block; }
+.attachments-box-lower { display: none; }
+.attachments-head-checkbox-icon { display: none; }
+.attachments-box:has(.attachments-head-checkbox input:checked)
+.attachments-box-lower { display: block; }
+.attachments-box:has(.attachments-head-checkbox input:checked)
+.attachments-head-checkbox-icon { display: inline-flex; }
+.order-summary-box { padding: 24px; border-radius: 12px; border: 2px solid #f21c0d; padding-right: 140px; position: relative; background: #f21c0d17; }
+.order-summary-box-price { position: absolute; top: 24px; right: 24px; font-size: 30px; line-height: 1; font-weight: 700; color: #f21c0d; }
+.order-summary-box h4 { font-size: 18px; font-weight: 700; line-height: 1.2; margin-block:0 10px; }
+.order-summary-box p { margin: 0; font-size: 14px; }
+.attachments-box.checker {  cursor: default !important;}
+.long-leg-pad-box{
+  display:none;
+}
+.long-leg-pad-box.is-visible{
+  display:block;
+}
+/* quantity selectot css  */
+.selected-pads-box .qty-selector {display: inline-flex;align-items: center;border: 1px solid;border-radius: 8px;overflow: hidden;width: fit-content;margin-top: 10px;border-color: #f21c0d;background: #f21c0d17;color: #000;}
+.selected-pads-box .qty-btn {width: 42px;height: 42px;border: 0;background: #ececec;font-size: 20px;font-weight: 600;cursor: pointer;line-height: 1;}
+.selected-pads-box .qty-btn:hover {background: #f8dbd9;}
+.selected-pads-box .qty-input {width: 60px;height: 42px;border: 0;text-align: center;font-size: 16px;font-weight: 600;outline: none;-moz-appearance: textfield;background: #f9f9f9;}
+.selected-pads-box .qty-input::-webkit-outer-spin-button, .selected-pads-box .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+@media (max-width:767.98px) {
+    .form-upper-items { grid-template-columns: repeat(1, minmax(80px, 1fr)); }
+    .form-upper-ctas button { width: 100%; }
+    .form-upper-ctas { flex-wrap: wrap; }
+    .form-heading h4 { font-size: 22px; }
+    .form-lower-card { padding: 30px 19px; }
+    .form-option-label-list.x2 { grid-template-columns: repeat(1, minmax(80px, 1fr)); }
+    .form-option-item-head h5 { font-size: 14px; }
+    .available-pads-list { grid-template-columns: repeat(1, 1fr); }
+    .lever-position-label-list { grid-template-columns: repeat(1, minmax(80px, 1fr)); }
+    .load-source-type .form-upper-item { padding: 27px; }
+    .load-source-type .form-upper-item-icon { width: 70px; height: 70px; }
+    .load-source-type .form-upper-item-icon svg { width: 34px; height: 34px; }
+    .configration-card { flex-wrap: wrap; }
+    .configration-card-thumb { width: 100%; }
+    .configration-card-content { padding: 0; margin-top: 20px; }
+    .configration-card-content h3 { font-size: 24px; }
+    .form-option-label-list { grid-template-columns: repeat(1, minmax(80px, 1fr)); }
+}
+/************
+Lever Base UI fix
+**********/
+.lever-position-label-list .form-option-label-item{
+  padding:22px 13px;
+}
+.lever-position-label-list .form-option-label-item h6{padding-top:6px}
+.lever-position-label-list .form-option-label-item .icon{right:8px;top:4px;}
+/* ============================================
+   HORIZONTAL BUNDLE CARDS kamal
+   ============================================ */
+/* ============================================
+   ADDON STEP — check indicator behaviour
+   ============================================ */
+
+/* --- Box header: show red check-circle ONLY when the box checkbox is checked --- */
+.attachments-box:has(.attachments-head-checkbox input:checked) .attachments-head-checkbox-icon {
+  display: none;
+}
+
+
+/* keep the header check-circle SVG a sensible size (inline SVG is 200x200) */
+.attachments-head-checkbox-icon .icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* --- Inner radio options: show check on the SELECTED option inside the box --- */
+.attachments-box-option .form-option-label-item {
+  position: relative;
+}
+.attachments-box:has(.attachments-head-checkbox input:checked) input[type="radio"] ~ h6{
+  font-size:13px;
+}
+.attachments-box-option .form-option-label-item input[type="radio"]:checked ~ h6::after {
+  content: "";
+  position: absolute;
+    top: -4px;
+    right: -10px;
+    width: 24px;
+    height: 24px;
+  background: no-repeat center / contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23e02b2b' d='M256 48C141.31 48 48 141.31 48 256s93.31 208 208 208 208-93.31 208-208S370.69 48 256 48zm108.25 138.29-134.4 160a16 16 0 0 1-12 5.71h-.27a16 16 0 0 1-11.89-5.3l-57.6-64a16 16 0 1 1 23.78-21.4l45.29 50.32 122.59-145.91a16 16 0 0 1 24.5 20.58z'/%3E%3C/svg%3E");
+}
+
+/* Stack vertically, full width */
+.form-upper-items {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Card wrapper */
+.bundle-card {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+  display: block;
+}
+
+.bundle-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Card layout: icon | body | price */
+.bundle-card-inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 20px;
+  align-items: flex-start;
+  background: #fff;
+  border: 1.5px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.2s ease;
+  width:100%;
+}
+
+.bundle-card:hover .bundle-card-inner {
+  border-color: #f21c0d;
+  box-shadow: 0 2px 12px rgba(242, 28, 13, 0.06);
+}
+
+.bundle-card input:checked ~ .bundle-card-inner {
+  border-color: #f21c0d;
+  border-width: 2px;
+  box-shadow: 0 0 0 3px rgba(242, 28, 13, 0.12);
+  padding: 21px 23px;
+}
+
+/* Icon (left) */
+.bundle-card-icon {
+  width: 56px;
+  height: 56px;
+  background: #f3f3f3;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bundle-card-icon svg {
+  width: 32px;
+  height: 32px;
+  color: #666;
+  fill: none;
+  opacity: 0.7;
+}
+
+/* Body (middle) */
+.bundle-card-body {
+  min-width: 0;
+}
+
+.bundle-card-title {
+  font-size: 18px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 4px;
+  color: #1a1a1a;
+  line-height: 28px;
+}
+
+.bundle-card-tagline {
+  font-size: 14px;
+  color: #666;
+  margin: 0 0 12px;
+  line-height: 1.25rem;
+}
+
+/* Features in 2-column grid */
+.bundle-card-features {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 16px;
+}
+
+.bundle-card-features li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #444;
+  line-height: 1em;
+}
+
+.bundle-card-features li svg {
+  width: 14px;
+  height: 14px;
+  color: #f21c0d;
+  flex-shrink: 0;
+}
+
+/* CTA button */
+.bundle-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 2px solid #f21c0d;
+  color: #1a1a1a;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.bundle-card-cta svg {
+  width: 16px;
+  height: 16px;
+  color: #1a1a1a;
+}
+
+.bundle-card-cta:hover {
+  background: #f21c0d;
+  color: #fff;
+}
+
+.bundle-card-cta:hover svg {
+  color: #fff;
+}
+
+/* Price (right) */
+.bundle-card-price {
+  font-size: 20px;
+  font-weight: 700;
+  color: #f21c0d;
+  white-space: nowrap;
+  align-self: flex-start;
+  font-family: Bebas Neue, sans-serif;
+}
+/********Table Fix Kamal************/
+@media (max-width: 1023.98px) {
+.form-option-label-list{
+    grid-template-columns: repeat(1, minmax(80px, 1fr));
+}
+
+}
+/* Mobile */
+@media (max-width: 767.98px) {
+ 
+  .bundle-card-inner {
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .bundle-card-price {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    font-size: 18px;
+    padding-top: 0;
+  }
+
+  .bundle-card-body {
+    grid-column: 1 / -1;
+  }
+
+  .bundle-card-icon {
+    width: 48px;
+    height: 48px;
+    grid-row: 1;
+  }
+
+  .bundle-card-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .bundle-card-features {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .bundle-card-cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Disabled option labels — muted, non-interactive look */
+label:has(input[type="radio"]:disabled),
+label:has(input[type="checkbox"]:disabled) {
+  border-color: #f5f5f5;
+  color: #0000007d;
+  cursor: not-allowed;
+}
+
+/* Kill the red hover border on disabled labels (overrides .checker:hover) */
+label.checker:has(input[type="radio"]:disabled):hover,
+label.checker:has(input[type="checkbox"]:disabled):hover {
+  border-color: #f5f5f5;
+}
+.merged-build-section.pads-build-section{
+  margin-bottom:35px;
+}
+
+/*******************/
+/* Back-support: pad + its variations as a single card */
+.back-support-card {
+  border: 1px solid #e2e2e2;
+  border-radius: 12px;
+  overflow: hidden;            /* keep children within the rounded corners */
+  background: #fff;
+}
+
+/* header checkbox fills the card top; drop its own card border/radius */
+.back-support-card .form-option-label-list.x1 { margin: 0; }
+.back-support-card .back-support-head {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+}
+
+/* highlight the WHOLE card when the pad is selected */
+.back-support-card .back-support-head:has(input:checked) {
+  background: #fff5f5;
+}
+.back-support-card:has(.back-support-head input:checked) {
+  border-color: #e11d2a;       /* match your selected-state red */
+}
+
+/* nested variations sit flush under the header, divided by a hairline */
+.back-support-card .back-support-body {
+  padding: 16px 18px 18px;
+  border-top: 1px solid #ececec;
+}
+.back-support-card .back-support-body .form-option-item-head:first-child { margin-top: 0; }
+
+.curl-product{margin-bottom:10px;}
+
+/* ONE card per product = the .curl-product wrapper holds the border; header + variations live inside it */
+.curl-arm-box .curl-product {
+  border: 1px solid #e2e2e2;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 16px;
+  background: #fff;
+}
+.curl-arm-box .curl-product:first-child { margin-top: 0; }
+
+/* selected: red border on the WHOLE card + light red header tint (like Long Leg Pad) */
+.curl-arm-box .curl-product:has(.curl-product-head input:checked) {
+  border-color: #e11d2a;
+}
+.curl-arm-box .curl-product:has(.curl-product-head input:checked) .curl-product-head {
+  background: #fff5f5;
+}
+
+/* header: no own border/radius (the wrapper owns it now); title left, check right */
+.curl-arm-box .curl-product-head {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  background: #fff;
+}
+
+
+
+
+/* variations = the card BODY: no border of its own, just padding; Size/Pin sit here like Color */
+.curl-arm-box .curl-product-variations {
+  border: 0;
+  background: #fff;
+  padding: 16px 18px 18px;
+}
+.curl-arm-box .curl-product-variations .selected-pads-item { border: 0; background: transparent; padding: 0; }
+.curl-arm-box .curl-product-variations .selected-pads-item:first-child { margin-top: 0; }
+
+/* no variants -> no empty body strip */
+.curl-arm-box .curl-product-variations:not(:has(.selected-pads-item)) {
+  display: none !important;
+  padding: 0;
+}
+
+  {% endstyle %}
+
+
+{%- comment -%}
+================================================================================
+  MULTI-STEP BUNDLE CONFIGURATOR — COMMENTED JAVASCRIPT
+  Product: Isolator 3x3 Frame Configurator (Bulletproof Fitness Equipment)
+
+  Blocks: A page globals · B CTA/scroll/prebuilt price · C main logic · D validation
+  Merge edits (Step 10 + 11 -> one step) are tagged: ==== MERGE CHANGE ====
+================================================================================
+{%- endcomment -%}
+
+
+{%- comment -%} ===== BLOCK A — PAGE GLOBALS ================================= {%- endcomment -%}
+<script>
+  window.productVariants = {{ product.variants | json }};
+  window.shopMoneyFormat = {{ shop.money_format | json }};
+  const originalPriceHTML = document.querySelector('[data-price-wrapper]')?.innerHTML || '';
+</script>
+
+
+{%- comment -%} ===== BLOCK B — CTA SYNC / SCROLL / PREBUILT PRICE =========== {%- endcomment -%}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const buildForm = document.getElementById('buildForm');
+  const ctas = document.querySelector('.form-upper-ctas');
+  if (!buildForm || !ctas) return;
+
+  function syncCta() {
+    const isBuildVisible = window.getComputedStyle(buildForm).display !== 'none';
+    ctas.style.display = isBuildVisible ? 'none' : '';
+  }
+
+  new MutationObserver(syncCta).observe(buildForm, {
+    attributes: true,
+    attributeFilter: ['style']
+  });
+
+  syncCta();
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+  const configForm = document.getElementById('configForm');
+  const buildForm  = document.getElementById('buildForm');
+  if (!configForm && !buildForm) return;
+
+  function scrollToActiveForm() {
+    const form = [configForm, buildForm].find(
+      f => f && window.getComputedStyle(f).display !== 'none'
+    );
+    if (!form) return;
+
+    const top = form.getBoundingClientRect().top + window.pageYOffset - 100;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+
+  [configForm, buildForm].forEach(form => {
+    if (!form) return;
+    form.addEventListener('click', function (e) {
+      if (e.target.closest('.next-btn, .prev-btn')) {
+        setTimeout(scrollToActiveForm, 30);
+      }
+    });
+  });
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+  function formatBundleMoney(cents) {
+    if (window.Shopify && typeof Shopify.formatMoney === 'function') {
+      return Shopify.formatMoney(cents || 0, window.shopMoneyFormat || '${{amount}}');
+    }
+    return '$' + (((cents || 0) / 100).toFixed(2));
+  }
+
+  function getParentBasePrice() {
+    const parentInput =
+      document.querySelector('#configForm input[name="id"]') ||
+      document.querySelector('#buildForm input[name="id"]');
+    if (!parentInput) return 0;
+
+    const parentId = String(parentInput.value || '');
+    const parentVariant = (window.productVariants || []).find(function (v) {
+      return String(v.id) === parentId;
+    });
+    return parentVariant ? parseInt(parentVariant.price || 0, 10) : 0;
+  }
+
+  function setMainDisplayedPrice(total) {
+    const priceWrap = document.querySelector('[data-price-wrapper]');
+    if (!priceWrap) return;
+
+    const moneyText = formatBundleMoney(total);
+    const selectors = [
+      '.price-item--regular',
+      '.price-item--sale',
+      '.price__regular .price-item',
+      '.price__sale .price-item--sale',
+      '.price__sale .price-item--regular'
+    ];
+
+    let updated = false;
+    selectors.forEach(function (selector) {
+      priceWrap.querySelectorAll(selector).forEach(function (el) {
+        el.textContent = moneyText;
+        updated = true;
+      });
+    });
+
+    if (!updated) {
+      priceWrap.innerHTML =
+        '<div class="price"><div class="price__regular"><span class="price-item price-item--regular">' +
+        moneyText +
+        '</span></div></div>';
+    }
+  }
+
+  function setConfigSummaryPrice(total) {
+    const configForm = document.querySelector('#configForm');
+    if (!configForm) return;
+
+    const summaryPrice = configForm.querySelector('.order-summary-box-price');
+    if (summaryPrice) summaryPrice.textContent = formatBundleMoney(total);
+
+    const activeStep = configForm.querySelector('fieldset.form-step.active');
+    const nextBtn = activeStep ? activeStep.querySelector('.next-btn') : null;
+    if (nextBtn) nextBtn.textContent = 'Add to Cart — ' + formatBundleMoney(total);
+  }
+
+  function updatePrebuiltBundlePrice() {
+    const selectedBundle = document.querySelector('input[name="bundle_path"]:checked');
+    const parentBasePrice = getParentBasePrice();
+
+    if (!selectedBundle) {
+      setMainDisplayedPrice(parentBasePrice);
+      setConfigSummaryPrice(parentBasePrice);
+      return;
+    }
+
+    const bundlePrice = parseInt(selectedBundle.getAttribute('data-prices') || '0', 10) || 0;
+    const total = parentBasePrice + bundlePrice;
+    setMainDisplayedPrice(total);
+    setConfigSummaryPrice(total);
+  }
+
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.matches('input[name="bundle_path"]')) {
+      updatePrebuiltBundlePrice();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    const radio = e.target.closest('input[name="bundle_path"]');
+    if (!radio) return;
+    setTimeout(updatePrebuiltBundlePrice, 0);
+  });
+
+  updatePrebuiltBundlePrice();
+});
+</script>
+
+
+{%- comment -%} ===== BLOCK C — MAIN LOGIC ================================== {%- endcomment -%}
+<script>
+  window.productVariants = {{ product.variants | json }};
+  window.shopMoneyFormat = {{ shop.money_format | json }};
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const configForm = document.querySelector("#configForm");
+    const buildForm  = document.querySelector("#buildForm");
+    if (!configForm || !buildForm) return;
+
+    function formatMoney(cents) {
+      if (window.Shopify && typeof Shopify.formatMoney === "function") {
+        return Shopify.formatMoney(cents, window.shopMoneyFormat || '${{amount}}');
+      }
+      return '$' + ((cents || 0) / 100).toFixed(2);
+    }
+
+    function getParentVariant(form) {
+      const parentVariantId = form.querySelector('input[name="id"]')?.value;
+      if (!parentVariantId) return null;
+      return (window.productVariants || []).find(v => String(v.id) === String(parentVariantId)) || null;
+    }
+
+    function parseIds(str) {
+      return (str || '')
+        .split(',')
+        .map(v => v.trim())
+        .filter(Boolean);
+    }
+
+    function applyAvailability(scope) {
+      (scope || document).querySelectorAll('[data-available]').forEach((input) => {
+        const available = String(input.dataset.available) === 'true';
+        const label = input.closest('label');
+
+        input.disabled = !available;
+
+        if (!available) {
+          input.checked = false;
+          if (label) label.classList.add('is-disabled');
+        } else {
+          if (label) label.classList.remove('is-disabled');
+        }
+      });
+    }
+
+    function getSelectedConfigPrice() {
+      const selectedBundle = document.querySelector('input[name="bundle_path"]:checked');
+      return selectedBundle ? (parseInt(selectedBundle.dataset.prices || '0', 10) || 0) : 0;
+    }
+
+    function getSelectedBuildPrice(form) {
+      let total = 0;
+
+      const selectedInputs = form.querySelectorAll(
+        'input[type="radio"]:checked[data-prices], input[type="checkbox"]:checked[data-prices]'
+      );
+      selectedInputs.forEach((input) => {
+        total += parseInt(input.dataset.prices || '0', 10) || 0;
+      });
+
+      const countedQtyVariantIds = new Set();
+      form.querySelectorAll('.qty-input').forEach((input) => {
+        const wrapper =
+          input.closest('.selected-pads-box') ||
+          input.closest('.long-leg-pad-box') ||
+          input.closest('.attachments-box') ||
+          input.closest('.form-option-item') ||
+          input.closest('label');
+
+        let relatedSelected = false;
+        if (wrapper) {
+          relatedSelected = !!wrapper.querySelector(
+            'input[type="radio"]:checked, input[type="checkbox"]:checked'
+          );
+        }
+        if (!relatedSelected) return;
+
+        const variantId = input.dataset.variantId;
+        const qty = Math.max(1, parseInt(input.value || '1', 10) || 1);
+        const unitPrice = parseInt(input.dataset.price || input.dataset.prices || '0', 10) || 0;
+
+        if (!variantId || !unitPrice) return;
+        if (countedQtyVariantIds.has(String(variantId))) return;
+        countedQtyVariantIds.add(String(variantId));
+
+        if (qty > 1) total += unitPrice * (qty - 1);
+      });
+
+      return total;
+    }
+
+    function updateSummary(form, mode) {
+      const parentVariant = getParentVariant(form);
+      const parentPrice = parentVariant ? parentVariant.price : 0;
+
+      let total = parentPrice;
+      if (mode === 'config') {
+        total += getSelectedConfigPrice();
+      } else {
+        total += getSelectedBuildPrice(form);
+      }
+
+      const summaryPrice = form.querySelector('.order-summary-box-price');
+      if (summaryPrice) summaryPrice.textContent = formatMoney(total);
+
+      let useOriginalPrice = false;
+      if (mode === 'config') {
+        const hasBundle = !!document.querySelector('input[name="bundle_path"]:checked');
+        useOriginalPrice = !hasBundle;
+      } else {
+        useOriginalPrice = !hasActiveBuildSelection(form);
+      }
+      updateMainProductPrice(total, useOriginalPrice);
+
+      const activeStep = form.querySelector('fieldset.form-step.active');
+      if (!activeStep) return;
+      const nextBtn = activeStep.querySelector('.next-btn');
+      if (!nextBtn) return;
+
+      if (mode === 'config') {
+        nextBtn.textContent = 'Add to Cart — ' + formatMoney(total);
+        return;
+      }
+
+      const currentStepIndex = Number(activeStep.dataset.stepIndex || 0);
+      const totalSteps = Number(form.dataset.totalSteps || 0);
+      if (totalSteps > 0 && currentStepIndex === totalSteps - 1) {
+        nextBtn.textContent = 'Add to Cart — ' + formatMoney(total);
+      } else {
+        nextBtn.textContent = 'Next Step';
+      }
+    }
+
+    function updateAllSummaries() {
+      updateSummary(configForm, 'config');
+      updateSummary(buildForm, 'scratch');
+    }
+
+    function collectLineItemPropertiesFromInput(input) {
+      const properties = {};
+
+      if (input.dataset.lineProperties) {
+        try {
+          Object.assign(properties, JSON.parse(input.dataset.lineProperties));
+        } catch (e) {
+          console.warn('Invalid data-line-properties JSON', e);
+        }
+      }
+
+      const wrapper =
+        input.closest('label') ||
+        input.closest('.form-option-label-item') ||
+        input.closest('.attachments-box') ||
+        input.closest('.selected-pads-box') ||
+        input.closest('.form-option-item');
+
+      if (wrapper) {
+        wrapper.querySelectorAll('[name^="properties["]').forEach((propInput) => {
+          const match = propInput.name.match(/^properties\[(.+)\]$/);
+          if (match && propInput.value) properties[match[1]] = propInput.value;
+        });
+      }
+
+      return properties;
+    }
+
+    function collectParentProperties(form, mode) {
+  const props = {};
+
+  const clean = (el) => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+  const humanize = (s) => String(s || '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/\s+/g, ' ').trim()
+    .replace(/\b\w/g, c => c.toUpperCase());
+
+  function fieldLabel(input) {
+    if (input.dataset.label) return input.dataset.label.trim();
+    const h5 = input.closest('.form-option-item')?.querySelector('.form-option-item-head h5');
+    if (h5) return clean(h5);
+    const attach = input.closest('.attachments-box')?.querySelector('.attachments-head-checkbox h4');
+    if (attach) return clean(attach);
+    const pad = input.closest('.selected-pads-box')?.querySelector('.selected-pads-head h4');
+    if (pad) return clean(pad);
+    const h4 = input.closest('fieldset.form-step')?.querySelector('.form-heading h4');
+    if (h4) return clean(h4);
+    return humanize(input.name || input.id || 'Option');
+  }
+
+  function optionValue(input) {
+    if (input.dataset.valueLabel) return input.dataset.valueLabel.trim();
+    const scope = input.closest(
+      '.form-option-label-item, .selected-pads-label-item, .form-upper-item, .bundle-card, label'
+    );
+    if (scope) {
+      const title = scope.querySelector('.bundle-card-title, h6, h5, h4, h3');
+      if (title) {
+        const c = title.cloneNode(true);
+        c.querySelectorAll('span, svg, .label__price, .form-upper-item-price').forEach(n => n.remove());
+        const t = c.textContent.replace(/\s+/g, ' ').trim();
+        if (t) return t;
+      }
+      const c2 = scope.cloneNode(true);
+      c2.querySelectorAll('input, svg, p, .label__price, .form-upper-item-price').forEach(n => n.remove());
+      const t2 = c2.textContent.replace(/\s+/g, ' ').trim();
+      if (t2) return t2;
+    }
+    if (input.value && input.value.toLowerCase() !== 'on') return humanize(input.value);
+    return 'Yes';
+  }
+
+  function put(label, value) {
+    if (!label) return;
+    let key = label, n = 2;
+    while (Object.prototype.hasOwnProperty.call(props, key)) key = `${label} (${n++})`;
+    props[key] = value;
+  }
+
+  form.querySelectorAll('input[type="radio"]:checked').forEach((r) => {
+    if (r.name === 'bundle_path' || r.name === 'id') return;
+    put(fieldLabel(r), optionValue(r));
+  });
+
+  form.querySelectorAll('input[type="checkbox"]:checked').forEach((c) => {
+    put(fieldLabel(c), optionValue(c));
+  });
+
+  form.querySelectorAll('.qty-input').forEach((input) => {
+    const qty = parseInt(input.value, 10) || 1;
+    if (qty <= 1) return;
+    put((input.dataset.label ? input.dataset.label.trim() : fieldLabel(input) + ' Qty'), String(qty));
+  });
+
+  props._builder_path = mode;
+  return props;
+}
+
+function updateSeatColorVisibility(form) {
+  const wrapper = form.querySelector('.seat-color-wrapper');
+  if (!wrapper) return;
+
+  const material = (form.querySelector('input[name*="seatmaterial" i]:checked')?.value || '')
+                     .toLowerCase().trim();
+  let anyShown = false;
+
+  wrapper.querySelectorAll('.seat-color-group').forEach(group => {
+    const show = material && group.dataset.material.toLowerCase().trim() === material;
+    group.style.display = show ? '' : 'none';
+    if (show) anyShown = true;
+    group.querySelectorAll('input').forEach(input => {
+      input.disabled = !show;
+      if (!show && input.checked) input.checked = false;
+    });
+  });
+
+  wrapper.style.display = anyShown ? '' : 'none';
+}
+
+
+    function addChild(map, variantId, qty, bundleGroupId, parentVariantId) {
+      if (!variantId) return;
+
+      const key = String(variantId);
+      const parsedQty = Math.max(1, parseInt(qty || 1, 10) || 1);
+
+      if (map.has(key)) {
+        map.get(key).quantity += parsedQty;
+      } else {
+        map.set(key, {
+          id: Number(variantId),
+          quantity: parsedQty,
+          properties: {
+            _bundle_group: bundleGroupId,
+            _bundle_role: 'child',
+            _bundle_parent_variant: String(parentVariantId)
+          }
+        });
+      }
+    }
+
+    async function submitToCart(form, mode) {
+      const parentVariantId = form.querySelector('input[name="id"]')?.value;
+      if (!parentVariantId) {
+        alert('Parent product variant not found.');
+        return;
+      }
+
+      const parentProps = collectParentProperties(form, mode);
+      const bundleGroupId = `bundle_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+      const childMap = new Map();
+      const items = [];
+
+      if (mode === 'config') {
+        const selectedBundle = document.querySelector('input[name="bundle_path"]:checked');
+        if (!selectedBundle) { alert('Please select a bundle.'); return; }
+
+        const variantIds = parseIds(selectedBundle.dataset.variants);
+        if (!variantIds.length) { alert('No bundle items found.'); return; }
+
+        variantIds.forEach((variantId) => addChild(childMap, variantId, 1, bundleGroupId, parentVariantId));
+
+        const childCount = Array.from(childMap.values()).reduce((sum, item) => sum + item.quantity, 0);
+        items.push({
+          id: Number(parentVariantId),
+          quantity: 1,
+          properties: {
+            ...parentProps,
+            _bundle_group: bundleGroupId,
+            _bundle_role: 'parent',
+            _bundle_path_name: selectedBundle.value,
+            _bundle_children_count: childCount
+          }
+        });
+      } else {
+        form.querySelectorAll('input[type="radio"]:checked[data-variants], input[type="checkbox"]:checked[data-variants]').forEach((input) => {
+          parseIds(input.dataset.variants).forEach((variantId) => addChild(childMap, variantId, 1, bundleGroupId, parentVariantId));
+        });
+
+        form.querySelectorAll('.qty-input').forEach((input) => {
+          const variantId = input.dataset.variantId;
+          const qty = Math.max(1, parseInt(input.value || '1', 10) || 1);
+          if (variantId && qty > 0) addChild(childMap, variantId, qty, bundleGroupId, parentVariantId);
+        });
+
+        const childCount = Array.from(childMap.values()).reduce((sum, item) => sum + item.quantity, 0);
+        items.push({
+          id: Number(parentVariantId),
+          quantity: 1,
+          properties: {
+            ...parentProps,
+            _bundle_group: bundleGroupId,
+            _bundle_role: 'parent',
+            _bundle_children_count: childCount
+          }
+        });
+      }
+
+      items.push(...Array.from(childMap.values()));
+
+      if (items.length <= 1) { alert('No bundle items selected.'); return; }
+
+      const res = await fetch('/cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ items })
+      });
+
+      if (!res.ok) {
+        console.error(await res.text());
+        alert('Add to cart failed. Check console.');
+        return;
+      }
+
+      window.location.href = '/cart';
+    }
+
+    function updateMainProductPrice(total, useOriginal = false) {
+      const priceWrap = document.querySelector('[data-price-wrapper]');
+      if (!priceWrap) return;
+
+      if (useOriginal) {
+        if (originalPriceHTML) priceWrap.innerHTML = originalPriceHTML;
+        return;
+      }
+
+      const moneyText = formatMoney(total);
+      const selectors = [
+        '.price-item--regular',
+        '.price-item--sale',
+        '.price__regular .price-item',
+        '.price__sale .price-item--sale',
+        '.price__sale .price-item--regular'
+      ];
+
+      let updated = false;
+      selectors.forEach((selector) => {
+        priceWrap.querySelectorAll(selector).forEach((el) => {
+          el.textContent = moneyText;
+          updated = true;
+        });
+      });
+
+      if (!updated) {
+        priceWrap.innerHTML = '<div class="price"><div class="price__regular"><span class="price-item price-item--regular">' + moneyText + '</span></div></div>';
+      }
+    }
+
+    function hasActiveBuildSelection(form) {
+      if (!form) return false;
+      const selectedOptions = form.querySelectorAll(
+        'input[type="radio"]:checked[data-prices], input[type="checkbox"]:checked[data-prices]'
+      );
+      return selectedOptions.length > 0;
+    }
+
+    const configStepper = createStepper(configForm, { mode: "config" });
+    const buildStepper  = createStepper(buildForm,  { mode: "scratch" });
+
+    configStepper.hideAll();
+    buildStepper.hideAll();
+
+    let activeBundleRadio = null;
+
+    document.querySelectorAll('input[name="bundle_path"]').forEach(radio => {
+      radio.addEventListener("click", function () {
+        if (this.disabled) return;
+
+        if (activeBundleRadio === this) {
+          this.checked = false;
+          activeBundleRadio = null;
+          configStepper.hideAll();
+          updateAllSummaries();
+          return;
+        }
+        activeBundleRadio = this;
+      });
+    });
+
+    document.addEventListener("change", function (e) {
+      if (e.target && e.target.matches('input[type="radio"][name="bundle_path"]')) {
+        if (e.target.disabled) return;
+
+        if (e.target.checked) {
+          activeBundleRadio = e.target;
+          buildStepper.hideAll();
+          configStepper.open();
+          window.scrollTo({ top: configForm.offsetTop - 20, behavior: "smooth" });
+        } else {
+          activeBundleRadio = null;
+          configStepper.hideAll();
+        }
+        updateAllSummaries();
+      }
+    });
+
+    // Back-pad variation boxes. Each .long-leg-pad-box is paired to its option_2
+    // checkbox by data-back-index; show a box only when its own checkbox is
+    // checked. Multiselect-safe (Long Leg Pad and Self-Adjusting toggle
+    // independently). Hidden boxes are disabled + cleared so nothing leaks into
+    // cart/price/validation.
+    function updateBackPadVisibility(form) {
+      const boxes = form.querySelectorAll(".long-leg-pad-box");
+      if (!boxes.length) return;
+
+      boxes.forEach(box => {
+        const idx = box.getAttribute("data-back-index");
+        const checkbox =
+          form.querySelector('input[type="checkbox"][data-back-index="' + idx + '"]') ||
+          form.querySelector('input[type="checkbox"][name="padforBack_' + idx + '"]');
+
+        const show = !!(checkbox && checkbox.checked && !checkbox.disabled);
+        box.style.display = show ? "block" : "none";
+
+        box.querySelectorAll("input, select, textarea, button").forEach(input => {
+          if (show) {
+            if (input.dataset.available === 'false') { input.disabled = true; return; }
+            input.disabled = false;
+          } else {
+            input.disabled = true;
+            if (input.type === "radio" || input.type === "checkbox") input.checked = false;
+          }
+        });
+      });
+    }
+    // Ownership cart gating (Step 5). "Yes, I own one" => info only (no cart line,
+    // no price); "No, I need to purchase" => the chosen system product is added.
+    // Works by stashing/restoring data-variants + data-prices, so submitToCart and
+    // getSelectedBuildPrice follow automatically with no change to either.
+    //   data-cart-gate="purchase"          -> counts only when purchasing (whichSystemOwn)
+    //   data-cart-gate="never"             -> never counts (the "Yes, I own one" option)
+    //   data-cart-gate="normal" / absent   -> always counts (default; e.g. the "No" option)
+    function updateOwnSystemCartGating(form) {
+      // Checkboxes now: "No, I Need To Purchase" (value="purchase") drives add-to-cart.
+      // Both boxes tickable; purchase-checked => add the system (No wins over Yes).
+      const purchaseBox = form.querySelector('input[name="alreadyOwnOurSystem"][value="purchase"]');
+      const isPurchasing = !!(purchaseBox && purchaseBox.checked);
+
+      form.querySelectorAll('[data-cart-gate]').forEach(input => {
+        const gate = input.getAttribute('data-cart-gate');
+        let active;
+        if (gate === 'never') active = false;
+        else if (gate === 'purchase') active = isPurchasing;
+        else active = true; // "normal" / anything else
+
+        if (active) {
+          if (input.hasAttribute('data-variants-held')) {
+            input.setAttribute('data-variants', input.getAttribute('data-variants-held'));
+            input.removeAttribute('data-variants-held');
+          }
+          if (input.hasAttribute('data-prices-held')) {
+            input.setAttribute('data-prices', input.getAttribute('data-prices-held'));
+            input.removeAttribute('data-prices-held');
+          }
+        } else {
+          if (input.hasAttribute('data-variants')) {
+            input.setAttribute('data-variants-held', input.getAttribute('data-variants'));
+            input.removeAttribute('data-variants');
+          }
+          if (input.hasAttribute('data-prices')) {
+            input.setAttribute('data-prices-held', input.getAttribute('data-prices'));
+            input.removeAttribute('data-prices');
+          }
+        }
+      });
+    }
+
+    // ==== MERGE CHANGE (1 of 3): new visibility helper for merged Step 10+11 ====
+    // Merged Pads / Lock N Float step. Each .merged-build-section declares the
+    // Step 9 (choosearmlovel) values that reveal it via data-show-for, so the
+    // decision stays declarative. Hidden sections are disabled + unchecked so
+    // they can't leak into the cart, price, or validation.
+    function updateMergedBuildVisibility(form) {
+      const checked = Array.from(form.querySelectorAll('input[name="choosearmlovel"]:checked'))
+        .map(el => (el.value || '').trim())
+        .filter(Boolean);
+
+      form.querySelectorAll('.merged-build-section').forEach(section => {
+        const triggers = (section.getAttribute('data-show-for') || '').split(/\s+/).filter(Boolean);
+        const show = triggers.some(t => checked.indexOf(t) !== -1);
+        section.style.display = show ? '' : 'none';
+
+        section.querySelectorAll('input, select, textarea, button').forEach(el => {
+          if (show) {
+            if (el.dataset.available === 'false') { el.disabled = true; return; }
+            el.disabled = false;
+          } else {
+            el.disabled = true;
+            if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+          }
+        });
+      });
+    }
+    // ==== END MERGE CHANGE (1 of 3) ====
+
+    document.querySelectorAll(".js-open-builder").forEach(btn => {
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        configStepper.hideAll();
+        buildStepper.open();
+        window.scrollTo({ top: buildForm.offsetTop - 20, behavior: "smooth" });
+        updateAllSummaries();
+      });
+    });
+
+    function createStepper(form, { mode }) {
+      const allFieldsets = Array.from(form.querySelectorAll("fieldset.form-step"));
+      const historyStack = [];
+      let steps = [];
+      let currentIndex = 0;
+
+      autoPatchDuplicateRadioNames(form);
+
+      const FLOW_DRIVER_NAMES = new Set([
+        "loadSourceType",
+        "cableSystemType",
+        "alreadyOwnOurSystem",
+        "whichSystemOwn",
+        "uprightSize",
+        "pinSize",
+        "leverPosition",
+        "choosearmlovel",
+        "padforBack"
+      ]);
+
+      function setFieldsetEnabled(fs, enabled) {
+        const controls = fs.querySelectorAll("input, select, textarea, button");
+        controls.forEach(el => {
+          if (el.tagName === "INPUT" && el.type === "radio" && FLOW_DRIVER_NAMES.has(el.name)) {
+            el.disabled = false;
+            return;
+          }
+          if (el.dataset.available === 'false') {
+            el.disabled = true;
+            return;
+          }
+          el.disabled = !enabled;
+        });
+      }
+
+      function getActiveTokens() {
+        const tokens = new Set();
+
+        if (mode === "config") { tokens.add("config"); return tokens; }
+
+        tokens.add("scratch");
+        tokens.add("both");
+
+        const loadSource = (form.querySelector('input[name="loadSourceType"]:checked')?.value || "").trim();
+        if (loadSource) tokens.add(loadSource);
+
+        const cableSystem = (form.querySelector('input[name="cableSystemType"]:checked')?.value || "").trim();
+        if (cableSystem) tokens.add(cableSystem);
+
+        const whichSystemOwn = (form.querySelector('input[name="whichSystemOwn"]:checked')?.value || "").trim();
+        if (whichSystemOwn) tokens.add(whichSystemOwn);
+
+        // ==== MERGE CHANGE (2 of 3): read EVERY checked lever-arm box ====
+        // Lever arm is a multi-select. Kept as multi-read (harmless now that the
+        // pads/LNF steps are merged into one data-flow="both" step, and forward-
+        // safe if any future fieldset re-uses these tokens).
+        const leverArms = Array.from(
+          form.querySelectorAll('input[name="choosearmlovel"]:checked')
+        ).map(el => (el.value || "").trim()).filter(Boolean);
+
+        leverArms.forEach(v => {
+          tokens.add(v);
+          if (v === "short_lever_arm" || v === "long_lever_arm") tokens.add("pads_step");
+        });
+        if (leverArms.length) tokens.add("build_options"); // gate merged step: only when a lever arm is chosen
+        // ==== END MERGE CHANGE (2 of 3) ====
+
+        return tokens;
+      }
+
+      function fieldsetMatchesFlow(fs, tokens) {
+        const flow = (fs.getAttribute("data-flow") || "").trim();
+        if (!flow) return true;
+        const need = flow.split(/\s+/).filter(Boolean);
+        return need.every(t => tokens.has(t));
+      }
+
+      function rebuildSteps(keepCurrent = true) {
+        const tokens = getActiveTokens();
+        const newSteps = allFieldsets.filter(fs => fieldsetMatchesFlow(fs, tokens));
+        steps = newSteps.length ? newSteps : allFieldsets.slice();
+
+        if (keepCurrent) {
+          const activeFs = form.querySelector("fieldset.form-step.active");
+          if (activeFs) {
+            const idx = steps.indexOf(activeFs);
+            currentIndex = idx !== -1 ? idx : 0;
+          } else {
+            currentIndex = 0;
+          }
+        } else {
+          currentIndex = 0;
+        }
+      }
+
+      function showStep(index) {
+        rebuildSteps(true);
+
+        allFieldsets.forEach((fs) => {
+          fs.classList.remove("active");
+          fs.style.display = "none";
+          fs.querySelectorAll("input, select, textarea, button").forEach(el => { el.disabled = true; });
+          delete fs.dataset.stepIndex;
+        });
+
+        if (index < 0) index = 0;
+        if (index > steps.length - 1) index = steps.length - 1;
+        currentIndex = index;
+
+        const active = steps[currentIndex];
+        if (!active) return;
+
+        steps.forEach((step, i) => { step.dataset.stepIndex = i; });
+        form.dataset.totalSteps = steps.length;
+
+        active.classList.add("active");
+        active.style.display = "";
+        active.querySelectorAll("input, select, textarea, button").forEach(el => { el.disabled = false; });
+
+        setFieldsetEnabled(active, true);
+
+        updateTrolleyVisibility(form);
+        updateLeverOptionalVisibility(form);
+        updateBackPadVisibility(form);
+        updateSeatSpotterVisibility(form); 
+        updateSeatColorVisibility(form); 
+        updateMergedBuildVisibility(form); // ==== MERGE CHANGE (3 of 3a) ====
+        updateOwnSystemCartGating(form);
+        
+
+        if (typeof updateSummary === 'function') updateSummary(form, mode);
+      }
+
+      function validateStep(fieldset) {
+        if (!fieldset) return true;
+
+        const requiredRadios = Array.from(fieldset.querySelectorAll('input[type="radio"][required]:not([disabled])'));
+        const groupNames = [...new Set(requiredRadios.map(r => r.name))];
+
+        for (const name of groupNames) {
+          const group = Array.from(fieldset.querySelectorAll(`input[type="radio"][name="${CSS.escape(name)}"]:not([disabled])`));
+          if (group.length && !group.some(r => r.checked)) {
+            group[0].reportValidity();
+            return false;
+          }
+        }
+
+        const inputs = fieldset.querySelectorAll("input, textarea, select");
+        for (let input of inputs) {
+          if (input.disabled) continue;
+          if (!input.checkValidity()) { input.reportValidity(); return false; }
+        }
+        return true;
+      }
+
+      function goNext() {
+        rebuildSteps(true);
+
+        const currentFs = steps[currentIndex];
+        if (!validateStep(currentFs)) return;
+
+        if (mode === "config") { submitToCart(form, mode); return; }
+
+        if (currentIndex < steps.length - 1) {
+          historyStack.push(currentIndex);
+          showStep(currentIndex + 1);
+          return;
+        }
+        submitToCart(form, mode);
+      }
+
+      function goPrev() {
+        if (currentIndex === 0) {
+          hideAll();
+          if (mode === "config") {
+            document.querySelectorAll('input[name="bundle_path"]').forEach(r => (r.checked = false));
+            activeBundleRadio = null;
+          }
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          updateAllSummaries();
+          return;
+        }
+        if (historyStack.length) showStep(historyStack.pop());
+        else showStep(currentIndex - 1);
+      }
+
+      form.addEventListener("click", function (e) {
+        const nextBtn = e.target.closest(".next-btn");
+        const prevBtn = e.target.closest(".prev-btn");
+        if (nextBtn) { e.preventDefault(); goNext(); }
+        if (prevBtn) { e.preventDefault(); goPrev(); }
+      });
+
+      form.addEventListener("change", function (e) {
+        if (
+          e.target.matches('input[name="loadSourceType"]') ||
+          e.target.matches('input[name="cableSystemType"]') ||
+          e.target.matches('input[name="alreadyOwnOurSystem"]') ||
+          e.target.matches('input[name*="seatmaterial" i]') ||
+          e.target.matches('input[name="whichSystemOwn"]') ||
+          e.target.matches('input[name="uprightSize"]') ||
+          e.target.matches('input[name="pinSize"]') ||
+          e.target.matches('input[name="leverPosition"]') ||
+          e.target.matches('input[name="choosearmlovel"]') ||
+          e.target.matches('input[name="padforBack"]') ||
+          e.target.matches('input[type="radio"][data-prices]') ||
+          e.target.matches('input[type="checkbox"][data-prices]') ||
+          e.target.matches('.qty-input')
+        ) {
+          updateTrolleyVisibility(form);
+          updateLeverOptionalVisibility(form);
+          updateBackPadVisibility(form);
+          updateSeatColorVisibility(form);  
+          updateSeatSpotterVisibility(form); 
+          updateMergedBuildVisibility(form); // ==== MERGE CHANGE (3 of 3b) ====
+          updateOwnSystemCartGating(form); 
+          rebuildSteps(true);
+          updateSummary(form, mode);
+        }
+      });
+
+      form.addEventListener("input", function (e) {
+        if (e.target.matches('.qty-input')) {
+          let value = parseInt(e.target.value, 10) || 1;
+          if (value < 1) value = 1;
+          e.target.value = value;
+          updateSummary(form, mode);
+        }
+      });
+
+      function open() {
+        form.style.display = "";
+        historyStack.length = 0;
+        rebuildSteps(false);
+        showStep(0);
+        updateBackPadVisibility(form);
+        updateSummary(form, mode);
+      }
+
+      function hideAll() {
+        form.style.display = "none";
+        allFieldsets.forEach(fs => {
+          fs.classList.remove("active");
+          fs.style.display = "none";
+          setFieldsetEnabled(fs, false);
+        });
+      }
+
+      hideAll();
+      return { open, hideAll };
+    }
+
+    function autoPatchDuplicateRadioNames(form) {
+      const radios = Array.from(form.querySelectorAll('input[type="radio"]'));
+      const used = new Map();
+
+      const PROTECTED = new Set([
+        "bundle_path",
+        "loadSourceType",
+        "cableSystemType",
+        "alreadyOwnOurSystem",
+        "whichSystemOwn",
+        "uprightSize",
+        "pinSize",
+        "camType",
+        "leverPosition",
+        "choosearmlovel",
+        "padforBack"
+      ]);
+
+      const slug = (s) => (s || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+
+      radios.forEach(r => {
+        const nm = (r.getAttribute("name") || "").trim();
+        if (!nm) return;
+        used.set(nm, (used.get(nm) || 0) + 1);
+      });
+
+      radios.forEach(r => {
+        const nm = (r.getAttribute("name") || "").trim();
+        if (!nm) return;
+        if (PROTECTED.has(nm)) return;
+        if ((used.get(nm) || 0) <= 1) return;
+
+        const fs = r.closest("fieldset.form-step");
+        const h =
+          fs?.querySelector(".form-heading h4")?.textContent ||
+          r.closest(".form-option-item")?.querySelector(".form-option-item-head h5")?.textContent ||
+          "group";
+
+        r.setAttribute("name", `${slug(h)}_${slug(nm)}`);
+      });
+    }
+
+    function updateTrolleyVisibility(form) {
+  const trolley = form.querySelector('input[name="whichSystemOwn"][value="trolley"]');
+  if (!trolley) return;
+
+  const up  = form.querySelector('input[name*="uprightsize" i]:checked');
+  const pin = form.querySelector('input[name*="pinsize" i]:checked');
+
+  const is3x3  = /3\s*x\s*3|3"\s*x\s*3/i.test((up?.value || '') + ' ' + (up?.closest('label')?.textContent || ''));
+  const isPin1 = /(^|[^0-9])1["\s]/.test(' ' + (pin?.value || '') + ' ' + (pin?.closest('label')?.querySelector('h6')?.textContent || '') + ' ');
+
+  const show = is3x3 && isPin1;
+  const label = trolley.closest('label');
+  trolley.disabled = !show;
+  if (!show) trolley.checked = false;
+  if (label) label.style.display = show ? '' : 'none';
+}
+
+    function setTrolleyState(trolleyInput, enabled) {
+      const wrapper = trolleyInput.closest("label")
+                   || trolleyInput.closest(".form-upper-item")
+                   || trolleyInput.parentElement;
+
+      trolleyInput.disabled = !enabled;
+      if (!enabled) trolleyInput.checked = false;
+      if (wrapper) wrapper.style.display = enabled ? "" : "none";
+    }
+
+    function updateLeverOptionalVisibility(form) {
+      const leverPos = (form.querySelector('input[name="leverPosition"]:checked')?.value || "").toLowerCase();
+      const optionalBlocks = form.querySelectorAll(".lever-optional-field");
+
+      optionalBlocks.forEach(block => {
+        const inputs = block.querySelectorAll("input, select, textarea, button");
+
+        if (leverPos === "middle") {
+          block.style.display = "none";
+          inputs.forEach(input => {
+            input.disabled = true;
+            if (input.type === "radio" || input.type === "checkbox") input.checked = false;
+          });
+        } else {
+          block.style.display = "";
+          inputs.forEach(input => {
+            if (input.dataset.available === 'false') input.disabled = true;
+            else input.disabled = false;
+          });
+        }
+      });
+    }
+
+function updateSeatSpotterVisibility(form) {
+  const seatSpotter = Array.from(
+    form.querySelectorAll('input[name*="seatsupport" i]')
+  ).find(r => /seat\s*spotter/i.test(r.closest('label')?.textContent || ''));
+  if (!seatSpotter) return;
+
+  const up = form.querySelector('input[name*="uprightsize" i]:checked');
+  const is3x3 = /3\s*x\s*3|3"\s*x\s*3/i.test(
+    (up?.value || '') + ' ' + (up?.closest('label')?.textContent || '')
+  );
+  const show = is3x3;
+
+  const label = seatSpotter.closest('label');
+  seatSpotter.disabled = !show;
+  if (!show) seatSpotter.checked = false;
+  if (label) label.style.display = show ? '' : 'none';
+}
+
+    document.addEventListener('click', function(e) {
+      const minusBtn = e.target.closest('.qty-minus');
+      const plusBtn = e.target.closest('.qty-plus');
+
+      if (minusBtn) {
+        const wrapper = minusBtn.closest('.qty-selector');
+        const input = wrapper.querySelector('.qty-input');
+        let value = parseInt(input.value, 10) || 1;
+        if (value > 1) {
+          input.value = value - 1;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+
+      if (plusBtn) {
+        const wrapper = plusBtn.closest('.qty-selector');
+        const input = wrapper.querySelector('.qty-input');
+        let value = parseInt(input.value, 10) || 1;
+        input.value = value + 1;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+
+    document.addEventListener('input', function(e) {
+      if (e.target.classList.contains('qty-input')) {
+        let value = parseInt(e.target.value, 10) || 1;
+        if (value < 1) value = 1;
+        e.target.value = value;
+        updateAllSummaries();
+      }
+    });
+
+    applyAvailability(document);
+    updateAllSummaries();
+  });
+
+
+  // ===========================================================================
+  // BLOCK D — OPTIONAL FIELD HANDLING (self-contained IIFE, scratch form only)
+  // ===========================================================================
+  (function () {
+    const OPTIONAL_FIELDS = [
+      'guidepulleybracketposition',
+      'lever_configuration_multihorn',
+      'configure_your_cable_system_guidepulleybracketposition',
+      'seatType',
+      'choose_your_seat_seatsupport',
+      'choose_your_seat_seatcolor',
+      'backPadType',
+      'padforBack',
+    ];
+
+    function isOptional(name) {
+      if (!name) return false;
+      return OPTIONAL_FIELDS.some(frag => name.indexOf(frag) !== -1);
+    }
+
+    function init() {
+      const form = document.getElementById('buildForm');
+      if (!form) return;
+
+      const lastChecked = {};
+      form.querySelectorAll('input[type="radio"]').forEach(radio => {
+        if (!isOptional(radio.name)) return;
+
+        radio.removeAttribute('required');
+
+        radio.addEventListener('click', function () {
+          if (lastChecked[this.name] === this) {
+            this.checked = false;
+            lastChecked[this.name] = null;
+          } else {
+            lastChecked[this.name] = this;
+          }
+        });
+      });
+
+      document.querySelectorAll('.step-form-controls').forEach(controls => {
+        let note = controls.previousElementSibling;
+        if (!note || !note.classList.contains('required-note')) {
+          note = document.createElement('p');
+          note.className = 'required-note';
+          note.textContent = '* fields are required';
+          controls.parentNode.insertBefore(note, controls);
+        }
+
+        const buttons = controls.querySelectorAll('button');
+        const nextBtn = buttons[buttons.length - 1];
+        if (!nextBtn) return;
+
+        nextBtn.addEventListener('click', function () {
+          const step = controls.closest('.form-step');
+          if (!step) return;
+
+          const requiredNames = new Set();
+          step.querySelectorAll('input[required]').forEach(inp => {
+            if (inp.name) requiredNames.add(inp.name);
+          });
+
+          let hasMissing = false;
+          requiredNames.forEach(name => {
+            const checked = step.querySelector(`input[name="${CSS.escape(name)}"]:checked`);
+            if (!checked) hasMissing = true;
+          });
+
+          if (hasMissing) {
+            note.classList.add('visible');
+            note.classList.remove('shake');
+            void note.offsetWidth;
+            note.classList.add('shake');
+          } else {
+            note.classList.remove('visible', 'shake');
+          }
+        });
+      });
+
+      
+    }
+// Seat Support Visibility
+   (function () {
+  function updateSeatAddVisibility() {
+    var checked = document.querySelector('input[name*="seatsupport" i]:checked');
+    var wrapper = document.querySelector('.seat-add-wrapper');
+    if (!wrapper) return;
+
+    var label = '';
+    if (checked) {
+      var h6 = checked.closest('.form-option-label-item') &&
+               checked.closest('.form-option-label-item').querySelector('h6');
+      label = h6 ? h6.textContent.trim().toLowerCase() : '';
+    }
+
+    var show = label.indexOf('kickstand') !== -1;
+    wrapper.style.display = show ? '' : 'none';
+
+    wrapper.querySelectorAll('input[name*="seatsupportadd" i]').forEach(function (input) {
+      if (show) {
+        input.setAttribute('required', '');
+      } else {
+        input.removeAttribute('required');
+        input.checked = false;
+      }
+    });
+  }
+
+  function isSeatSupport(el) {
+    if (!el || !el.name) return false;
+    var n = el.name.toLowerCase();
+    return n.indexOf('seatsupport') !== -1 && n.indexOf('add') === -1;
+  }
+
+  document.addEventListener('change', function (e) {
+    if (isSeatSupport(e.target)) updateSeatAddVisibility();
+  });
+
+  document.addEventListener('click', function (e) {
+    var input = e.target.closest && e.target.closest('.form-option-label-item')
+      ? e.target.closest('.form-option-label-item').querySelector('input')
+      : null;
+    if (isSeatSupport(input)) {
+      setTimeout(updateSeatAddVisibility, 0);
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', updateSeatAddVisibility);
+  updateSeatAddVisibility();
+})();
+
+//Attachment
+//Attachment
+(function () {
+  function updateAddonCascade() {
+    var isoWrapper = document.querySelector('.js-iso-arms-wrapper');
+    var handlesWrapper = document.querySelector('.js-handles-wrapper');
+    if (!isoWrapper || !handlesWrapper) return;
+
+    // Pullover "Yes" chosen — keyed off the explicit data-pullover flag, so it
+    // survives any label rewording and the autoPatch rename.
+    var pulloverChecked = !!document.querySelector('.js-pullover-trigger[data-pullover="yes"]:checked');
+
+    isoWrapper.style.display = pulloverChecked ? '' : 'none';
+    if (!pulloverChecked) {
+      isoWrapper.querySelectorAll('.js-iso-arms-trigger').forEach(function (cb) { cb.checked = false; });
+    }
+
+    var isoChecked = false;
+    if (pulloverChecked) {
+      isoWrapper.querySelectorAll('.js-iso-arms-trigger').forEach(function (cb) {
+        if (cb.checked) isoChecked = true;
+      });
+    }
+
+    handlesWrapper.style.display = isoChecked ? '' : 'none';
+    if (!isoChecked) {
+      // contains-match: chooseYourHandles is a 3-radio group, so autoPatch renames it
+      handlesWrapper.querySelectorAll('input[name*="chooseyourhandles" i]').forEach(function (r) { r.checked = false; });
+    }
+  }
+
+  document.addEventListener('change', function (e) {
+    if (e.target && (e.target.classList.contains('js-pullover-trigger') ||
+                     e.target.classList.contains('js-iso-arms-trigger'))) {
+      updateAddonCascade();
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', updateAddonCascade);
+  updateAddonCascade();
+})();
+
+//Seat Selector options shows
+(function () {
+  function initSeatVariationToggle() {
+    var wrappers = document.querySelectorAll('.seat-variation-wrapper');
+    if (!wrappers.length) return;
+
+    function anySeatTypeChecked(scope) {
+      var radios = scope.querySelectorAll('input[type="radio"][name*="seatType" i]');
+      for (var i = 0; i < radios.length; i++) {
+        if (radios[i].checked) return true;
+      }
+      return false;
+    }
+
+    function sync() {
+      wrappers.forEach(function (wrapper) {
+        var scope = wrapper.closest('fieldset') || document;
+        var show = anySeatTypeChecked(scope);
+        wrapper.style.display = show ? '' : 'none';
+        if (!show) {
+          wrapper.querySelectorAll('input[type="radio"]:checked').forEach(function (inp) {
+            inp.checked = false;
+          });
+        }
+      });
+    }
+
+    document.addEventListener('change', function (e) {
+      if (e.target.matches && e.target.matches('input[type="radio"][name*="seatType" i]')) {
+        setTimeout(sync, 0);
+      }
+    });
+    document.addEventListener('click', function (e) {
+      var label = e.target.closest && e.target.closest('label');
+      if (label && label.querySelector('input[name*="seatType" i]')) {
+        setTimeout(sync, 0);
+      }
+    });
+
+    sync();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSeatVariationToggle);
+  } else {
+    initSeatVariationToggle();
+  }
+})();
+
+//Curl Arm 
+//Curl Arm multiselect — per-product variation reveal
+(function () {
+  function syncOne(cb) {
+    var wrap = cb.closest('.curl-product');
+    if (!wrap) return;
+    var vari = wrap.querySelector('.curl-product-variations');
+    if (!vari) return;
+    var show = cb.checked && !cb.disabled;
+    vari.style.display = show ? '' : 'none';
+    if (!show) {
+      vari.querySelectorAll('input[type="radio"]:checked').forEach(function (r) { r.checked = false; });
+    }
+  }
+
+  function syncAll() {
+    document.querySelectorAll('.js-curl-product').forEach(syncOne);
+  }
+
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains('js-curl-product')) {
+      syncOne(e.target);
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncAll);
+  } else {
+    syncAll();
+  }
+})();
+
+// Came type
+(function () {
+    function initCableSystemGating() {
+      var step = document.querySelector('fieldset.form-step.ownSystem[data-flow*="cable"]');
+      if (!step || step.dataset.cableGatingInit === '1') return false;
+
+      var camBox = step.querySelector('.camtype');          // Cam path fields
+      var crossbowBox = step.querySelector('.crossbowType'); // Crossbow path fields
+      if (!camBox && !crossbowBox) return false;
+
+      step.dataset.cableGatingInit = '1';
+
+      // Snapshot each field's ORIGINAL required state exactly once,
+      // so we can faithfully restore it when its path becomes active.
+      function snapshot(container) {
+        if (!container) return;
+        container.querySelectorAll('input, select, textarea').forEach(function (el) {
+          if (el.dataset.reqOrig === undefined) {
+            el.dataset.reqOrig = el.required ? '1' : '0';
+          }
+        });
+      }
+      snapshot(camBox);
+      snapshot(crossbowBox);
+
+      // active  -> enable + restore original required
+      // inactive-> drop required + disable (excluded from validation AND cart)
+      function setPath(container, active) {
+        if (!container) return;
+        container.querySelectorAll('input, select, textarea').forEach(function (el) {
+          if (active) {
+            el.disabled = false;
+            el.required = el.dataset.reqOrig === '1';
+          } else {
+            el.required = false;
+            el.disabled = true;
+          }
+        });
+      }
+
+      function sync() {
+        // Case-insensitive contains match survives autoPatchDuplicateRadioNames renaming.
+        var checked = step.querySelector('input[name*="camtype" i]:checked');
+        if (!checked) {
+          // Nothing chosen yet: neither path may block validation.
+          setPath(camBox, false);
+          setPath(crossbowBox, false);
+          return;
+        }
+        var isCrossbow = (checked.value || '').toLowerCase().indexOf('crossbow') !== -1;
+        setPath(camBox, !isCrossbow);
+        setPath(crossbowBox, isCrossbow);
+      }
+
+      step.addEventListener('change', function (e) {
+        if (e.target && e.target.matches && e.target.matches('input[name*="camtype" i]')) {
+          sync();
+        }
+      });
+
+      sync(); // set correct initial state
+      return true;
+    }
+
+    function boot() {
+      if (initCableSystemGating() && cableObserver) {
+        cableObserver.disconnect();
+      }
+    }
+
+    var cableObserver = new MutationObserver(boot);
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+    cableObserver.observe(document.documentElement, { childList: true, subtree: true });
+  })();
+
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>

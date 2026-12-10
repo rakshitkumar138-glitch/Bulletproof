@@ -1,0 +1,588 @@
+{% comment %}
+  Product Builder / Shopify Configuration
+  Add this section to a product or page template.
+  Optional visual_state blocks can swap the preview image when their selected
+  configuration conditions match. Without layered/rendered assets, the default
+  image is a static preview; the selections, dimensions, advisory and parts list
+  still update dynamically.
+{% endcomment %}
+
+<section
+  id="ProductBuilder-{{ section.id }}"
+  class="product-builder"
+  style="
+    --pb-bg: {{ section.settings.background_color }};
+    --pb-panel-bg: {{ section.settings.panel_background }};
+    --pb-text: {{ section.settings.text_color }};
+    --pb-muted: {{ section.settings.muted_color }};
+    --pb-accent: {{ section.settings.accent_color }};
+    --pb-border: {{ section.settings.border_color }};
+    --pb-button-bg: {{ section.settings.option_background }};
+    --pb-button-text: {{ section.settings.option_text_color }};
+    --pb-selected-bg: {{ section.settings.selected_background }};
+    --pb-selected-text: {{ section.settings.selected_text_color }};
+    --pb-button-color: {{ section.settings.cta_background }};
+    --pb-button-text-color: {{ section.settings.cta_text_color }};
+    --pb-max-width: {{ section.settings.content_width }}px;
+    --pb-title-size: {{ section.settings.title_size }}px;
+    --pb-body-size: {{ section.settings.body_size }}px;
+    --pb-label-size: {{ section.settings.label_size }}px;
+    --pb-option-size: {{ section.settings.option_size }}px;
+    --pb-summary-title-size: {{ section.settings.summary_title_size }}px;
+    --pb-summary-size: {{ section.settings.summary_text_size }}px;
+    --pb-button-size: {{ section.settings.button_text_size }}px;
+    --pb-radius: {{ section.settings.corner_radius }}px;
+    --pb-section-top: {{ section.settings.padding_top }}px;
+    --pb-section-bottom: {{ section.settings.padding_bottom }}px;
+    --pb-column-gap: {{ section.settings.column_gap }}px;
+    --pb-group-gap: {{ section.settings.group_spacing }}px;
+    --pb-option-gap: {{ section.settings.option_gap }}px;
+    --pb-panel-padding: {{ section.settings.panel_padding }}px;
+    --pb-mobile-top: {{ section.settings.mobile_padding_top }}px;
+    --pb-mobile-bottom: {{ section.settings.mobile_padding_bottom }}px;
+    --pb-mobile-gap: {{ section.settings.mobile_column_gap }}px;
+    --pb-mobile-panel-padding: {{ section.settings.mobile_panel_padding }}px;
+    --pb-mobile-title-size: {{ section.settings.mobile_title_size }}px;
+    --pb-mobile-body-size: {{ section.settings.mobile_body_size }}px;
+    --pb-mobile-group-gap: {{ section.settings.mobile_group_spacing }}px;
+  "
+>
+  <div class="pb-container page-width-normal">
+    
+      
+
+    
+      
+    
+    <div class="pb-layout">
+      
+      <div class="pb-controls" aria-label="Product configuration options">
+         <div class="pb-intro">
+            {% if section.settings.eyebrow != blank %}
+                <p class="pb-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+                {% endif %}
+
+                {% if section.settings.heading != blank %}
+                <h2 class="pb-heading">{{ section.settings.heading | escape }}</h2>
+                {% endif %}
+            {% if section.settings.intro != blank %}{{ section.settings.intro }}{% endif %}
+        </div>
+        <fieldset class="pb-group" data-group="width">
+          <legend>{{ section.settings.width_heading | escape }}</legend>
+          {% if section.settings.width_help != blank %}<p class="pb-help">{{ section.settings.width_help | escape }}</p>{% endif %}
+          <div class="pb-options">
+            <button type="button" class="pb-option" data-value="41" aria-pressed="false">{{ section.settings.width_41_label | escape }}</button>
+            <button type="button" class="pb-option" data-value="41.5" aria-pressed="false">{{ section.settings.width_415_label | escape }}</button>
+            <button type="button" class="pb-option" data-value="42" aria-pressed="true">{{ section.settings.width_42_label | escape }}</button>
+            <button type="button" class="pb-option" data-value="42.5" aria-pressed="false">{{ section.settings.width_425_label | escape }}</button>
+            <button type="button" class="pb-option" data-value="43" aria-pressed="false">{{ section.settings.width_43_label | escape }}</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="pb-group" data-group="depth">
+          <legend>{{ section.settings.depth_heading | escape }}</legend>
+          {% if section.settings.depth_help != blank %}<p class="pb-help">{{ section.settings.depth_help | escape }}</p>{% endif %}
+          <div class="pb-options">
+            <button type="button" class="pb-option" data-value="Flush" aria-pressed="false">{{ section.settings.depth_flush_label | escape }}</button>
+            <button type="button" class="pb-option" data-value="12–19 in" aria-pressed="true">{{ section.settings.depth_1219_label | escape }}</button>
+            <button type="button" class="pb-option" data-value="24–39 in" aria-pressed="false">{{ section.settings.depth_2439_label | escape }}</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="pb-group" data-group="height">
+          <legend>{{ section.settings.height_heading | escape }}</legend>
+          {% if section.settings.height_help != blank %}<p class="pb-help">{{ section.settings.height_help | escape }}</p>{% endif %}
+          <div class="pb-options">
+            <button type="button" class="pb-option" data-value="80" aria-pressed="false">{{ section.settings.height_80_label | escape }}</button>
+            <button type="button" class="pb-option" data-value="92" aria-pressed="true">{{ section.settings.height_92_label | escape }}</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="pb-group" data-group="braces">
+          <legend>{{ section.settings.braces_heading | escape }}</legend>
+          {% if section.settings.braces_help != blank %}<p class="pb-help">{{ section.settings.braces_help | escape }}</p>{% endif %}
+          <div class="pb-options">
+            <button type="button" class="pb-option" data-value="Recessed VBS-clearance" aria-pressed="true">{{ section.settings.braces_recessed_label | escape }}</button>
+            <button type="button" class="pb-option" data-value="Standard compact" aria-pressed="false">{{ section.settings.braces_standard_label | escape }}</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="pb-group" data-group="use">
+          <legend>{{ section.settings.use_heading | escape }}</legend>
+          {% if section.settings.use_help != blank %}<p class="pb-help">{{ section.settings.use_help | escape }}</p>{% endif %}
+          <div class="pb-options">
+            <button type="button" class="pb-option" data-value="VBS" aria-pressed="true">{{ section.settings.use_vbs_label | escape }}</button>
+            <button type="button" class="pb-option" data-value="Other compatible attachment" aria-pressed="false">{{ section.settings.use_other_label | escape }}</button>
+          </div>
+        </fieldset>
+      </div>
+
+      <aside class="pb-summary" aria-live="polite">
+        <div class="pb-summary-kicker">
+          <span class="pb-sliders-icon" aria-hidden="true">☷</span>
+          {{ section.settings.summary_eyebrow | escape }}
+        </div>
+        <h3 class="pb-summary-heading">{{ section.settings.summary_heading | escape }}</h3>
+
+        {% if section.settings.show_visual %}
+          <div class="pb-visual">
+            {% if section.settings.exploded_image != blank %}
+              <img
+                class="pb-default-visual"
+                src="{{ section.settings.exploded_image | image_url: width: 1200 }}"
+                alt="{{ section.settings.exploded_image.alt | default: section.settings.heading | escape }}"
+                loading="lazy"
+                width="{{ section.settings.exploded_image.width }}"
+                height="{{ section.settings.exploded_image.height }}"
+              >
+            {% else %}
+              <div class="pb-visual-placeholder">
+                <span>3D / EXPLODED CONFIGURATION VIEW</span>
+                <small>Add your exploded product image in this section's settings.</small>
+              </div>
+            {% endif %}
+            {% for block in section.blocks %}
+              {% if block.type == 'visual_state' and block.settings.image != blank %}
+                <img
+                  class="pb-state-visual"
+                  data-match-width="{{ block.settings.match_width }}"
+                  data-match-depth="{{ block.settings.match_depth }}"
+                  data-match-height="{{ block.settings.match_height }}"
+                  data-match-braces="{{ block.settings.match_braces | escape }}"
+                  data-match-use="{{ block.settings.match_use | escape }}"
+                  src="{{ block.settings.image | image_url: width: 1200 }}"
+                  alt="{{ block.settings.image.alt | default: 'Product configuration preview' | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.image.width }}"
+                  height="{{ block.settings.image.height }}"
+                  {{ block.shopify_attributes }}
+                >
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <dl class="pb-specs">
+          <div class="pb-spec-row"><dt>{{ section.settings.width_summary_label | escape }}</dt><dd data-summary="width">42 in</dd></div>
+          <div class="pb-spec-row"><dt>{{ section.settings.depth_summary_label | escape }}</dt><dd data-summary="depth">12–19 in</dd></div>
+          <div class="pb-spec-row"><dt>{{ section.settings.height_summary_label | escape }}</dt><dd data-summary="height">92 in</dd></div>
+          <div class="pb-spec-row"><dt>{{ section.settings.braces_summary_label | escape }}</dt><dd data-summary="braces">Recessed VBS-clearance</dd></div>
+          <div class="pb-spec-row"><dt>{{ section.settings.use_summary_label | escape }}</dt><dd data-summary="use">VBS</dd></div>
+        </dl>
+
+        <div class="pb-advisory" data-advisory hidden>
+          <span aria-hidden="true">!</span>
+          <p>{{ section.settings.advisory_text | escape }}</p>
+        </div>
+
+        {% if section.settings.show_parts %}
+          <div class="pb-parts">
+            <h4>{{ section.settings.parts_heading | escape }}</h4>
+            <ul data-parts-list>
+              <li>{{ section.settings.part_frame | escape }}</li>
+              <li>{{ section.settings.part_mounting | escape }}</li>
+              <li>{{ section.settings.part_braces_recessed | escape }}</li>
+              <li>{{ section.settings.part_vbs | escape }}</li>
+            </ul>
+          </div>
+        {% endif %}
+
+        <div class="pb-compatibility">
+          <span aria-hidden="true">⛨</span>
+          <p>{{ section.settings.compatibility_text | escape }}</p>
+        </div>
+
+        {% if section.settings.cta_label != blank %}
+          <button type="button" class="pb-cta" data-review-button>
+            {{ section.settings.cta_label | escape }} <span aria-hidden="true">→</span>
+          </button>
+        {% endif %}
+        {% if section.settings.cta_note != blank %}<p class="pb-cta-note">{{ section.settings.cta_note | escape }}</p>{% endif %}
+      </aside>
+    </div>
+
+    <div class="pb-review" data-review-panel hidden>
+      <h3>{{ section.settings.review_heading | escape }}</h3>
+      <p>{{ section.settings.review_intro | escape }}</p>
+      <ul>
+        <li>{{ section.settings.check_tubing | escape }}</li>
+        <li>{{ section.settings.check_holes | escape }}</li>
+        <li>{{ section.settings.check_spacing | escape }}</li>
+        <li>{{ section.settings.check_structure | escape }}</li>
+        <li>{{ section.settings.check_hardware | escape }}</li>
+      </ul>
+      <p class="pb-review-note">{{ section.settings.review_note | escape }}</p>
+      {% if section.settings.contact_url != blank %}
+        <a class="pb-contact-link" href="{{ section.settings.contact_url }}">{{ section.settings.contact_label | escape }}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+  #ProductBuilder-{{ section.id }} {
+    background: var(--pb-bg); color: var(--pb-text);
+    padding: var(--pb-section-top) 24px var(--pb-section-bottom);
+  }
+  #ProductBuilder-{{ section.id }} * { box-sizing: border-box; }
+  #ProductBuilder-{{ section.id }} .pb-container { max-width: var(--pb-max-width); margin: 0 auto; }
+  #ProductBuilder-{{ section.id }} .pb-eyebrow {
+    color: var(--pb-accent); font-size: {{ section.settings.eyebrow_size }}px;
+    letter-spacing: {{ section.settings.eyebrow_tracking }}px; text-transform: uppercase;
+    font-weight: 700; margin: 0 0 12px;
+  }
+  #ProductBuilder-{{ section.id }} .pb-heading {
+    font-size: var(--pb-title-size); line-height: 1.02; letter-spacing: -0.035em;
+    text-transform: uppercase; margin: 0 0 20px; font-weight: 800; color: var(--pb-text);
+  }
+  #ProductBuilder-{{ section.id }} .pb-intro {
+    color: var(--pb-muted); font-size: var(--pb-body-size); line-height: 1.7;
+    max-width: 570px; margin-bottom: 40px;
+  }
+  #ProductBuilder-{{ section.id }} .pb-layout {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr);
+    gap: var(--pb-column-gap); align-items: start;
+  }
+  #ProductBuilder-{{ section.id }} .pb-controls { display: grid; gap: var(--pb-group-gap); }
+  #ProductBuilder-{{ section.id }} .pb-group { border: 0; padding: 0; margin: 0; min-width: 0; }
+  #ProductBuilder-{{ section.id }} .pb-group legend {
+    font-size: var(--pb-label-size); line-height: 1.3; font-weight: 750;
+    text-transform: uppercase; padding: 0; margin-bottom: 7px;
+  }
+  #ProductBuilder-{{ section.id }} .pb-help {
+    font-size: var(--pb-body-size); color: var(--pb-muted); line-height: 1.5;
+    margin: 0 0 12px;
+  }
+  #ProductBuilder-{{ section.id }} .pb-options { display: flex; flex-wrap: wrap; gap: var(--pb-option-gap); }
+  #ProductBuilder-{{ section.id }} .pb-option {
+    appearance: none; border: 1px solid var(--pb-border); border-radius: {{ section.settings.option_radius }}px;
+    background: var(--pb-button-bg); color: var(--pb-button-text);
+    padding: {{ section.settings.option_padding_y }}px {{ section.settings.option_padding_x }}px;
+    min-height: {{ section.settings.option_min_height }}px;
+    font: inherit; font-size: var(--pb-option-size); line-height: 1.25; font-weight: 600;
+    cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  #ProductBuilder-{{ section.id }} .pb-option:hover { border-color: var(--pb-accent); }
+  #ProductBuilder-{{ section.id }} .pb-option[aria-pressed="true"] {
+    background: var(--pb-selected-bg); color: var(--pb-selected-text); border-color: var(--pb-accent);
+    box-shadow: inset 0 0 0 1px var(--pb-accent);
+  }
+  #ProductBuilder-{{ section.id }} .pb-option:focus-visible,
+  #ProductBuilder-{{ section.id }} .pb-cta:focus-visible,
+  #ProductBuilder-{{ section.id }} .pb-contact-link:focus-visible { outline: 2px solid var(--pb-accent); outline-offset: 3px; }
+  #ProductBuilder-{{ section.id }} .pb-summary {
+    background: var(--pb-panel-bg); border-top: {{ section.settings.panel_top_border }}px solid var(--pb-accent);
+    padding: var(--pb-panel-padding); border-radius: var(--pb-radius);
+  }
+  #ProductBuilder-{{ section.id }} .pb-summary-kicker {
+    display: flex; align-items: center; gap: 10px; color: var(--pb-accent);
+    font-size: {{ section.settings.kicker_size }}px; font-weight: 750; letter-spacing: .12em;
+    text-transform: uppercase; margin-bottom: 14px;
+  }
+  #ProductBuilder-{{ section.id }} .pb-sliders-icon { font-size: 19px; line-height: 1; }
+  #ProductBuilder-{{ section.id }} .pb-summary-heading {
+    margin: 0 0 20px; font-size: var(--pb-summary-title-size); line-height: 1.15;
+    text-transform: uppercase; font-weight: 800;
+  }
+  #ProductBuilder-{{ section.id }} .pb-visual { margin: 0 0 20px; }
+  #ProductBuilder-{{ section.id }} .pb-visual img { display: none; width: 100%; height: auto; object-fit: contain; }
+  #ProductBuilder-{{ section.id }} .pb-visual img.pb-active-visual { display: block; }
+  #ProductBuilder-{{ section.id }} .pb-visual-placeholder {
+    min-height: 180px; background: color-mix(in srgb, var(--pb-muted) 8%, transparent);
+    border: 1px dashed var(--pb-border); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; gap: 8px;
+    color: var(--pb-muted); font-size: 12px; letter-spacing: .08em;
+  }
+  #ProductBuilder-{{ section.id }} .pb-visual-placeholder small { letter-spacing: 0; font-size: 11px; }
+  #ProductBuilder-{{ section.id }} .pb-specs { margin: 0 0 22px; }
+  #ProductBuilder-{{ section.id }} .pb-spec-row {
+    display: flex; justify-content: space-between; gap: 18px; align-items: baseline;
+    padding: 12px 0; border-bottom: 1px solid var(--pb-border);
+    font-size: var(--pb-summary-size);
+  }
+  #ProductBuilder-{{ section.id }} .pb-spec-row dt { color: var(--pb-muted); }
+  #ProductBuilder-{{ section.id }} .pb-spec-row dd { margin: 0; text-align: right; font-weight: 700; }
+  #ProductBuilder-{{ section.id }} .pb-advisory {
+    display: flex; gap: 10px; padding: 12px; margin: 0 0 18px;
+    background: {{ section.settings.advisory_background }}; color: {{ section.settings.advisory_text_color }};
+    border-left: 3px solid var(--pb-accent); font-size: var(--pb-summary-size); line-height: 1.5;
+  }
+  #ProductBuilder-{{ section.id }} .pb-advisory[hidden], #ProductBuilder-{{ section.id }} .pb-review[hidden] { display: none; }
+  #ProductBuilder-{{ section.id }} .pb-advisory > span { font-weight: 800; }
+  #ProductBuilder-{{ section.id }} .pb-advisory p, #ProductBuilder-{{ section.id }} .pb-compatibility p { margin: 0; }
+  #ProductBuilder-{{ section.id }} .pb-parts { margin: 0 0 18px; font-size: var(--pb-summary-size); }
+  #ProductBuilder-{{ section.id }} .pb-parts h4 { font-size: var(--pb-label-size); text-transform: uppercase; margin: 0 0 8px; }
+  #ProductBuilder-{{ section.id }} .pb-parts ul { margin: 0; padding-left: 18px; color: var(--pb-muted); line-height: 1.7; }
+  #ProductBuilder-{{ section.id }} .pb-compatibility {
+    display: flex; gap: 10px; align-items: flex-start; color: var(--pb-muted);
+    font-size: var(--pb-summary-size); line-height: 1.55; margin: 0 0 20px;
+  }
+  #ProductBuilder-{{ section.id }} .pb-compatibility > span { color: var(--pb-accent); }
+  #ProductBuilder-{{ section.id }} .pb-cta {
+    width: 100%; border: 0; border-radius: {{ section.settings.cta_radius }}px;
+    padding: {{ section.settings.cta_padding_y }}px 20px; min-height: {{ section.settings.cta_min_height }}px;
+    background: var(--pb-button-color); color: var(--pb-button-text-color);
+    font-size: var(--pb-button-size); font-weight: 800; text-transform: uppercase;
+    cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 12px;
+  }
+  #ProductBuilder-{{ section.id }} .pb-cta:hover { filter: brightness(.95); }
+  #ProductBuilder-{{ section.id }} .pb-cta-note { margin: 10px 0 0; color: var(--pb-muted); font-size: {{ section.settings.note_size }}px; text-align: center; }
+  #ProductBuilder-{{ section.id }} .pb-review {
+    margin-top: 30px; padding: 24px; background: var(--pb-panel-bg);
+    border: 1px solid var(--pb-border); border-radius: var(--pb-radius);
+  }
+  #ProductBuilder-{{ section.id }} .pb-review h3 { margin: 0 0 8px; font-size: var(--pb-summary-title-size); text-transform: uppercase; }
+  #ProductBuilder-{{ section.id }} .pb-review p, #ProductBuilder-{{ section.id }} .pb-review li { color: var(--pb-muted); font-size: var(--pb-body-size); line-height: 1.6; }
+  #ProductBuilder-{{ section.id }} .pb-review ul { padding-left: 20px; }
+  #ProductBuilder-{{ section.id }} .pb-review-note { font-weight: 650; }
+  #ProductBuilder-{{ section.id }} .pb-contact-link { color: var(--pb-accent); font-weight: 700; }
+  @media (max-width: 749px) {
+    #ProductBuilder-{{ section.id }} { padding: var(--pb-mobile-top) 16px var(--pb-mobile-bottom); }
+    #ProductBuilder-{{ section.id }} .pb-heading { font-size: var(--pb-mobile-title-size); }
+    #ProductBuilder-{{ section.id }} .pb-intro { font-size: var(--pb-mobile-body-size); margin-bottom: var(--pb-mobile-gap); }
+    #ProductBuilder-{{ section.id }} .pb-layout { grid-template-columns: 1fr; gap: var(--pb-mobile-gap); }
+    #ProductBuilder-{{ section.id }} .pb-controls { gap: var(--pb-mobile-group-gap); }
+    #ProductBuilder-{{ section.id }} .pb-summary { padding: var(--pb-mobile-panel-padding); }
+    #ProductBuilder-{{ section.id }} .pb-option { padding: 11px 13px; min-height: 42px; }
+    #ProductBuilder-{{ section.id }} .pb-review { padding: 18px; }
+  }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById('ProductBuilder-{{ section.id }}');
+  if (!root || root.dataset.initialized === 'true') return;
+  root.dataset.initialized = 'true';
+
+  const state = { width: '42', depth: '12–19 in', height: '92', braces: 'Recessed VBS-clearance', use: 'VBS' };
+  const labels = {
+    width: ' in',
+    height: ' in'
+  };
+
+  function update() {
+    Object.keys(state).forEach((key) => {
+      const output = root.querySelector('[data-summary="' + key + '"]');
+      if (output) output.textContent = state[key] + (labels[key] || '');
+    });
+
+    const advisory = root.querySelector('[data-advisory]');
+    if (advisory) advisory.hidden = !(state.use === 'VBS' && state.braces === 'Standard compact');
+
+    const parts = root.querySelector('[data-parts-list]');
+    if (parts) {
+      const sectionSettings = {
+        frame: {{ section.settings.part_frame | json }},
+        mounting: {{ section.settings.part_mounting | json }},
+        recessed: {{ section.settings.part_braces_recessed | json }},
+        standard: {{ section.settings.part_braces_standard | json }},
+        vbs: {{ section.settings.part_vbs | json }},
+        other: {{ section.settings.part_other | json }}
+      };
+      const items = [sectionSettings.frame, sectionSettings.mounting,
+        state.braces === 'Recessed VBS-clearance' ? sectionSettings.recessed : sectionSettings.standard,
+        state.use === 'VBS' ? sectionSettings.vbs : sectionSettings.other
+      ];
+      parts.innerHTML = '';
+      items.forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        parts.appendChild(li);
+      });
+    }
+
+    const visuals = root.querySelectorAll('.pb-state-visual');
+    let matched = null;
+    visuals.forEach((img) => {
+      const checks = ['width', 'depth', 'height', 'braces', 'use'];
+      const isMatch = checks.every((key) => {
+        const attr = img.getAttribute('data-match-' + key);
+        return !attr || attr === 'any' || attr === state[key];
+      });
+      if (isMatch) matched = img;
+      img.classList.remove('pb-active-visual');
+    });
+    const defaultImage = root.querySelector('.pb-default-visual');
+    if (matched) {
+      matched.classList.add('pb-active-visual');
+      if (defaultImage) defaultImage.classList.remove('pb-active-visual');
+    } else if (defaultImage) {
+      defaultImage.classList.add('pb-active-visual');
+    }
+  }
+
+  root.querySelectorAll('.pb-group').forEach((group) => {
+    const key = group.dataset.group;
+    group.querySelectorAll('.pb-option').forEach((button) => {
+      button.addEventListener('click', () => {
+        state[key] = button.dataset.value;
+        group.querySelectorAll('.pb-option').forEach((option) => option.setAttribute('aria-pressed', option === button ? 'true' : 'false'));
+        update();
+      });
+    });
+  });
+
+  const reviewButton = root.querySelector('[data-review-button]');
+  const reviewPanel = root.querySelector('[data-review-panel]');
+  if (reviewButton && reviewPanel) {
+    reviewButton.addEventListener('click', () => {
+      reviewPanel.hidden = !reviewPanel.hidden;
+      reviewButton.setAttribute('aria-expanded', reviewPanel.hidden ? 'false' : 'true');
+      if (!reviewPanel.hidden) reviewPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+  update();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Product builder",
+  "tag": "section",
+  "class": "section-product-builder",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Make it yours" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Build your setup." },
+    { "type": "richtext", "id": "intro", "label": "Intro text", "default": "<p>Choose a starting configuration for your rack and intended use. Check your rack’s dimensions, hole pattern, structure, and installation requirements before ordering.</p>" },
+    { "type": "header", "content": "Option headings and helper text" },
+    { "type": "header", "content": "Customer option labels" },
+    { "type": "text", "id": "width_41_label", "label": "Rack width: 41 in", "default": "41 in" },
+    { "type": "text", "id": "width_415_label", "label": "Rack width: 41.5 in", "default": "41.5 in" },
+    { "type": "text", "id": "width_42_label", "label": "Rack width: 42 in", "default": "42 in" },
+    { "type": "text", "id": "width_425_label", "label": "Rack width: 42.5 in", "default": "42.5 in" },
+    { "type": "text", "id": "width_43_label", "label": "Rack width: 43 in", "default": "43 in" },
+    { "type": "text", "id": "depth_flush_label", "label": "Mounting depth: Flush", "default": "Flush" },
+    { "type": "text", "id": "depth_1219_label", "label": "Mounting depth: 12–19 in", "default": "12–19 in" },
+    { "type": "text", "id": "depth_2439_label", "label": "Mounting depth: 24–39 in", "default": "24–39 in" },
+    { "type": "text", "id": "height_80_label", "label": "Upright height: 80 in", "default": "80 in" },
+    { "type": "text", "id": "height_92_label", "label": "Upright height: 92 in", "default": "92 in" },
+    { "type": "text", "id": "braces_recessed_label", "label": "Lower braces: Recessed", "default": "Recessed VBS-clearance" },
+    { "type": "text", "id": "braces_standard_label", "label": "Lower braces: Standard", "default": "Standard compact" },
+    { "type": "text", "id": "use_vbs_label", "label": "Intended use: VBS", "default": "VBS" },
+    { "type": "text", "id": "use_other_label", "label": "Intended use: Other", "default": "Other compatible attachment" },
+    { "type": "text", "id": "width_heading", "label": "Rack width heading", "default": "Rack inside width" },
+    { "type": "text", "id": "width_help", "label": "Rack width helper", "default": "Approximate inside width between the mounting uprights." },
+    { "type": "text", "id": "depth_heading", "label": "Mounting depth heading", "default": "Mounting depth" },
+    { "type": "text", "id": "depth_help", "label": "Mounting depth helper", "default": "Confirm the measurement reference point before purchase." },
+    { "type": "text", "id": "height_heading", "label": "Upright height heading", "default": "Upright height" },
+    { "type": "text", "id": "height_help", "label": "Upright height helper", "default": "Choose for your rack and ceiling configuration." },
+    { "type": "text", "id": "braces_heading", "label": "Lower braces heading", "default": "Lower braces" },
+    { "type": "text", "id": "braces_help", "label": "Lower braces helper", "default": "Choose for your intended training setup." },
+    { "type": "text", "id": "use_heading", "label": "Intended use heading", "default": "Intended use" },
+    { "type": "text", "id": "use_help", "label": "Intended use helper", "default": "Compatibility depends on the complete rack and installation." },
+    { "type": "header", "content": "Configuration summary" },
+    { "type": "text", "id": "summary_eyebrow", "label": "Summary eyebrow", "default": "Your configuration" },
+    { "type": "text", "id": "summary_heading", "label": "Summary heading", "default": "Rear middle upright" },
+    { "type": "text", "id": "width_summary_label", "label": "Width row label", "default": "Rack width" },
+    { "type": "text", "id": "depth_summary_label", "label": "Depth row label", "default": "Mounting depth" },
+    { "type": "text", "id": "height_summary_label", "label": "Height row label", "default": "Upright height" },
+    { "type": "text", "id": "braces_summary_label", "label": "Braces row label", "default": "Lower braces" },
+    { "type": "text", "id": "use_summary_label", "label": "Use row label", "default": "Intended use" },
+    { "type": "checkbox", "id": "show_visual", "label": "Show product visual", "default": true },
+    { "type": "image_picker", "id": "exploded_image", "label": "Default exploded product image" },
+    { "type": "checkbox", "id": "show_parts", "label": "Show included parts list", "default": true },
+    { "type": "text", "id": "parts_heading", "label": "Included parts heading", "default": "Included in this setup" },
+    { "type": "text", "id": "part_frame", "label": "Part: frame", "default": "Vertical trolley / frame assembly" },
+    { "type": "text", "id": "part_mounting", "label": "Part: mounting", "default": "Rack mounting hardware (verify compatibility)" },
+    { "type": "text", "id": "part_braces_recessed", "label": "Part: recessed braces", "default": "Recessed lower braces for VBS clearance" },
+    { "type": "text", "id": "part_braces_standard", "label": "Part: standard braces", "default": "Standard compact lower braces" },
+    { "type": "text", "id": "part_vbs", "label": "Part: VBS", "default": "VBS attachment configuration" },
+    { "type": "text", "id": "part_other", "label": "Part: other use", "default": "Configuration for other compatible attachment" },
+    { "type": "header", "content": "Compatibility and review" },
+    { "type": "textarea", "id": "advisory_text", "label": "VBS / standard brace advisory", "default": "For VBS use, standard compact lower braces may limit full-depth plate clearance. Recessed VBS-clearance lower braces are recommended. Confirm your complete setup before ordering." },
+    { "type": "text", "id": "compatibility_text", "label": "Compatibility reminder", "default": "Check upright tubing, rack holes, hole spacing, structural support, and hardware compatibility for your complete setup." },
+    { "type": "text", "id": "cta_label", "label": "Review button label", "default": "Review fit requirements" },
+    { "type": "text", "id": "cta_note", "label": "Button note", "default": "Configuration preview – no order is placed." },
+    { "type": "text", "id": "review_heading", "label": "Review panel heading", "default": "Before you order, verify fit" },
+    { "type": "text", "id": "review_intro", "label": "Review panel intro", "default": "Use this checklist to confirm that the selected configuration is suitable for your rack." },
+    { "type": "text", "id": "check_tubing", "label": "Check: upright tubing", "default": "Upright tubing dimensions and profile are compatible." },
+    { "type": "text", "id": "check_holes", "label": "Check: rack holes", "default": "Rack hole diameter and type are compatible." },
+    { "type": "text", "id": "check_spacing", "label": "Check: hole spacing", "default": "Hole spacing and mounting depth match the selected configuration." },
+    { "type": "text", "id": "check_structure", "label": "Check: structural support", "default": "Rack and floor structure can safely support the intended use." },
+    { "type": "text", "id": "check_hardware", "label": "Check: hardware", "default": "All mounting hardware, fasteners and clearances have been verified." },
+    { "type": "text", "id": "review_note", "label": "Review disclaimer", "default": "This configurator is a starting point, not an automatic fit guarantee. Confirm measurements and compatibility before purchase." },
+    { "type": "url", "id": "contact_url", "label": "Contact / fitment help link" },
+    { "type": "text", "id": "contact_label", "label": "Contact link label", "default": "Contact us to confirm fitment" },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "content_width", "label": "Content max width", "min": 900, "max": 1600, "step": 20, "unit": "px", "default": 1100 },
+    { "type": "range", "id": "column_gap", "label": "Desktop column gap", "min": 20, "max": 120, "step": 4, "unit": "px", "default": 60 },
+    { "type": "range", "id": "group_spacing", "label": "Desktop option group spacing", "min": 12, "max": 60, "step": 2, "unit": "px", "default": 30 },
+    { "type": "range", "id": "option_gap", "label": "Option button gap", "min": 4, "max": 20, "step": 1, "unit": "px", "default": 6 },
+    { "type": "range", "id": "panel_padding", "label": "Desktop summary padding", "min": 16, "max": 60, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "padding_top", "label": "Desktop section top spacing", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 60 },
+    { "type": "range", "id": "padding_bottom", "label": "Desktop section bottom spacing", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 60 },
+    { "type": "range", "id": "mobile_padding_top", "label": "Mobile section top spacing", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "mobile_padding_bottom", "label": "Mobile section bottom spacing", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "mobile_column_gap", "label": "Mobile layout spacing", "min": 12, "max": 60, "step": 2, "unit": "px", "default": 28 },
+    { "type": "range", "id": "mobile_group_spacing", "label": "Mobile option group spacing", "min": 12, "max": 50, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "mobile_panel_padding", "label": "Mobile summary padding", "min": 12, "max": 36, "step": 2, "unit": "px", "default": 18 },
+    { "type": "header", "content": "Typography" },
+    { "type": "range", "id": "eyebrow_size", "label": "Eyebrow font size", "min": 8, "max": 18, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "eyebrow_tracking", "label": "Eyebrow letter spacing", "min": 0, "max": 4, "step": 1, "unit": "px", "default": 1 },
+    { "type": "range", "id": "title_size", "label": "Desktop heading size", "min": 28, "max": 84, "step": 2, "unit": "px", "default": 54 },
+    { "type": "range", "id": "body_size", "label": "Desktop body font size", "min": 11, "max": 20, "step": 1, "unit": "px", "default": 13 },
+    { "type": "range", "id": "label_size", "label": "Option label font size", "min": 10, "max": 20, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "option_size", "label": "Option button font size", "min": 10, "max": 20, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "summary_title_size", "label": "Summary heading font size", "min": 18, "max": 40, "step": 1, "unit": "px", "default": 26 },
+    { "type": "range", "id": "summary_text_size", "label": "Summary text font size", "min": 10, "max": 18, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "kicker_size", "label": "Summary eyebrow font size", "min": 8, "max": 16, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "button_text_size", "label": "CTA font size", "min": 10, "max": 20, "step": 1, "unit": "px", "default": 11 },
+    { "type": "range", "id": "note_size", "label": "CTA note font size", "min": 9, "max": 14, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "mobile_title_size", "label": "Mobile heading font size", "min": 24, "max": 54, "step": 2, "unit": "px", "default": 36 },
+    { "type": "range", "id": "mobile_body_size", "label": "Mobile body font size", "min": 11, "max": 18, "step": 1, "unit": "px", "default": 13 },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#F4F6F8" },
+    { "type": "color", "id": "panel_background", "label": "Summary background", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Main text", "default": "#17191D" },
+    { "type": "color", "id": "muted_color", "label": "Secondary text", "default": "#667085" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#D94B1B" },
+    { "type": "color", "id": "border_color", "label": "Borders", "default": "#D6D9DE" },
+    { "type": "color", "id": "option_background", "label": "Option background", "default": "#FFFFFF" },
+    { "type": "color", "id": "option_text_color", "label": "Option text", "default": "#17191D" },
+    { "type": "color", "id": "selected_background", "label": "Selected option background", "default": "#FFF1EB" },
+    { "type": "color", "id": "selected_text_color", "label": "Selected option text", "default": "#17191D" },
+    { "type": "color", "id": "cta_background", "label": "CTA background", "default": "#D94B1B" },
+    { "type": "color", "id": "cta_text_color", "label": "CTA text", "default": "#FFFFFF" },
+    { "type": "color", "id": "advisory_background", "label": "Advisory background", "default": "#FFF4E8" },
+    { "type": "color", "id": "advisory_text_color", "label": "Advisory text", "default": "#713B16" },
+    { "type": "header", "content": "Borders and buttons" },
+    { "type": "range", "id": "corner_radius", "label": "Summary corner radius", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "option_radius", "label": "Option corner radius", "min": 0, "max": 20, "step": 1, "unit": "px", "default": 5 },
+    { "type": "range", "id": "option_min_height", "label": "Option minimum height", "min": 34, "max": 64, "step": 2, "unit": "px", "default": 42 },
+    { "type": "range", "id": "option_padding_x", "label": "Option horizontal padding", "min": 8, "max": 28, "step": 2, "unit": "px", "default": 16 },
+    { "type": "range", "id": "option_padding_y", "label": "Option vertical padding", "min": 6, "max": 20, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "panel_top_border", "label": "Summary top border thickness", "min": 0, "max": 6, "step": 1, "unit": "px", "default": 1 },
+    { "type": "range", "id": "cta_radius", "label": "CTA corner radius", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 5 },
+    { "type": "range", "id": "cta_min_height", "label": "CTA minimum height", "min": 40, "max": 72, "step": 2, "unit": "px", "default": 48 },
+    { "type": "range", "id": "cta_padding_y", "label": "CTA vertical padding", "min": 8, "max": 24, "step": 1, "unit": "px", "default": 14 }
+  ],
+  "blocks": [
+    {
+      "type": "visual_state",
+      "name": "Configuration visual",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Configuration image" },
+        { "type": "select", "id": "match_width", "label": "Match rack width", "default": "any", "options": [
+          { "value": "any", "label": "Any width" }, { "value": "41", "label": "41 in" }, { "value": "41.5", "label": "41.5 in" }, { "value": "42", "label": "42 in" }, { "value": "42.5", "label": "42.5 in" }, { "value": "43", "label": "43 in" }
+        ]},
+        { "type": "select", "id": "match_depth", "label": "Match mounting depth", "default": "any", "options": [
+          { "value": "any", "label": "Any depth" }, { "value": "Flush", "label": "Flush" }, { "value": "12–19 in", "label": "12–19 in" }, { "value": "24–39 in", "label": "24–39 in" }
+        ]},
+        { "type": "select", "id": "match_height", "label": "Match upright height", "default": "any", "options": [
+          { "value": "any", "label": "Any height" }, { "value": "80", "label": "80 in" }, { "value": "92", "label": "92 in" }
+        ]},
+        { "type": "select", "id": "match_braces", "label": "Match lower braces", "default": "any", "options": [
+          { "value": "any", "label": "Any braces" }, { "value": "Recessed VBS-clearance", "label": "Recessed VBS-clearance" }, { "value": "Standard compact", "label": "Standard compact" }
+        ]},
+        { "type": "select", "id": "match_use", "label": "Match intended use", "default": "any", "options": [
+          { "value": "any", "label": "Any use" }, { "value": "VBS", "label": "VBS" }, { "value": "Other compatible attachment", "label": "Other compatible attachment" }
+        ]}
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Product builder" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,544 @@
+{% doc %}
+  @prompt
+    create a section that displays exercises as portrait style videos with title and description below. let the videos scroll left right off screen fo both desktop and mobile. The videos needt obe connected toa metaobject., Hide the section if the metaobjects are not filled, The videos will be links to shopify hosted or youtube hosted. Display tboth types depending on the link.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% if block.settings.exercise_list != blank %}
+  {% assign exercises = block.settings.exercise_list.value %}
+  
+  {% if exercises.size > 0 %}
+    {% style %}
+      .ai-exercise-gallery-{{ ai_gen_id }} {
+        display: block;
+        width: 100%;
+        padding: 40px 0;
+        background-color: {{ block.settings.background_color }};
+      }
+
+      .ai-exercise-gallery__container-{{ ai_gen_id }} {
+        max-width: 100%;
+        margin: 0 auto;
+      }
+
+      .ai-exercise-gallery__header-{{ ai_gen_id }} {
+        text-align: {{ block.settings.text_alignment }};
+        margin-bottom: 32px;
+        padding: 0 20px;
+      }
+
+      .ai-exercise-gallery__title-{{ ai_gen_id }} {
+        font-size: {{ block.settings.title_size }}px;
+        color: {{ block.settings.text_color }};
+        margin: 0 0 12px;
+      }
+
+      .ai-exercise-gallery__subtitle-{{ ai_gen_id }} {
+        font-size: {{ block.settings.subtitle_size }}px;
+        color: {{ block.settings.text_color }};
+        opacity: 0.8;
+        margin: 0;
+      }
+
+      .ai-exercise-gallery__scroll-container-{{ ai_gen_id }} {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding: 0 20px 20px;
+      }
+
+      .ai-exercise-gallery__scroll-container-{{ ai_gen_id }}::-webkit-scrollbar {
+        display: none;
+      }
+
+      .ai-exercise-gallery__grid-{{ ai_gen_id }} {
+        display: flex;
+        gap: {{ block.settings.card_gap }}px;
+        width: max-content;
+      }
+
+      .ai-exercise-gallery__card-{{ ai_gen_id }} {
+        flex-shrink: 0;
+        width: {{ block.settings.card_width_mobile }}px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      @media screen and (min-width: 750px) {
+        .ai-exercise-gallery__card-{{ ai_gen_id }} {
+          width: {{ block.settings.card_width_desktop }}px;
+        }
+      }
+
+      .ai-exercise-gallery__video-wrapper-{{ ai_gen_id }} {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 9 / 16;
+        background-color: {{ block.settings.video_background_color }};
+        border-radius: {{ block.settings.card_border_radius }}px;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+
+      .ai-exercise-gallery__video-{{ ai_gen_id }} {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .ai-exercise-gallery__iframe-{{ ai_gen_id }} {
+        width: 100%;
+        height: 100%;
+        border: none;
+      }
+
+      .ai-exercise-gallery__video-placeholder-{{ ai_gen_id }} {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f4f4f4;
+        position: relative;
+      }
+
+      .ai-exercise-gallery__video-placeholder-{{ ai_gen_id }} svg {
+        width: 60px;
+        height: 60px;
+        opacity: 0.3;
+      }
+
+      .ai-exercise-gallery__card-title-{{ ai_gen_id }} {
+        font-size: {{ block.settings.card_title_size }}px;
+        color: {{ block.settings.text_color }};
+        margin: 0 0 8px;
+        font-weight: 600;
+      }
+
+      .ai-exercise-gallery__card-description-{{ ai_gen_id }} {
+        font-size: {{ block.settings.card_description_size }}px;
+        color: {{ block.settings.text_color }};
+        opacity: 0.7;
+        margin: 0;
+        line-height: 1.5;
+      }
+    {% endstyle %}
+
+    <exercise-gallery-{{ ai_gen_id }}
+      class="ai-exercise-gallery-{{ ai_gen_id }}"
+      {{ block.shopify_attributes }}
+    >
+      <div class="ai-exercise-gallery__container-{{ ai_gen_id }}">
+        {% if block.settings.title != blank or block.settings.subtitle != blank %}
+          <div class="ai-exercise-gallery__header-{{ ai_gen_id }}">
+            {% if block.settings.title != blank %}
+              <h2 class="ai-exercise-gallery__title-{{ ai_gen_id }}">{{ block.settings.title }}</h2>
+            {% endif %}
+            {% if block.settings.subtitle != blank %}
+              <p class="ai-exercise-gallery__subtitle-{{ ai_gen_id }}">{{ block.settings.subtitle }}</p>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="ai-exercise-gallery__scroll-container-{{ ai_gen_id }}">
+          <div class="ai-exercise-gallery__grid-{{ ai_gen_id }}">
+            {% for exercise_handle in exercises %}
+              {% assign exercise = shop.metaobjects[block.settings.metaobject_type][exercise_handle] %}
+              
+              {% if exercise %}
+                <div class="ai-exercise-gallery__card-{{ ai_gen_id }}">
+                  <div class="ai-exercise-gallery__video-wrapper-{{ ai_gen_id }}">
+                    {% if exercise[block.settings.video_field] != blank %}
+                      {% assign video_url = exercise[block.settings.video_field].value %}
+                      
+                      {% if video_url contains 'youtube.com' or video_url contains 'youtu.be' %}
+                        {% assign youtube_id = '' %}
+                        {% if video_url contains 'youtube.com/watch?v=' %}
+                          {% assign youtube_id = video_url | split: 'v=' | last | split: '&' | first %}
+                        {% elsif video_url contains 'youtu.be/' %}
+                          {% assign youtube_id = video_url | split: 'youtu.be/' | last | split: '?' | first %}
+                        {% elsif video_url contains 'youtube.com/embed/' %}
+                          {% assign youtube_id = video_url | split: 'embed/' | last | split: '?' | first %}
+                        {% endif %}
+                        
+                        {% if youtube_id != blank %}
+                          {% assign autoplay_param = '' %}
+                          {% assign loop_param = '' %}
+                          {% assign mute_param = '' %}
+                          {% assign controls_param = '' %}
+                          
+                          {% if block.settings.autoplay %}
+                            {% assign autoplay_param = '&autoplay=1' %}
+                          {% endif %}
+                          
+                          {% if block.settings.loop %}
+                            {% assign loop_param = '&loop=1&playlist=' | append: youtube_id %}
+                          {% endif %}
+                          
+                          {% if block.settings.muted %}
+                            {% assign mute_param = '&mute=1' %}
+                          {% endif %}
+                          
+                          {% if block.settings.show_controls %}
+                            {% assign controls_param = '&controls=0' %}
+                          {% endif %}
+                          
+                          <iframe
+                            class="ai-exercise-gallery__iframe-{{ ai_gen_id }}"
+                            src="https://www.youtube.com/embed/{{ youtube_id }}?playsinline=1{{ autoplay_param }}{{ loop_param }}{{ mute_param }}{{ controls_param }}"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen
+                          ></iframe>
+                        {% else %}
+                          <div class="ai-exercise-gallery__video-placeholder-{{ ai_gen_id }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                          </div>
+                        {% endif %}
+                      {% else %}
+                        <video
+                          class="ai-exercise-gallery__video-{{ ai_gen_id }}"
+                          src="{{ video_url }}"
+                          {% if block.settings.autoplay %}autoplay{% endif %}
+                          {% if block.settings.loop %}loop{% endif %}
+                          {% if block.settings.muted %}muted{% endif %}
+                          playsinline
+                          {% unless block.settings.show_controls %}controls{% endunless %}
+                        ></video>
+                      {% endif %}
+                    {% else %}
+                      <div class="ai-exercise-gallery__video-placeholder-{{ ai_gen_id }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                      </div>
+                    {% endif %}
+                  </div>
+
+                  {% if exercise[block.settings.title_field] != blank %}
+                    <h3 class="ai-exercise-gallery__card-title-{{ ai_gen_id }}">
+                      {{ exercise[block.settings.title_field].value }}
+                    </h3>
+                  {% endif %}
+
+                  {% if exercise[block.settings.description_field] != blank %}
+                    <p class="ai-exercise-gallery__card-description-{{ ai_gen_id }}">
+                      {{ exercise[block.settings.description_field].value }}
+                    </p>
+                  {% endif %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </exercise-gallery-{{ ai_gen_id }}>
+
+    <script>
+      (function() {
+        class ExerciseGallery{{ ai_gen_id }} extends HTMLElement {
+          constructor() {
+            super();
+          }
+
+          connectedCallback() {
+            this.scrollContainer = this.querySelector('.ai-exercise-gallery__scroll-container-{{ ai_gen_id }}');
+            this.videos = this.querySelectorAll('.ai-exercise-gallery__video-{{ ai_gen_id }}');
+            
+            if (this.scrollContainer) {
+              this.setupScrollBehavior();
+            }
+
+            if (this.videos.length > 0) {
+              this.setupVideoObserver();
+            }
+          }
+
+          setupScrollBehavior() {
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+
+            this.scrollContainer.addEventListener('mousedown', (e) => {
+              isDown = true;
+              startX = e.pageX - this.scrollContainer.offsetLeft;
+              scrollLeft = this.scrollContainer.scrollLeft;
+              this.scrollContainer.style.cursor = 'grabbing';
+            });
+
+            this.scrollContainer.addEventListener('mouseleave', () => {
+              isDown = false;
+              this.scrollContainer.style.cursor = 'grab';
+            });
+
+            this.scrollContainer.addEventListener('mouseup', () => {
+              isDown = false;
+              this.scrollContainer.style.cursor = 'grab';
+            });
+
+            this.scrollContainer.addEventListener('mousemove', (e) => {
+              if (!isDown) return;
+              e.preventDefault();
+              const x = e.pageX - this.scrollContainer.offsetLeft;
+              const walk = (x - startX) * 2;
+              this.scrollContainer.scrollLeft = scrollLeft - walk;
+            });
+          }
+
+          setupVideoObserver() {
+            const options = {
+              root: this.scrollContainer,
+              threshold: 0.5
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+              entries.forEach(entry => {
+                const video = entry.target;
+                if (entry.isIntersecting) {
+                  video.play().catch(() => {});
+                } else {
+                  video.pause();
+                }
+              });
+            }, options);
+
+            this.videos.forEach(video => {
+              observer.observe(video);
+            });
+          }
+        }
+
+        customElements.define('exercise-gallery-{{ ai_gen_id }}', ExerciseGallery{{ ai_gen_id }});
+      })();
+    </script>
+  {% endif %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Exercise video gallery",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "Title",
+      "default": "Exercise Library"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Scroll to explore our exercise videos"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Metaobject configuration"
+    },
+    {
+      "type": "text",
+      "id": "metaobject_type",
+      "label": "Metaobject type",
+      "info": "Enter the metaobject type handle (e.g., exercise)",
+      "default": "exercise"
+    },
+    {
+      "type": "metaobject_list",
+      "id": "exercise_list",
+      "label": "Exercise list",
+      "metaobject_type": "exercise"
+    },
+    {
+      "type": "text",
+      "id": "video_field",
+      "label": "Video field name",
+      "default": "video",
+      "info": "The field name in your metaobject that contains the video URL"
+    },
+    {
+      "type": "text",
+      "id": "title_field",
+      "label": "Title field name",
+      "default": "title",
+      "info": "The field name in your metaobject that contains the title"
+    },
+    {
+      "type": "text",
+      "id": "description_field",
+      "label": "Description field name",
+      "default": "description",
+      "info": "The field name in your metaobject that contains the description"
+    },
+    {
+      "type": "header",
+      "content": "Video settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay videos",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Loop videos",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "muted",
+      "label": "Mute videos",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_controls",
+      "label": "Hide video controls",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Card layout"
+    },
+    {
+      "type": "range",
+      "id": "card_width_mobile",
+      "label": "Card width on mobile",
+      "min": 200,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 280
+    },
+    {
+      "type": "range",
+      "id": "card_width_desktop",
+      "label": "Card width on desktop",
+      "min": 250,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 320
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap between cards",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Card border radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "label": "Subtitle size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_title_size",
+      "label": "Card title size",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "card_description_size",
+      "label": "Card description size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "video_background_color",
+      "label": "Video background",
+      "default": "#f4f4f4"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Exercise video gallery"
+    }
+  ]
+}
+{% endschema %}

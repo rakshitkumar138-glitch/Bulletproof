@@ -1,0 +1,778 @@
+{% comment %}
+  Responsive Interactive 3D Model Showcase (3-Column Block Grid)
+  GLB / GLTF support using Google Model Viewer
+{% endcomment %}
+
+<section
+  id="ModelShowcase-{{ section.id }}"
+  class="model-showcase"
+  style="
+    --ms-bg: {{ section.settings.background_color }};
+    --ms-heading: {{ section.settings.heading_color }};
+    --ms-description: {{ section.settings.description_color }};
+    --ms-model-title: {{ section.settings.model_title_color }};
+    --ms-model-bg: {{ section.settings.model_background }};
+
+    --ms-max-width: {{ section.settings.content_width }}px;
+    --ms-radius: {{ section.settings.model_radius }}px;
+    --ms-grid-gap: {{ section.settings.grid_gap }}px;
+
+    --ms-pt: {{ section.settings.padding_top }}px;
+    --ms-pb: {{ section.settings.padding_bottom }}px;
+    --ms-tpt: {{ section.settings.tablet_padding_top }}px;
+    --ms-tpb: {{ section.settings.tablet_padding_bottom }}px;
+    --ms-mpt: {{ section.settings.mobile_padding_top }}px;
+    --ms-mpb: {{ section.settings.mobile_padding_bottom }}px;
+
+    --ms-title: {{ section.settings.heading_size }}px;
+    --ms-tablet-title: {{ section.settings.tablet_heading_size }}px;
+    --ms-mobile-title: {{ section.settings.mobile_heading_size }}px;
+
+    --ms-desc: {{ section.settings.description_size }}px;
+    --ms-tablet-desc: {{ section.settings.tablet_description_size }}px;
+    --ms-mobile-desc: {{ section.settings.mobile_description_size }}px;
+
+    --ms-model-title: {{ section.settings.model_title_size }}px;
+    --ms-tablet-model-title: {{ section.settings.tablet_model_title_size }}px;
+    --ms-mobile-model-title: {{ section.settings.mobile_model_title_size }}px;
+
+    --ms-model-height: {{ section.settings.model_height }}px;
+    --ms-tablet-height: {{ section.settings.tablet_model_height }}px;
+    --ms-mobile-height: {{ section.settings.mobile_model_height }}px;
+
+    --ms-gap: {{ section.settings.content_gap }}px;
+  "
+>
+  <div class="model-showcase__container">
+
+    {% if section.settings.heading != blank or section.settings.description != blank %}
+      <div class="model-showcase__intro">
+
+        {% if section.settings.heading != blank %}
+          <h2 class="model-showcase__heading">
+            {{ section.settings.heading | escape }}
+          </h2>
+        {% endif %}
+
+        {% if section.settings.description != blank %}
+          <div class="model-showcase__description rte">
+            {{ section.settings.description }}
+          </div>
+        {% endif %}
+
+      </div>
+    {% endif %}
+
+    {% if section.blocks.size > 0 %}
+      <div class="model-showcase__grid" {{ section.shopify_attributes }}>
+        {% for block in section.blocks %}
+          <div class="model-showcase__col" {{ block.shopify_attributes }}>
+            <div class="model-showcase__model-wrapper">
+
+              {% if block.settings.model_title != blank %}
+                <h3 class="model-showcase__model-title">
+                  {{ block.settings.model_title | escape }}
+                </h3>
+              {% endif %}
+
+              {% if block.settings.model_url != blank %}
+                <div class="model-showcase__model">
+                  <model-viewer
+                    id="ModelViewer-{{ section.id }}-{{ block.id }}"
+                    src="{{ block.settings.model_url | escape }}"
+                    alt="{{ block.settings.model_alt | escape }}"
+                    camera-controls
+                    touch-action="pan-y"
+                    interaction-prompt="auto"
+                    loading="eager"
+                    reveal="auto"
+                    autoplay
+                    animation-name="*"
+                    shadow-intensity="{{ section.settings.shadow_intensity }}"
+                    exposure="{{ section.settings.exposure }}"
+                    camera-orbit="0deg 75deg 105%"
+                    {% if section.settings.auto_rotate %}
+                      auto-rotate
+                      rotation-per-second="{{ section.settings.rotation_speed }}deg"
+                    {% endif %}
+                    {% if section.settings.disable_zoom %}
+                      disable-zoom
+                    {% endif %}
+                    {% if section.settings.disable_pan %}
+                      disable-pan
+                    {% endif %}
+                    {% if section.settings.ar_enabled %}
+                      ar
+                      ar-modes="webxr scene-viewer quick-look"
+                    {% endif %}
+                  >
+                  </model-viewer>
+                </div>
+              {% elsif request.design_mode %}
+                <div class="model-showcase__empty">
+                  Add a GLB or GLTF model URL in this block's settings.
+                </div>
+              {% endif %}
+
+              {% if block.settings.caption != blank %}
+                <div class="model-showcase__caption rte">
+                  {{ block.settings.caption }}
+                </div>
+              {% endif %}
+
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% elsif request.design_mode %}
+      <div class="model-showcase__empty">
+        Add 3D Model blocks to display models in columns.
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% style %}
+  #ModelShowcase-{{ section.id }} {
+    width: 100%;
+    background: var(--ms-bg);
+    padding-top: var(--ms-pt);
+    padding-bottom: var(--ms-pb);
+    box-sizing: border-box;
+  }
+
+  #ModelShowcase-{{ section.id }} *,
+  #ModelShowcase-{{ section.id }} *::before,
+  #ModelShowcase-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #ModelShowcase-{{ section.id }} .model-showcase__container {
+    width: 100%;
+    max-width: var(--ms-max-width);
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* INTRO */
+  #ModelShowcase-{{ section.id }} .model-showcase__intro {
+    text-align: {{ section.settings.text_alignment }};
+    margin-bottom: var(--ms-gap);
+  }
+
+  #ModelShowcase-{{ section.id }} .model-showcase__heading {
+    color: var(--ms-heading);
+    font-size: var(--ms-title);
+    font-weight: {{ section.settings.heading_weight }};
+    line-height: 1.15;
+    margin: 0 0 16px;
+  }
+
+  #ModelShowcase-{{ section.id }} .model-showcase__description {
+    color: var(--ms-description);
+    font-size: var(--ms-desc);
+    line-height: 1.6;
+  }
+
+  #ModelShowcase-{{ section.id }} .model-showcase__description p {
+    margin: 0 0 12px;
+  }
+
+  #ModelShowcase-{{ section.id }} .model-showcase__description p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* 3-COLUMN GRID */
+  #ModelShowcase-{{ section.id }} .model-showcase__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ms-grid-gap);
+    align-items: start;
+  }
+
+  #ModelShowcase-{{ section.id }} .model-showcase__col {
+    min-width: 0;
+  }
+
+  /* MODEL */
+  #ModelShowcase-{{ section.id }} .model-showcase__model-wrapper {
+    width: 100%;
+    text-align: {{ section.settings.text_alignment }};
+  }
+
+  #ModelShowcase-{{ section.id }} .model-showcase__model-title {
+    color: var(--ms-model-title);
+    font-size: var(--ms-model-title);
+    font-weight: {{ section.settings.model_title_weight }};
+    line-height: 1.3;
+    margin: 0 0 16px;
+  }
+
+  #ModelShowcase-{{ section.id }} .model-showcase__model {
+    width: 100%;
+    height: var(--ms-model-height);
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--ms-radius);
+    background: var(--ms-model-bg);
+  }
+
+  #ModelShowcase-{{ section.id }} .model-showcase__caption {
+    color: var(--ms-description);
+    font-size: var(--ms-desc);
+    line-height: 1.5;
+    margin-top: 12px;
+  }
+
+  #ModelShowcase-{{ section.id }} model-viewer {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    background-color: transparent;
+    --poster-color: transparent;
+    --progress-bar-color: #777;
+    --progress-mask: transparent;
+  }
+
+  #ModelShowcase-{{ section.id }} .model-showcase__empty {
+    padding: 40px 20px;
+    text-align: center;
+    border: 1px dashed #999;
+    border-radius: var(--ms-radius);
+  }
+
+  /* TABLET */
+  @media screen and (min-width: 750px) and (max-width: 1024px) {
+    #ModelShowcase-{{ section.id }} {
+      padding-top: var(--ms-tpt);
+      padding-bottom: var(--ms-tpb);
+    }
+
+    #ModelShowcase-{{ section.id }} .model-showcase__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #ModelShowcase-{{ section.id }} .model-showcase__heading {
+      font-size: var(--ms-tablet-title);
+    }
+
+    #ModelShowcase-{{ section.id }} .model-showcase__description,
+    #ModelShowcase-{{ section.id }} .model-showcase__caption {
+      font-size: var(--ms-tablet-desc);
+    }
+
+    #ModelShowcase-{{ section.id }} .model-showcase__model-title {
+      font-size: var(--ms-tablet-model-title);
+    }
+
+    #ModelShowcase-{{ section.id }} .model-showcase__model {
+      height: var(--ms-tablet-height);
+    }
+  }
+
+  /* MOBILE */
+  @media screen and (max-width: 749px) {
+    #ModelShowcase-{{ section.id }} {
+      padding-top: var(--ms-mpt);
+      padding-bottom: var(--ms-mpb);
+    }
+
+    #ModelShowcase-{{ section.id }} .model-showcase__container {
+      padding-left: 15px;
+      padding-right: 15px;
+    }
+
+    #ModelShowcase-{{ section.id }} .model-showcase__grid {
+      grid-template-columns: 1fr;
+    }
+
+    #ModelShowcase-{{ section.id }} .model-showcase__heading {
+      font-size: var(--ms-mobile-title);
+    }
+
+    #ModelShowcase-{{ section.id }} .model-showcase__description,
+    #ModelShowcase-{{ section.id }} .model-showcase__caption {
+      font-size: var(--ms-mobile-desc);
+    }
+
+    #ModelShowcase-{{ section.id }} .model-showcase__model-title {
+      font-size: var(--ms-mobile-model-title);
+      margin-bottom: 12px;
+    }
+
+    #ModelShowcase-{{ section.id }} .model-showcase__model {
+      height: var(--ms-mobile-height);
+    }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "3D Model Showcase",
+  "tag": "section",
+  "class": "section-3d-model-showcase",
+  "max_blocks": 12,
+  "blocks": [
+    {
+      "type": "3d_model",
+      "name": "3D Model Column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "model_title",
+          "label": "3D Model Title",
+          "default": "3D Model"
+        },
+        {
+          "type": "url",
+          "id": "model_url",
+          "label": "3D Model URL",
+          "info": "Paste the public Shopify Files URL of your GLB or GLTF model."
+        },
+        {
+          "type": "text",
+          "id": "model_alt",
+          "label": "3D Model Alt Text",
+          "default": "Interactive 3D product model"
+        },
+        {
+          "type": "richtext",
+          "id": "caption",
+          "label": "Optional Caption"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Title",
+      "default": "Explore in 3D"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Section Description",
+      "default": "<p>Explore every detail of our product with an interactive 3D experience.</p>"
+    },
+    {
+      "type": "header",
+      "content": "3D Model Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_rotate",
+      "label": "Enable Auto Rotation",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "rotation_speed",
+      "label": "Rotation Speed",
+      "min": 5,
+      "max": 90,
+      "step": 5,
+      "unit": "deg",
+      "default": 30
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_zoom",
+      "label": "Disable Zoom",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_pan",
+      "label": "Disable Pan",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "ar_enabled",
+      "label": "Enable AR",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "model_height",
+      "label": "Desktop Model Height",
+      "min": 200,
+      "max": 1000,
+      "step": 50,
+      "unit": "px",
+      "default": 450
+    },
+    {
+      "type": "range",
+      "id": "tablet_model_height",
+      "label": "Tablet Model Height",
+      "min": 200,
+      "max": 800,
+      "step": 50,
+      "unit": "px",
+      "default": 350
+    },
+    {
+      "type": "range",
+      "id": "mobile_model_height",
+      "label": "Mobile Model Height",
+      "min": 150,
+      "max": 700,
+      "step": 50,
+      "unit": "px",
+      "default": 300
+    },
+    {
+      "type": "color",
+      "id": "model_background",
+      "label": "Model Background",
+      "default": "#F5F5F5"
+    },
+    {
+      "type": "range",
+      "id": "model_radius",
+      "label": "Model Border Radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "shadow_intensity",
+      "label": "Model Shadow",
+      "min": 0,
+      "max": 3,
+      "step": 0.5,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "exposure",
+      "label": "Model Exposure",
+      "min": 1,
+      "max": 3,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Typography & Alignment"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text Alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop Title Size",
+      "min": 16,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "tablet_heading_size",
+      "label": "Tablet Title Size",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile Title Size",
+      "min": 14,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Desktop Description Size",
+      "min": 12,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "tablet_description_size",
+      "label": "Tablet Description Size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_description_size",
+      "label": "Mobile Description Size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "model_title_size",
+      "label": "Desktop Model Title Size",
+      "min": 14,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "tablet_model_title_size",
+      "label": "Tablet Model Title Size",
+      "min": 14,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_model_title_size",
+      "label": "Mobile Model Title Size",
+      "min": 14,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Section Title Weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "select",
+      "id": "model_title_weight",
+      "label": "Model Title Weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Section Title Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description Color",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "model_title_color",
+      "label": "Model Title Color",
+      "default": "#111111"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Spacing"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Content Maximum Width",
+      "min": 600,
+      "max": 1600,
+      "step": 50,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "label": "Columns Gap",
+      "min": 8,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "label": "Content Bottom Spacing",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop Padding Top",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop Padding Bottom",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "tablet_padding_top",
+      "label": "Tablet Padding Top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "tablet_padding_bottom",
+      "label": "Tablet Padding Bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile Padding Top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile Padding Bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "presets": [
+    {
+      "name": "3D Model Showcase",
+      "blocks": [
+        {
+          "type": "3d_model",
+          "settings": {
+            "model_title": "Model 1"
+          }
+        },
+        {
+          "type": "3d_model",
+          "settings": {
+            "model_title": "Model 2"
+          }
+        },
+        {
+          "type": "3d_model",
+          "settings": {
+            "model_title": "Model 3"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

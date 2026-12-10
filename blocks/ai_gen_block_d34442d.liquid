@@ -1,0 +1,803 @@
+{% doc %}
+  @prompt
+    Add a button that triggers a popup with a form that users can fill out that sends us an email with their compatibility report. I need email, equipment and notes in the form as well as a submit button. , give me controls to align the button. , Make sure the button and forms are mobile optimized
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-compatibility-button-container-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    text-align: {{ block.settings.button_alignment }};
+  }
+
+  .ai-compatibility-button-{{ ai_gen_id }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 28px;
+    background-color: {{ block.settings.button_bg_color }};
+    color: {{ block.settings.button_text_color }};
+    border: {{ block.settings.button_border_width }}px solid {{ block.settings.button_border_color }};
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: {{ block.settings.button_font_size }}px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .ai-compatibility-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_bg_color }};
+    color: {{ block.settings.button_hover_text_color }};
+    border-color: {{ block.settings.button_hover_border_color }};
+  }
+
+  .ai-compatibility-overlay-{{ ai_gen_id }} {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 9998;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
+  .ai-compatibility-overlay-{{ ai_gen_id }}.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .ai-compatibility-popup-{{ ai_gen_id }} {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    background-color: {{ block.settings.popup_bg_color }};
+    border-radius: {{ block.settings.popup_border_radius }}px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    z-index: 9999;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ai-compatibility-popup-{{ ai_gen_id }}.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .ai-compatibility-popup-header-{{ ai_gen_id }} {
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid {{ block.settings.popup_border_color }};
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    background-color: {{ block.settings.popup_bg_color }};
+    z-index: 1;
+  }
+
+  .ai-compatibility-popup-title-{{ ai_gen_id }} {
+    margin: 0;
+    font-size: {{ block.settings.popup_title_size }}px;
+    color: {{ block.settings.popup_text_color }};
+    line-height: 1.3;
+    padding-right: 10px;
+  }
+
+  .ai-compatibility-close-button-{{ ai_gen_id }} {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    color: {{ block.settings.popup_text_color }};
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .ai-compatibility-close-button-{{ ai_gen_id }}:hover {
+    opacity: 1;
+  }
+
+  .ai-compatibility-popup-body-{{ ai_gen_id }} {
+    padding: 24px;
+  }
+
+  .ai-compatibility-form-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .ai-compatibility-form-group-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ai-compatibility-label-{{ ai_gen_id }} {
+    font-size: 14px;
+    font-weight: 600;
+    color: {{ block.settings.popup_text_color }};
+  }
+
+  .ai-compatibility-input-{{ ai_gen_id }},
+  .ai-compatibility-textarea-{{ ai_gen_id }} {
+    padding: 12px 16px;
+    border: 1px solid {{ block.settings.input_border_color }};
+    border-radius: {{ block.settings.input_border_radius }}px;
+    font-size: 16px;
+    color: {{ block.settings.popup_text_color }};
+    background-color: {{ block.settings.input_bg_color }};
+    transition: border-color 0.2s ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .ai-compatibility-input-{{ ai_gen_id }}:focus,
+  .ai-compatibility-textarea-{{ ai_gen_id }}:focus {
+    outline: none;
+    border-color: {{ block.settings.input_focus_border_color }};
+  }
+
+  .ai-compatibility-textarea-{{ ai_gen_id }} {
+    min-height: 100px;
+    resize: vertical;
+    font-family: inherit;
+  }
+
+  .ai-compatibility-submit-{{ ai_gen_id }} {
+    padding: 16px 28px;
+    background-color: {{ block.settings.submit_bg_color }};
+    color: {{ block.settings.submit_text_color }};
+    border: none;
+    border-radius: {{ block.settings.submit_border_radius }}px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    width: 100%;
+  }
+
+  .ai-compatibility-submit-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.submit_hover_bg_color }};
+  }
+
+  .ai-compatibility-success-{{ ai_gen_id }} {
+    color: {{ block.settings.success_color }};
+    font-size: 14px;
+    margin-top: 8px;
+    display: none;
+    padding: 12px;
+    background-color: rgba(0, 128, 96, 0.1);
+    border-radius: 4px;
+  }
+
+  .ai-compatibility-success-{{ ai_gen_id }}.active {
+    display: block;
+  }
+
+  .ai-compatibility-error-{{ ai_gen_id }} {
+    color: {{ block.settings.error_color }};
+    font-size: 14px;
+    margin-top: 8px;
+    display: none;
+    padding: 12px;
+    background-color: rgba(216, 44, 13, 0.1);
+    border-radius: 4px;
+  }
+
+  .ai-compatibility-error-{{ ai_gen_id }}.active {
+    display: block;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-compatibility-button-container-{{ ai_gen_id }} {
+      text-align: {{ block.settings.button_alignment_mobile }};
+      width: 100%;
+    }
+
+    .ai-compatibility-button-{{ ai_gen_id }} {
+      padding: 16px 24px;
+      font-size: 16px;
+      min-height: 48px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .ai-compatibility-popup-{{ ai_gen_id }} {
+      width: 100%;
+      max-width: 100%;
+      max-height: 100vh;
+      border-radius: 0;
+      top: 0;
+      left: 0;
+      transform: translateY(100%);
+    }
+
+    .ai-compatibility-popup-{{ ai_gen_id }}.active {
+      transform: translateY(0);
+    }
+
+    .ai-compatibility-popup-header-{{ ai_gen_id }} {
+      padding: 16px 20px;
+    }
+
+    .ai-compatibility-popup-title-{{ ai_gen_id }} {
+      font-size: 20px;
+    }
+
+    .ai-compatibility-popup-body-{{ ai_gen_id }} {
+      padding: 20px;
+    }
+
+    .ai-compatibility-form-{{ ai_gen_id }} {
+      gap: 18px;
+    }
+
+    .ai-compatibility-input-{{ ai_gen_id }},
+    .ai-compatibility-textarea-{{ ai_gen_id }} {
+      padding: 14px 16px;
+      font-size: 16px;
+      min-height: 48px;
+    }
+
+    .ai-compatibility-textarea-{{ ai_gen_id }} {
+      min-height: 120px;
+    }
+
+    .ai-compatibility-submit-{{ ai_gen_id }} {
+      padding: 16px 28px;
+      font-size: 16px;
+      min-height: 52px;
+    }
+
+    .ai-compatibility-close-button-{{ ai_gen_id }} {
+      padding: 12px;
+      min-width: 44px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  @media screen and (max-width: 749px) and (orientation: landscape) {
+    .ai-compatibility-popup-{{ ai_gen_id }} {
+      max-height: 100vh;
+    }
+  }
+{% endstyle %}
+
+<compatibility-report-{{ ai_gen_id }}
+  class="ai-compatibility-button-container-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <button
+    class="ai-compatibility-button-{{ ai_gen_id }}"
+    type="button"
+    aria-label="Open compatibility report form"
+  >
+    {{ block.settings.button_text }}
+  </button>
+
+  <div class="ai-compatibility-overlay-{{ ai_gen_id }}"></div>
+
+  <div class="ai-compatibility-popup-{{ ai_gen_id }}" role="dialog" aria-modal="true">
+    <div class="ai-compatibility-popup-header-{{ ai_gen_id }}">
+      <h3 class="ai-compatibility-popup-title-{{ ai_gen_id }}">{{ block.settings.popup_title }}</h3>
+      <button
+        class="ai-compatibility-close-button-{{ ai_gen_id }}"
+        type="button"
+        aria-label="Close popup"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="ai-compatibility-popup-body-{{ ai_gen_id }}">
+      {%- form 'contact' -%}
+        <input type="hidden" name="contact[subject]" value="Compatibility Report Request">
+        
+        <div class="ai-compatibility-form-{{ ai_gen_id }}">
+          <div class="ai-compatibility-form-group-{{ ai_gen_id }}">
+            <label class="ai-compatibility-label-{{ ai_gen_id }}" for="ai-email-{{ ai_gen_id }}">
+              {{ block.settings.email_label }}
+            </label>
+            <input
+              type="email"
+              id="ai-email-{{ ai_gen_id }}"
+              name="contact[email]"
+              class="ai-compatibility-input-{{ ai_gen_id }}"
+              required
+              autocomplete="email"
+              inputmode="email"
+              {% if form.errors %}
+                aria-invalid="true"
+                aria-describedby="ai-compatibility-error-{{ ai_gen_id }}"
+              {% endif %}
+              {% if form.posted_successfully? %}
+                aria-describedby="ai-compatibility-success-{{ ai_gen_id }}"
+              {% endif %}
+            >
+          </div>
+
+          <div class="ai-compatibility-form-group-{{ ai_gen_id }}">
+            <label class="ai-compatibility-label-{{ ai_gen_id }}" for="ai-equipment-{{ ai_gen_id }}">
+              {{ block.settings.equipment_label }}
+            </label>
+            <input
+              type="text"
+              id="ai-equipment-{{ ai_gen_id }}"
+              name="contact[equipment]"
+              class="ai-compatibility-input-{{ ai_gen_id }}"
+              required
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="ai-compatibility-form-group-{{ ai_gen_id }}">
+            <label class="ai-compatibility-label-{{ ai_gen_id }}" for="ai-notes-{{ ai_gen_id }}">
+              {{ block.settings.notes_label }}
+            </label>
+            <textarea
+              id="ai-notes-{{ ai_gen_id }}"
+              name="contact[body]"
+              class="ai-compatibility-textarea-{{ ai_gen_id }}"
+              rows="4"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="ai-compatibility-submit-{{ ai_gen_id }}"
+          >
+            {{ block.settings.submit_text }}
+          </button>
+
+          {%- if form.posted_successfully? -%}
+            <div
+              id="ai-compatibility-success-{{ ai_gen_id }}"
+              class="ai-compatibility-success-{{ ai_gen_id }} active"
+            >
+              {{ block.settings.success_message }}
+            </div>
+          {%- endif -%}
+
+          {%- if form.errors -%}
+            <div
+              id="ai-compatibility-error-{{ ai_gen_id }}"
+              class="ai-compatibility-error-{{ ai_gen_id }} active"
+            >
+              {% if form.errors.email %}
+                {{ form.errors.messages.email }}
+              {% else %}
+                {{ block.settings.error_message }}
+              {% endif %}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endform -%}
+    </div>
+  </div>
+</compatibility-report-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class CompatibilityReport{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.button = this.querySelector('.ai-compatibility-button-{{ ai_gen_id }}');
+        this.overlay = this.querySelector('.ai-compatibility-overlay-{{ ai_gen_id }}');
+        this.popup = this.querySelector('.ai-compatibility-popup-{{ ai_gen_id }}');
+        this.closeButton = this.querySelector('.ai-compatibility-close-button-{{ ai_gen_id }}');
+        this.form = this.querySelector('form');
+
+        this.setupEventListeners();
+        this.preventZoomOnFocus();
+      }
+
+      setupEventListeners() {
+        this.button.addEventListener('click', () => this.openPopup());
+        this.closeButton.addEventListener('click', () => this.closePopup());
+        this.overlay.addEventListener('click', () => this.closePopup());
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && this.popup.classList.contains('active')) {
+            this.closePopup();
+          }
+        });
+
+        if (this.form) {
+          const successMessage = this.querySelector('.ai-compatibility-success-{{ ai_gen_id }}');
+          if (successMessage && successMessage.classList.contains('active')) {
+            this.openPopup();
+          }
+        }
+
+        let touchStartY = 0;
+        let touchEndY = 0;
+        
+        this.popup.addEventListener('touchstart', (e) => {
+          touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        this.popup.addEventListener('touchend', (e) => {
+          touchEndY = e.changedTouches[0].screenY;
+          if (this.popup.scrollTop === 0 && touchEndY > touchStartY + 50) {
+            this.closePopup();
+          }
+        }, { passive: true });
+      }
+
+      preventZoomOnFocus() {
+        const inputs = this.querySelectorAll('input, textarea');
+        inputs.forEach(input => {
+          input.addEventListener('focus', () => {
+            const viewport = document.querySelector('meta[name=viewport]');
+            if (viewport) {
+              const originalContent = viewport.getAttribute('content');
+              viewport.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1');
+              
+              input.addEventListener('blur', () => {
+                viewport.setAttribute('content', originalContent);
+              }, { once: true });
+            }
+          });
+        });
+      }
+
+      openPopup() {
+        this.overlay.classList.add('active');
+        this.popup.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        document.body.style.position = 'fixed';
+        document.body.style.width = '100%';
+        
+        const firstInput = this.popup.querySelector('input[type="email"]');
+        if (firstInput && window.innerWidth > 749) {
+          setTimeout(() => firstInput.focus(), 100);
+        }
+      }
+
+      closePopup() {
+        this.overlay.classList.remove('active');
+        this.popup.classList.remove('active');
+        document.body.style.overflow = '';
+        document.body.style.position = '';
+        document.body.style.width = '';
+      }
+    }
+
+    customElements.define('compatibility-report-{{ ai_gen_id }}', CompatibilityReport{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Compatibility report",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Request compatibility report"
+    },
+    {
+      "type": "select",
+      "id": "button_alignment",
+      "label": "Alignment on desktop",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "button_alignment_mobile",
+      "label": "Alignment on mobile",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "label": "Font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Background",
+      "default": "#dc2828"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Border",
+      "default": "#dc2828"
+    },
+    {
+      "type": "range",
+      "id": "button_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg_color",
+      "label": "Hover background",
+      "default": "#b82020"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Hover text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_border_color",
+      "label": "Hover border",
+      "default": "#b82020"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Popup"
+    },
+    {
+      "type": "text",
+      "id": "popup_title",
+      "label": "Title",
+      "default": "Compatibility report request"
+    },
+    {
+      "type": "range",
+      "id": "popup_title_size",
+      "label": "Title size",
+      "min": 16,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "color",
+      "id": "popup_bg_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "popup_text_color",
+      "label": "Text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "popup_border_color",
+      "label": "Border",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "range",
+      "id": "popup_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Form fields"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email label",
+      "default": "Email address"
+    },
+    {
+      "type": "text",
+      "id": "equipment_label",
+      "label": "Equipment label",
+      "default": "Your equipment"
+    },
+    {
+      "type": "text",
+      "id": "notes_label",
+      "label": "Notes label",
+      "default": "Additional notes"
+    },
+    {
+      "type": "color",
+      "id": "input_bg_color",
+      "label": "Input background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color",
+      "label": "Input border",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "input_focus_border_color",
+      "label": "Input focus border",
+      "default": "#dc2828"
+    },
+    {
+      "type": "range",
+      "id": "input_border_radius",
+      "label": "Input border radius",
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Submit button"
+    },
+    {
+      "type": "text",
+      "id": "submit_text",
+      "label": "Text",
+      "default": "Submit request"
+    },
+    {
+      "type": "color",
+      "id": "submit_bg_color",
+      "label": "Background",
+      "default": "#dc2828"
+    },
+    {
+      "type": "color",
+      "id": "submit_text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "submit_hover_bg_color",
+      "label": "Hover background",
+      "default": "#b82020"
+    },
+    {
+      "type": "range",
+      "id": "submit_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Messages"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thank you! We'll send your compatibility report shortly."
+    },
+    {
+      "type": "text",
+      "id": "error_message",
+      "label": "Error message",
+      "default": "Please check your information and try again."
+    },
+    {
+      "type": "color",
+      "id": "success_color",
+      "label": "Success color",
+      "default": "#008060"
+    },
+    {
+      "type": "color",
+      "id": "error_color",
+      "label": "Error color",
+      "default": "#D82C0D"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Compatibility report"
+    }
+  ]
+}
+{% endschema %}

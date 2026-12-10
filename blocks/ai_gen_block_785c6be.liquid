@@ -1,0 +1,506 @@
+{% doc %}
+  @prompt
+    generate a related product section where I can use a product metafiled to pull the products from. Give me controls to display 2-4 products for desktop and 1-2 for mobiel. Have it scroll left and right to display additional products. , Hide this section if no products are in the metafield
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% if block.settings.related_products_metafield != blank %}
+  {% assign related_products = product.metafields[block.settings.related_products_metafield] %}
+{% endif %}
+
+{% if related_products != blank and related_products.size > 0 %}
+  {% style %}
+    .ai-related-products-{{ ai_gen_id }} {
+      display: block;
+      width: 100%;
+      padding: 40px 0;
+    }
+
+    .ai-related-products__container-{{ ai_gen_id }} {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .ai-related-products__header-{{ ai_gen_id }} {
+      margin-bottom: 24px;
+      text-align: {{ block.settings.heading_alignment }};
+    }
+
+    .ai-related-products__heading-{{ ai_gen_id }} {
+      margin: 0;
+      color: {{ block.settings.heading_color }};
+      font-size: {{ block.settings.heading_size }}px;
+    }
+
+    .ai-related-products__scroll-container-{{ ai_gen_id }} {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ai-related-products__grid-{{ ai_gen_id }} {
+      display: grid;
+      gap: {{ block.settings.grid_gap }}px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 10px;
+    }
+
+    .ai-related-products__grid-{{ ai_gen_id }}::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media screen and (min-width: 750px) {
+      .ai-related-products__grid-{{ ai_gen_id }} {
+        grid-template-columns: repeat({{ block.settings.products_per_row_desktop }}, 1fr);
+        grid-auto-flow: column;
+        grid-auto-columns: calc((100% - ({{ block.settings.grid_gap }}px * ({{ block.settings.products_per_row_desktop }} - 1))) / {{ block.settings.products_per_row_desktop }});
+      }
+    }
+
+    @media screen and (max-width: 749px) {
+      .ai-related-products__grid-{{ ai_gen_id }} {
+        grid-template-columns: repeat({{ block.settings.products_per_row_mobile }}, 1fr);
+        grid-auto-flow: column;
+        grid-auto-columns: calc((100% - ({{ block.settings.grid_gap }}px * ({{ block.settings.products_per_row_mobile }} - 1))) / {{ block.settings.products_per_row_mobile }});
+      }
+    }
+
+    .ai-related-products__card-{{ ai_gen_id }} {
+      display: flex;
+      flex-direction: column;
+      background-color: {{ block.settings.card_background }};
+      border-radius: {{ block.settings.card_border_radius }}px;
+      overflow: hidden;
+      transition: transform 0.3s ease;
+      height: 100%;
+    }
+
+    .ai-related-products__card-{{ ai_gen_id }}:hover {
+      transform: translateY(-4px);
+    }
+
+    .ai-related-products__image-wrapper-{{ ai_gen_id }} {
+      position: relative;
+      width: 100%;
+      padding-bottom: 100%;
+      overflow: hidden;
+      background-color: #f5f5f5;
+    }
+
+    .ai-related-products__image-{{ ai_gen_id }} {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .ai-related-products__info-{{ ai_gen_id }} {
+      padding: 16px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ai-related-products__title-{{ ai_gen_id }} {
+      margin: 0 0 8px;
+      font-size: {{ block.settings.product_title_size }}px;
+      color: {{ block.settings.product_title_color }};
+      line-height: 1.3;
+    }
+
+    .ai-related-products__title-link-{{ ai_gen_id }} {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .ai-related-products__title-link-{{ ai_gen_id }}:hover {
+      color: {{ block.settings.product_title_hover_color }};
+    }
+
+    .ai-related-products__price-{{ ai_gen_id }} {
+      font-size: {{ block.settings.product_price_size }}px;
+      color: {{ block.settings.product_price_color }};
+      margin-top: auto;
+    }
+
+    .ai-related-products__nav-{{ ai_gen_id }} {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .ai-related-products__nav-button-{{ ai_gen_id }} {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid {{ block.settings.nav_button_border_color }};
+      background-color: {{ block.settings.nav_button_background }};
+      color: {{ block.settings.nav_button_color }};
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .ai-related-products__nav-button-{{ ai_gen_id }}:hover {
+      background-color: {{ block.settings.nav_button_hover_background }};
+      color: {{ block.settings.nav_button_hover_color }};
+    }
+
+    .ai-related-products__nav-button-{{ ai_gen_id }}:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+  {% endstyle %}
+
+  <related-products-{{ ai_gen_id }}
+    class="ai-related-products-{{ ai_gen_id }}"
+    {{ block.shopify_attributes }}
+  >
+    <div class="ai-related-products__container-{{ ai_gen_id }}">
+      {% if block.settings.heading != blank %}
+        <div class="ai-related-products__header-{{ ai_gen_id }}">
+          <h2 class="ai-related-products__heading-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+        </div>
+      {% endif %}
+
+      <div class="ai-related-products__scroll-container-{{ ai_gen_id }}">
+        <div class="ai-related-products__grid-{{ ai_gen_id }}" data-scroll-container>
+          {% for related_product in related_products %}
+            <div class="ai-related-products__card-{{ ai_gen_id }}">
+              <a href="{{ related_product.url }}" class="ai-related-products__image-wrapper-{{ ai_gen_id }}">
+                {% if related_product.featured_image %}
+                  <img
+                    src="{{ related_product.featured_image | image_url: width: 600 }}"
+                    alt="{{ related_product.featured_image.alt | escape }}"
+                    class="ai-related-products__image-{{ ai_gen_id }}"
+                    loading="lazy"
+                    width="600"
+                    height="600"
+                  >
+                {% else %}
+                  <div class="ai-related-products__image-placeholder-{{ ai_gen_id }}">
+                    {{ 'product-1' | placeholder_svg_tag }}
+                  </div>
+                {% endif %}
+              </a>
+              <div class="ai-related-products__info-{{ ai_gen_id }}">
+                <h3 class="ai-related-products__title-{{ ai_gen_id }}">
+                  <a href="{{ related_product.url }}" class="ai-related-products__title-link-{{ ai_gen_id }}">
+                    {{ related_product.title }}
+                  </a>
+                </h3>
+                <div class="ai-related-products__price-{{ ai_gen_id }}">
+                  {{ related_product.price | money }}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if block.settings.show_navigation %}
+        <div class="ai-related-products__nav-{{ ai_gen_id }}">
+          <button
+            class="ai-related-products__nav-button-{{ ai_gen_id }}"
+            data-scroll-prev
+            aria-label="Previous products"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button
+            class="ai-related-products__nav-button-{{ ai_gen_id }}"
+            data-scroll-next
+            aria-label="Next products"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      {% endif %}
+    </div>
+  </related-products-{{ ai_gen_id }}>
+
+  <script>
+    (function() {
+      class RelatedProducts{{ ai_gen_id }} extends HTMLElement {
+        constructor() {
+          super();
+        }
+
+        connectedCallback() {
+          this.scrollContainer = this.querySelector('[data-scroll-container]');
+          this.prevButton = this.querySelector('[data-scroll-prev]');
+          this.nextButton = this.querySelector('[data-scroll-next]');
+
+          if (!this.scrollContainer) return;
+
+          this.setupNavigation();
+          this.updateButtonStates();
+
+          this.scrollContainer.addEventListener('scroll', () => {
+            this.updateButtonStates();
+          });
+        }
+
+        setupNavigation() {
+          if (this.prevButton) {
+            this.prevButton.addEventListener('click', () => {
+              this.scrollPrev();
+            });
+          }
+
+          if (this.nextButton) {
+            this.nextButton.addEventListener('click', () => {
+              this.scrollNext();
+            });
+          }
+        }
+
+        scrollPrev() {
+          const scrollAmount = this.scrollContainer.offsetWidth * 0.8;
+          this.scrollContainer.scrollBy({
+            left: -scrollAmount,
+            behavior: 'smooth'
+          });
+        }
+
+        scrollNext() {
+          const scrollAmount = this.scrollContainer.offsetWidth * 0.8;
+          this.scrollContainer.scrollBy({
+            left: scrollAmount,
+            behavior: 'smooth'
+          });
+        }
+
+        updateButtonStates() {
+          if (!this.prevButton || !this.nextButton) return;
+
+          const isAtStart = this.scrollContainer.scrollLeft <= 0;
+          const isAtEnd = this.scrollContainer.scrollLeft + this.scrollContainer.offsetWidth >= this.scrollContainer.scrollWidth - 1;
+
+          this.prevButton.disabled = isAtStart;
+          this.nextButton.disabled = isAtEnd;
+        }
+      }
+
+      customElements.define('related-products-{{ ai_gen_id }}', RelatedProducts{{ ai_gen_id }});
+    })();
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Related products",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "You may also like"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "text",
+      "id": "related_products_metafield",
+      "label": "Product metafield",
+      "info": "Enter the metafield namespace and key (e.g., custom.related_products)"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "products_per_row_desktop",
+      "label": "Products per row (desktop)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "products_per_row_mobile",
+      "label": "Products per row (mobile)",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "label": "Gap between products",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "checkbox",
+      "id": "show_navigation",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Heading style"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#141414"
+    },
+    {
+      "type": "header",
+      "content": "Product card style"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Card border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "product_title_size",
+      "label": "Product title size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "product_title_color",
+      "label": "Product title color",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "product_title_hover_color",
+      "label": "Product title hover color",
+      "default": "#dc2828"
+    },
+    {
+      "type": "range",
+      "id": "product_price_size",
+      "label": "Product price size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "product_price_color",
+      "label": "Product price color",
+      "default": "#737373"
+    },
+    {
+      "type": "header",
+      "content": "Navigation buttons"
+    },
+    {
+      "type": "color",
+      "id": "nav_button_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "nav_button_color",
+      "label": "Icon color",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "nav_button_border_color",
+      "label": "Border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "nav_button_hover_background",
+      "label": "Hover background",
+      "default": "#dc2828"
+    },
+    {
+      "type": "color",
+      "id": "nav_button_hover_color",
+      "label": "Hover icon color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Related products"
+    }
+  ]
+}
+{% endschema %}

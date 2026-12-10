@@ -1,0 +1,952 @@
+{% doc %}
+  @prompt
+    Create a section with title description. and tabs with 2 column tables in each that report the compatibility of the product reported by the community. The data of the tables and tabs will come from the metafield custom.compatibility_reports. the data is in json form. Here is the json: [{"equipment":"Rogue Ohio Power Bar","status":"working","notes":"Multiple confirmations — 28.5mm and 29mm versions","name":"Community"},{"equipment":"Rep Colorado Bar","status":"working","notes":"Fits well","name":"Community"},{"equipment":"Titan Fitness Safety Squat Bar","status":"working","notes":"No issues","name":"Community"},{"equipment":"ETHOS Barbell","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Fringe Sport Bomba V3","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Grey Man Gear Olympic Barbell","status":"working","notes":"16.4in sleeves, 28.5mm diameter","name":"Community"},{"equipment":"Kabuki Transformer Bar","status":"working","notes":"Very tight fit, may not be ideal","name":"Community"},{"equipment":"Texas Power Bar","status":"working","notes":"Multiple confirmations","name":"Community"},{"equipment":"Texas Squat Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Rogue Matt Chan Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Rogue Operator Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Fringe Midas Bar (20kg and 15kg)","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"American Barbell Grizzly Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Rep Black Diamond SS Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Rogue Hero Bar 2.0","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Rogue Rackable Curl Bar","status":"working","notes":"Multiple confirmations","name":"Community"},{"equipment":"EliteFTS Power Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Rep Gladiator Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Rep Teton Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Rogue C-68S / C-70S","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Titan Performance Series Barbell","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Fringe Axel Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Titan Multi-Grip Cambered and Log Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"EliteFTS SS Yoke Bar","status":"working","notes":"Confirmed (but also listed under tight fits)","name":"Community"},{"equipment":"Bells of Steel Shorty Bar","status":"working","notes":"Works great with Lite version","name":"Community"},{"equipment":"Rogue Stump Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"AB Stainless Bearing Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Rep Hades Squat Bar","status":"working","notes":"Confirmed","name":"Community"},{"equipment":"Gopher IronRange Aluminique","status":"working","notes":"15 lb aluminum bar, fits well","name":"Community"},{"equipment":"Rogue MG4CN","status":"incompatible","notes":"Does not fit — used with Rep Rack","name":"Community"},{"equipment":"Rogue CB4","status":"incompatible","notes":"Does not fit — used with Rep PR5000","name":"Community"},{"equipment":"Fringe Longhorn (Duffalo clone)","status":"incompatible","notes":"Too wide unless highly customized — used with Rogue Monster","name":"Community"},{"equipment":"Kabuki Kadillac Bar","status":"incompatible","notes":"Not compatible — used with Rogue Monster Rack","name":"Community"},{"equipment":"EliteFTS Multi-Grip Bars","status":"incompatible","notes":"Do not work — used with Rogue Monster Rack","name":"Community"},{"equipment":"Prime Super Squat Bar","status":"incompatible","notes":"Too big/small for hooks — used with Rep Rack","name":"Community"},{"equipment":"Rep SSB","status":"incompatible","notes":"Does not fit — used with Rogue Monster","name":"Community"},{"equipment":"Rogue Transformer Bar","status":"incompatible","notes":"Very tight fit or no-go for many users — used with multiple racks","name":"Community"},{"equipment":"EliteFTS American Grip Bars","status":"incompatible","notes":"Not compatible","name":"Community"},{"equipment":"Titan Fitness Safety Squat Bar","status":"incompatible","notes":"Reported not to fit — used with Rogue Monster","name":"Community"},{"equipment":"Prime Super Squat Bar (Rogue RML-490)","status":"incompatible","notes":"Space too tight for VTS mount","name":"Community"}], Make sure the section is hidden if there isn't any data in the metafield. , Provide me some controls to so I can add icons next tot he title, alignment for the title and description and mobile optimization controls., make sure to add a field where I can control themetafield that is connected to the table.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% liquid
+  if block.settings.metafield_namespace != blank and block.settings.metafield_key != blank
+    assign metafield_value = product.metafields[block.settings.metafield_namespace][block.settings.metafield_key].value
+  else
+    assign metafield_value = blank
+  endif
+  
+  assign compatibility_data = metafield_value
+  assign working_items = ''
+  assign incompatible_items = ''
+  
+  if compatibility_data != blank
+    assign working_items = compatibility_data | where: 'status', 'working'
+    assign incompatible_items = compatibility_data | where: 'status', 'incompatible'
+  endif
+%}
+
+{% if compatibility_data != blank %}
+  {% style %}
+    .ai-compatibility-reports-{{ ai_gen_id }} {
+      display: block;
+      width: {{ block.settings.desktop_width_percent }}%;
+      max-width: 100%;
+      padding: {{ block.settings.section_padding }}px 0;
+    }
+
+    .ai-compatibility-reports__header-{{ ai_gen_id }} {
+      margin-bottom: 24px;
+      text-align: {{ block.settings.header_alignment }};
+    }
+
+    .ai-compatibility-reports__title-wrapper-{{ ai_gen_id }} {
+      display: flex;
+      align-items: center;
+      gap: {{ block.settings.icon_spacing }}px;
+      {% if block.settings.header_alignment == 'center' %}
+        justify-content: center;
+      {% elsif block.settings.header_alignment == 'right' %}
+        justify-content: flex-end;
+      {% else %}
+        justify-content: flex-start;
+      {% endif %}
+    }
+
+    .ai-compatibility-reports__icon-{{ ai_gen_id }} {
+      width: {{ block.settings.icon_size }}px;
+      height: {{ block.settings.icon_size }}px;
+      flex-shrink: 0;
+    }
+
+    .ai-compatibility-reports__icon-{{ ai_gen_id }} svg {
+      width: 100%;
+      height: 100%;
+      fill: {{ block.settings.icon_color }};
+    }
+
+    .ai-compatibility-reports__title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size }}px;
+      color: {{ block.settings.title_color }};
+      margin: 0;
+    }
+
+    .ai-compatibility-reports__description-{{ ai_gen_id }} {
+      font-size: {{ block.settings.description_size }}px;
+      color: {{ block.settings.description_color }};
+      line-height: 1.6;
+      margin-top: 12px;
+    }
+
+    .ai-compatibility-reports__tabs-{{ ai_gen_id }} {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: {{ block.settings.tab_border_width }}px solid {{ block.settings.border_color }};
+      {% if block.settings.tabs_alignment == 'center' %}
+        justify-content: center;
+      {% elsif block.settings.tabs_alignment == 'right' %}
+        justify-content: flex-end;
+      {% else %}
+        justify-content: flex-start;
+      {% endif %}
+    }
+
+    .ai-compatibility-reports__tab-{{ ai_gen_id }} {
+      padding: 12px 24px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      font-size: {{ block.settings.tab_font_size }}px;
+      color: {{ block.settings.tab_text_color }};
+      transition: all 0.3s ease;
+      margin-bottom: -{{ block.settings.tab_border_width }}px;
+    }
+
+    .ai-compatibility-reports__tab-{{ ai_gen_id }}:hover {
+      color: {{ block.settings.tab_hover_color }};
+    }
+
+    .ai-compatibility-reports__tab-{{ ai_gen_id }}.active {
+      color: {{ block.settings.tab_active_color }};
+      border-bottom-color: {{ block.settings.tab_active_border_color }};
+    }
+
+    .ai-compatibility-reports__content-{{ ai_gen_id }} {
+      display: none;
+    }
+
+    .ai-compatibility-reports__content-{{ ai_gen_id }}.active {
+      display: block;
+    }
+
+    .ai-compatibility-reports__table-{{ ai_gen_id }} {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: {{ block.settings.table_background }};
+    }
+
+    .ai-compatibility-reports__table-{{ ai_gen_id }} thead {
+      background-color: {{ block.settings.header_background }};
+    }
+
+    .ai-compatibility-reports__table-{{ ai_gen_id }} th {
+      padding: 16px;
+      text-align: left;
+      font-size: {{ block.settings.header_font_size }}px;
+      color: {{ block.settings.header_text_color }};
+      font-weight: 600;
+      border-bottom: {{ block.settings.cell_border_width }}px solid {{ block.settings.border_color }};
+    }
+
+    .ai-compatibility-reports__table-{{ ai_gen_id }} td {
+      padding: 16px;
+      font-size: {{ block.settings.cell_font_size }}px;
+      color: {{ block.settings.cell_text_color }};
+      border-bottom: {{ block.settings.cell_border_width }}px solid {{ block.settings.border_color }};
+    }
+
+    .ai-compatibility-reports__table-{{ ai_gen_id }} tbody tr:hover {
+      background-color: {{ block.settings.row_hover_background }};
+    }
+
+    .ai-compatibility-reports__table-{{ ai_gen_id }} tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ai-compatibility-reports__status-badge-{{ ai_gen_id }} {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: {{ block.settings.badge_border_radius }}px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .ai-compatibility-reports__status-badge-{{ ai_gen_id }}--working {
+      background-color: {{ block.settings.working_badge_bg }};
+      color: {{ block.settings.working_badge_text }};
+    }
+
+    .ai-compatibility-reports__status-badge-{{ ai_gen_id }}--incompatible {
+      background-color: {{ block.settings.incompatible_badge_bg }};
+      color: {{ block.settings.incompatible_badge_text }};
+    }
+
+    .ai-compatibility-reports__empty-{{ ai_gen_id }} {
+      padding: 40px;
+      text-align: center;
+      color: {{ block.settings.description_color }};
+      font-style: italic;
+    }
+
+    @media screen and (max-width: 749px) {
+      .ai-compatibility-reports-{{ ai_gen_id }} {
+        width: 100%;
+        padding: {{ block.settings.mobile_section_padding }}px 0;
+      }
+
+      .ai-compatibility-reports__header-{{ ai_gen_id }} {
+        text-align: {{ block.settings.mobile_header_alignment }};
+      }
+
+      .ai-compatibility-reports__title-wrapper-{{ ai_gen_id }} {
+        {% if block.settings.mobile_header_alignment == 'center' %}
+          justify-content: center;
+        {% elsif block.settings.mobile_header_alignment == 'right' %}
+          justify-content: flex-end;
+        {% else %}
+          justify-content: flex-start;
+        {% endif %}
+      }
+
+      .ai-compatibility-reports__icon-{{ ai_gen_id }} {
+        width: {{ block.settings.mobile_icon_size }}px;
+        height: {{ block.settings.mobile_icon_size }}px;
+      }
+
+      .ai-compatibility-reports__title-{{ ai_gen_id }} {
+        font-size: {{ block.settings.mobile_title_size }}px;
+      }
+
+      .ai-compatibility-reports__description-{{ ai_gen_id }} {
+        font-size: {{ block.settings.mobile_description_size }}px;
+      }
+
+      .ai-compatibility-reports__tabs-{{ ai_gen_id }} {
+        {% if block.settings.mobile_tabs_alignment == 'center' %}
+          justify-content: center;
+        {% elsif block.settings.mobile_tabs_alignment == 'right' %}
+          justify-content: flex-end;
+        {% else %}
+          justify-content: flex-start;
+        {% endif %}
+        {% if block.settings.mobile_tabs_full_width %}
+          flex-direction: column;
+          gap: 0;
+        {% endif %}
+      }
+
+      .ai-compatibility-reports__tab-{{ ai_gen_id }} {
+        padding: 10px 16px;
+        font-size: {{ block.settings.mobile_tab_font_size }}px;
+        {% if block.settings.mobile_tabs_full_width %}
+          width: 100%;
+          text-align: center;
+          border-bottom: {{ block.settings.tab_border_width }}px solid {{ block.settings.border_color }};
+          margin-bottom: 0;
+        {% endif %}
+      }
+
+      .ai-compatibility-reports__tab-{{ ai_gen_id }}.active {
+        {% if block.settings.mobile_tabs_full_width %}
+          border-bottom-color: {{ block.settings.tab_active_border_color }};
+        {% endif %}
+      }
+
+      .ai-compatibility-reports__table-{{ ai_gen_id }} {
+        font-size: {{ block.settings.mobile_cell_font_size }}px;
+      }
+
+      .ai-compatibility-reports__table-{{ ai_gen_id }} th,
+      .ai-compatibility-reports__table-{{ ai_gen_id }} td {
+        padding: {{ block.settings.mobile_cell_padding }}px;
+      }
+
+      .ai-compatibility-reports__table-{{ ai_gen_id }} th {
+        font-size: {{ block.settings.mobile_header_font_size }}px;
+      }
+    }
+  {% endstyle %}
+
+  <compatibility-reports-{{ ai_gen_id }} class="ai-compatibility-reports-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+    <div class="ai-compatibility-reports__header-{{ ai_gen_id }}">
+      {% if block.settings.title != blank %}
+        <div class="ai-compatibility-reports__title-wrapper-{{ ai_gen_id }}">
+          {% if block.settings.show_icon %}
+            <div class="ai-compatibility-reports__icon-{{ ai_gen_id }}">
+              {% if block.settings.icon_type == 'check' %}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              {% elsif block.settings.icon_type == 'list' %}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+              {% elsif block.settings.icon_type == 'clipboard' %}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+              {% elsif block.settings.icon_type == 'users' %}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              {% elsif block.settings.icon_type == 'shield' %}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              {% elsif block.settings.icon_type == 'star' %}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+              {% endif %}
+            </div>
+          {% endif %}
+          <h2 class="ai-compatibility-reports__title-{{ ai_gen_id }}">{{ block.settings.title }}</h2>
+        </div>
+      {% endif %}
+      {% if block.settings.description != blank %}
+        <div class="ai-compatibility-reports__description-{{ ai_gen_id }}">{{ block.settings.description }}</div>
+      {% endif %}
+    </div>
+
+    <div class="ai-compatibility-reports__tabs-{{ ai_gen_id }}">
+      <button 
+        class="ai-compatibility-reports__tab-{{ ai_gen_id }} active" 
+        data-tab="working"
+        aria-selected="true"
+        role="tab"
+      >
+        {{ block.settings.working_tab_label }} ({{ working_items.size }})
+      </button>
+      <button 
+        class="ai-compatibility-reports__tab-{{ ai_gen_id }}" 
+        data-tab="incompatible"
+        aria-selected="false"
+        role="tab"
+      >
+        {{ block.settings.incompatible_tab_label }} ({{ incompatible_items.size }})
+      </button>
+    </div>
+
+    <div class="ai-compatibility-reports__content-{{ ai_gen_id }} active" data-content="working" role="tabpanel">
+      {% if working_items.size > 0 %}
+        <table class="ai-compatibility-reports__table-{{ ai_gen_id }}">
+          <thead>
+            <tr>
+              <th>{{ block.settings.equipment_column_label }}</th>
+              <th>{{ block.settings.notes_column_label }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in working_items %}
+              <tr>
+                <td>{{ item.equipment }}</td>
+                <td>{{ item.notes }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="ai-compatibility-reports__empty-{{ ai_gen_id }}">
+          No compatible equipment reported yet.
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="ai-compatibility-reports__content-{{ ai_gen_id }}" data-content="incompatible" role="tabpanel">
+      {% if incompatible_items.size > 0 %}
+        <table class="ai-compatibility-reports__table-{{ ai_gen_id }}">
+          <thead>
+            <tr>
+              <th>{{ block.settings.equipment_column_label }}</th>
+              <th>{{ block.settings.notes_column_label }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in incompatible_items %}
+              <tr>
+                <td>{{ item.equipment }}</td>
+                <td>{{ item.notes }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="ai-compatibility-reports__empty-{{ ai_gen_id }}">
+          No incompatible equipment reported yet.
+        </div>
+      {% endif %}
+    </div>
+  </compatibility-reports-{{ ai_gen_id }}>
+
+  <script>
+    (function() {
+      class CompatibilityReports{{ ai_gen_id }} extends HTMLElement {
+        constructor() {
+          super();
+        }
+
+        connectedCallback() {
+          this.tabs = this.querySelectorAll('.ai-compatibility-reports__tab-{{ ai_gen_id }}');
+          this.contents = this.querySelectorAll('.ai-compatibility-reports__content-{{ ai_gen_id }}');
+          
+          this.tabs.forEach((tab) => {
+            tab.addEventListener('click', () => this.switchTab(tab));
+          });
+        }
+
+        switchTab(selectedTab) {
+          const targetTab = selectedTab.dataset.tab;
+
+          this.tabs.forEach((tab) => {
+            tab.classList.remove('active');
+            tab.setAttribute('aria-selected', 'false');
+          });
+
+          this.contents.forEach((content) => {
+            content.classList.remove('active');
+          });
+
+          selectedTab.classList.add('active');
+          selectedTab.setAttribute('aria-selected', 'true');
+
+          const targetContent = this.querySelector(`[data-content="${targetTab}"]`);
+          if (targetContent) {
+            targetContent.classList.add('active');
+          }
+        }
+      }
+
+      customElements.define('compatibility-reports-{{ ai_gen_id }}', CompatibilityReports{{ ai_gen_id }});
+    })();
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Compatibility reports",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Data source"
+    },
+    {
+      "type": "text",
+      "id": "metafield_namespace",
+      "label": "Metafield namespace",
+      "default": "custom",
+      "info": "The namespace of the metafield (e.g., 'custom')"
+    },
+    {
+      "type": "text",
+      "id": "metafield_key",
+      "label": "Metafield key",
+      "default": "compatibility_reports",
+      "info": "The key of the metafield containing the compatibility data"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "Title",
+      "default": "Community Compatibility Reports"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "Real-world compatibility data reported by our community members"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Section padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Icon"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show icon",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "icon_type",
+      "label": "Icon type",
+      "options": [
+        {
+          "value": "check",
+          "label": "Check mark"
+        },
+        {
+          "value": "list",
+          "label": "List"
+        },
+        {
+          "value": "clipboard",
+          "label": "Clipboard"
+        },
+        {
+          "value": "users",
+          "label": "Users"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        }
+      ],
+      "default": "clipboard"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 16,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "icon_spacing",
+      "label": "Icon spacing",
+      "min": 4,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#dc2828"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Header alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "tabs_alignment",
+      "label": "Tabs alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Tab labels"
+    },
+    {
+      "type": "text",
+      "id": "working_tab_label",
+      "label": "Working tab",
+      "default": "Compatible"
+    },
+    {
+      "type": "text",
+      "id": "incompatible_tab_label",
+      "label": "Incompatible tab",
+      "default": "Incompatible"
+    },
+    {
+      "type": "header",
+      "content": "Table columns"
+    },
+    {
+      "type": "text",
+      "id": "equipment_column_label",
+      "label": "Equipment column",
+      "default": "Equipment"
+    },
+    {
+      "type": "text",
+      "id": "notes_column_label",
+      "label": "Notes column",
+      "default": "Notes"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "tab_font_size",
+      "label": "Tab font size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "header_font_size",
+      "label": "Table header size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "cell_font_size",
+      "label": "Table cell size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description",
+      "default": "#737373"
+    },
+    {
+      "type": "color",
+      "id": "tab_text_color",
+      "label": "Tab text",
+      "default": "#737373"
+    },
+    {
+      "type": "color",
+      "id": "tab_hover_color",
+      "label": "Tab hover",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "tab_active_color",
+      "label": "Tab active text",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "tab_active_border_color",
+      "label": "Tab active border",
+      "default": "#dc2828"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Borders",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "table_background",
+      "label": "Table background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "header_background",
+      "label": "Header background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "header_text_color",
+      "label": "Header text",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "cell_text_color",
+      "label": "Cell text",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "row_hover_background",
+      "label": "Row hover background",
+      "default": "#fafafa"
+    },
+    {
+      "type": "header",
+      "content": "Status badges"
+    },
+    {
+      "type": "color",
+      "id": "working_badge_bg",
+      "label": "Compatible background",
+      "default": "#d4edda"
+    },
+    {
+      "type": "color",
+      "id": "working_badge_text",
+      "label": "Compatible text",
+      "default": "#155724"
+    },
+    {
+      "type": "color",
+      "id": "incompatible_badge_bg",
+      "label": "Incompatible background",
+      "default": "#f8d7da"
+    },
+    {
+      "type": "color",
+      "id": "incompatible_badge_text",
+      "label": "Incompatible text",
+      "default": "#721c24"
+    },
+    {
+      "type": "range",
+      "id": "badge_border_radius",
+      "label": "Badge border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Borders"
+    },
+    {
+      "type": "range",
+      "id": "tab_border_width",
+      "label": "Tab border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "cell_border_width",
+      "label": "Cell border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding",
+      "label": "Section padding",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "mobile_header_alignment",
+      "label": "Header alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "mobile_icon_size",
+      "label": "Icon size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_size",
+      "label": "Title size",
+      "min": 16,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_description_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "mobile_tabs_alignment",
+      "label": "Tabs alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_tabs_full_width",
+      "label": "Full width tabs",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "mobile_tab_font_size",
+      "label": "Tab font size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_header_font_size",
+      "label": "Table header size",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_cell_font_size",
+      "label": "Table cell size",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_cell_padding",
+      "label": "Table cell padding",
+      "min": 4,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Compatibility reports"
+    }
+  ]
+}
+{% endschema %}

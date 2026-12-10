@@ -1,0 +1,382 @@
+{% comment %}
+  Product Page Videos
+  Product metafield: custom.product_page_videos
+  Referenced metaobject fields:
+  - video_url
+  - title
+  - description
+{% endcomment %}
+
+{% if template contains 'product' and product.metafields.custom.product_page_videos != blank %}
+  {% assign videos = product.metafields.custom.product_page_videos.value %}
+
+  {% if videos != blank and videos.size > 0 %}
+    <section id="product-videos-{{ section.id }}" class="product-videos-section color-{{ section.settings.color_scheme }}">
+      <div class="page-width">
+
+        {% if section.settings.heading != blank %}
+          <div class="product-videos-header">
+            <h2 class="product-videos-heading">{{ section.settings.heading | escape }}</h2>
+          </div>
+        {% endif %}
+
+        <div class="product-videos-carousel-wrap">
+          <button
+            type="button"
+            class="product-videos-arrow product-videos-arrow-prev"
+            aria-label="Scroll left"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M15.5 19 8.5 12l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="product-videos-track" data-video-track>
+            {% for item in videos %}
+              {% assign video_url = item.video_url.value | default: item.video_url %}
+              {% assign video_title = item.title.value | default: item.title %}
+              {% assign video_description = item.description.value | default: item.description %}
+
+              <article class="product-video-card">
+                <div class="product-video-media-wrap">
+                  {% if video_url != blank %}
+                    <video
+                      class="product-video-media"
+                      controls
+                      playsinline
+                      preload="metadata"
+                    >
+                      <source src="{{ video_url }}" type="video/mp4">
+                      Your browser does not support the video tag.
+                    </video>
+                  {% else %}
+                    <div class="product-video-placeholder">
+                      <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true">
+                        <path d="M8 5v14l11-7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                  {% endif %}
+                </div>
+
+                <div class="product-video-content">
+                  {% if video_title != blank %}
+                    <h3 class="product-video-title">{{ video_title }}</h3>
+                  {% endif %}
+
+                  {% if video_description != blank %}
+                    <div class="product-video-description rte">
+                      {{ video_description }}
+                    </div>
+                  {% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+
+          <button
+            type="button"
+            class="product-videos-arrow product-videos-arrow-next"
+            aria-label="Scroll right"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="m8.5 19 7-7-7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+
+      <style>
+        #product-videos-{{ section.id }} {
+          padding-top: {{ section.settings.padding_top }}px;
+          padding-bottom: {{ section.settings.padding_bottom }}px;
+        }
+
+        #product-videos-{{ section.id }} .page-width {
+          max-width: {{ section.settings.page_width }}px;
+          margin: 0 auto;
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+
+        #product-videos-{{ section.id }} .product-videos-header {
+          margin-bottom: 24px;
+          text-align: center;
+        }
+
+        #product-videos-{{ section.id }} .product-videos-heading {
+          margin: 0;
+          font-size: {{ section.settings.heading_size }}px;
+          line-height: 1.15;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+        }
+
+        #product-videos-{{ section.id }} .product-videos-carousel-wrap {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr) auto;
+          gap: 12px;
+          align-items: center;
+        }
+
+        #product-videos-{{ section.id }} .product-videos-track {
+          display: flex;
+          gap: {{ section.settings.card_gap }}px;
+          overflow-x: auto;
+          overflow-y: hidden;
+          scroll-behavior: smooth;
+          scroll-snap-type: x mandatory;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          padding-bottom: 6px;
+        }
+
+        #product-videos-{{ section.id }} .product-videos-track::-webkit-scrollbar {
+          display: none;
+        }
+
+        #product-videos-{{ section.id }} .product-videos-arrow {
+          width: 42px;
+          height: 42px;
+          border-radius: 999px;
+          border: 1px solid rgba(0,0,0,0.12);
+          background: rgb(var(--color-background));
+          color: rgb(var(--color-foreground));
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+          padding: 0;
+        }
+
+        #product-videos-{{ section.id }} .product-videos-arrow:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 14px rgba(0,0,0,0.10);
+        }
+
+        #product-videos-{{ section.id }} .product-video-card {
+          flex: 0 0 {{ section.settings.mobile_card_width }}px;
+          width: {{ section.settings.mobile_card_width }}px;
+          min-width: 0;
+          scroll-snap-align: start;
+          background: rgb(var(--color-background));
+          border: 1px solid rgba(0,0,0,0.10);
+          border-radius: {{ section.settings.card_radius }}px;
+          overflow: hidden;
+        }
+
+        #product-videos-{{ section.id }} .product-video-media-wrap {
+          width: 100%;
+          aspect-ratio: 9 / 16;
+          background: #111;
+          overflow: hidden;
+        }
+
+        #product-videos-{{ section.id }} .product-video-media {
+          display: block;
+          width: 100%;
+          height: 100%;
+          background: #111;
+        }
+
+        #product-videos-{{ section.id }} .product-video-placeholder {
+          width: 100%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: rgba(255,255,255,0.5);
+          background: #111;
+        }
+
+        #product-videos-{{ section.id }} .product-video-content {
+          padding: 16px;
+        }
+
+        #product-videos-{{ section.id }} .product-video-title {
+          margin: 0 0 8px;
+          font-size: {{ section.settings.title_size }}px;
+          line-height: 1.25;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+        }
+
+        #product-videos-{{ section.id }} .product-video-description {
+          margin: 0;
+          font-size: {{ section.settings.description_size }}px;
+          line-height: 1.5;
+          color: rgba(var(--color-foreground), 0.75);
+        }
+
+        #product-videos-{{ section.id }} .product-video-description p {
+          margin: 0;
+        }
+
+        @media screen and (min-width: 750px) {
+          #product-videos-{{ section.id }} .product-video-card {
+            flex: 0 0 {{ section.settings.desktop_card_width }}px;
+            width: {{ section.settings.desktop_card_width }}px;
+          }
+        }
+
+        @media screen and (max-width: 749px) {
+          #product-videos-{{ section.id }} .product-videos-carousel-wrap {
+            grid-template-columns: 1fr;
+          }
+
+          #product-videos-{{ section.id }} .product-videos-arrow {
+            display: none;
+          }
+        }
+      </style>
+
+      <script>
+        (function() {
+          var sectionEl = document.getElementById('product-videos-{{ section.id }}');
+          if (!sectionEl) return;
+
+          var track = sectionEl.querySelector('[data-video-track]');
+          var prev = sectionEl.querySelector('.product-videos-arrow-prev');
+          var next = sectionEl.querySelector('.product-videos-arrow-next');
+
+          if (!track || !prev || !next) return;
+
+          function getScrollAmount() {
+            var card = track.querySelector('.product-video-card');
+            if (!card) return 300;
+            var styles = window.getComputedStyle(track);
+            var gap = parseInt(styles.gap || styles.columnGap || 0, 10);
+            return card.offsetWidth + gap;
+          }
+
+          prev.addEventListener('click', function() {
+            track.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
+          });
+
+          next.addEventListener('click', function() {
+            track.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+          });
+        })();
+      </script>
+    </section>
+  {% endif %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Product Page Videos",
+  "tag": "section",
+  "class": "section-product-page-videos",
+  "templates": ["product"],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "See It In Action"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 18,
+      "max": 60,
+      "step": 1,
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description size",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap between videos",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_width",
+      "label": "Mobile video width",
+      "min": 180,
+      "max": 320,
+      "step": 10,
+      "default": 240
+    },
+    {
+      "type": "range",
+      "id": "desktop_card_width",
+      "label": "Desktop video width",
+      "min": 220,
+      "max": 420,
+      "step": 10,
+      "default": 280
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "page_width",
+      "label": "Content width",
+      "min": 900,
+      "max": 1600,
+      "step": 20,
+      "default": 1400
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "See It In Action"
+    }
+  ]
+}
+{% endschema %}

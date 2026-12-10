@@ -1,0 +1,732 @@
+{% comment %}
+  Custom 3D (.glb) Configurator Section (Modes + Height Range Slider + Live Tabs)
+  File: sections/custom-3d-configurator.liquid
+{% endcomment %}
+
+<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+
+<div class="c3d-section" id="C3DSection">
+  <div class="c3d-container">
+
+    {% if section.settings.heading != blank or section.settings.subheading != blank %}
+      <div class="c3d-header c3d-align-{{ section.settings.text_alignment }}">
+        {% if section.settings.heading != blank %}
+          <h2 class="c3d-title">{{ section.settings.heading }}</h2>
+        {% endif %}
+        {% if section.settings.subheading != blank %}
+          <p class="c3d-subtitle">{{ section.settings.subheading }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="c3d-grid">
+     
+      <!-- Left Column: 3D Viewport & Dimensions Overlay -->
+      <div class="c3d-viewport-card">
+        
+        <div class="c3d-loading-overlay active" id="c3dLoadingOverlay">
+          <div class="c3d-spinner"></div>
+          <span class="c3d-loading-text">Loading 3D asset...</span>
+        </div>
+
+        <div class="c3d-badges-top">
+          {% if section.settings.show_dimensions_badge %}
+            <button type="button" class="c3d-badge-btn" id="c3dDimensionsBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"></path>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
+              </svg>
+              <span>{{ section.settings.dimensions_badge_text }}</span>
+            </button>
+          {% endif %}
+        </div>
+
+        <div class="c3d-rotate-indicator" id="c3dRotateIndicator">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l3 3 3-3M19 15l3-3-3-3"></path>
+          </svg>
+          <span>{{ section.settings.rotate_badge_text }}</span>
+        </div>
+
+        <model-viewer
+          id="c3dModelViewer"
+          src="{{ section.settings.default_3d_model_url }}"
+          alt="Product 3D Model"
+          camera-orbit="0deg 75deg 4m"
+          min-camera-orbit="auto auto 2m"
+          max-camera-orbit="auto auto 6m"
+          camera-controls
+          auto-rotate
+          autoplay
+          shadow-intensity="1"
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          touch-action="pan-y"
+          interaction-prompt="none"
+          class="c3d-media-element"
+        >
+        </model-viewer>
+
+        <img
+          id="c3dDimensionsImg"
+          src="{% if section.settings.default_dimensions_image != blank %}{{ section.settings.default_dimensions_image | image_url: width: 1200 }}{% endif %}"
+          alt="Product Dimensions"
+          loading="lazy"
+          class="c3d-media-element c3d-dimensions-img"
+          style="display: none;"
+          height=""
+          width=""
+        >
+      </div>
+
+      <!-- Right Column: Height Range Slider + Tabs + Mode Cards -->
+      <div class="c3d-controls-card">
+
+        <!-- Height Range Slider Box (Controls H01 -> H05) -->
+        <div class="c3d-slider-box" id="c3dSliderBox">
+          <div class="c3d-slider-header">
+            <span class="c3d-step-counter">
+              Height Setting: <strong id="c3dCurrentStep">2</strong> of <span id="c3dMaxStep">5</span>
+            </span>
+            {%  comment %}<div class="c3d-unit-toggle">
+              <button type="button" class="c3d-unit-btn active" data-unit="imperial">{{ section.settings.unit_imperial_label }}</button>
+              <button type="button" class="c3d-unit-btn" data-unit="metric">{{ section.settings.unit_metric_label }}</button>
+            </div>{%  endcomment  %}
+          </div>
+
+          <input
+            type="range"
+            id="c3dRangeSlider"
+            min="1"
+            max="5"
+            step="1"
+            value="2"
+            class="c3d-range-input"
+          >
+
+          <div class="c3d-suits-info">
+            <span class="c3d-suits-label">{{ section.settings.suits_label_text }}</span>
+            <span class="c3d-suits-value" id="c3dSuitsVal">~5'4"</span>
+          </div>
+        </div>
+
+        <!-- Tabs Navigation (Modes / Dimensions / Specs) -->
+        <div class="c3d-tabs-nav">
+          <button type="button" class="c3d-tab-btn active" data-tab="modes">{{ section.settings.tab_modes_label }}</button>
+          <button type="button" class="c3d-tab-btn" data-tab="dimensions">{{ section.settings.tab_dimensions_label }}</button>
+          <button type="button" class="c3d-tab-btn" data-tab="specs">{{ section.settings.tab_specs_label }}</button>
+        </div>
+
+        <!-- Tab 1: Modes Grid (15 Exercise / Setup Modes) -->
+        <div class="c3d-tab-panel active" id="c3dTabPanel-modes">
+          <div class="c3d-modes-grid">
+            {% for block in section.blocks %}
+              {% if block.type == 'mode_item' %}
+                {% assign mode_dim_url = '' %}
+                {% if block.settings.mode_dimensions_image != blank %}
+                  {% assign mode_dim_url = block.settings.mode_dimensions_image | image_url: width: 1200 %}
+                {% endif %}
+
+                <div
+                  class="c3d-mode-item {% if forloop.first %}active{% endif %}"
+                  data-step-index="{{ block.settings.step_index }}"
+                  data-camera-orbit="{{ block.settings.camera_orbit }}"
+                  data-dimensions-url="{{ mode_dim_url }}"
+                  data-lock-slider="{{ block.settings.lock_slider }}"
+                  {{ block.shopify_attributes }}
+                >
+                  <div class="c3d-mode-img-wrap">
+                    {% if block.settings.mode_image != blank %}
+                      <img src="{{ block.settings.mode_image | image_url: width: 300 }}" alt="{{ block.settings.mode_title | escape }}" loading="lazy" width="100" height="70">
+                    {% else %}
+                      {{ 'product-1' | placeholder_svg_tag: 'c3d-placeholder-svg' }}
+                    {% endif %}
+                  </div>
+                  <span class="c3d-mode-title">{{ block.settings.mode_title }}</span>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Tab 2: Live Dimensions -->
+        <div class="c3d-tab-panel" id="c3dTabPanel-dimensions">
+          <div class="c3d-specs-box">
+            <div class="c3d-spec-item">
+              <span class="c3d-spec-name">Active Mode</span>
+              <span class="c3d-spec-val" id="c3dActiveModeName">Trolley Lower Handle Closeup</span>
+            </div>
+            <div class="c3d-spec-item">
+              <span class="c3d-spec-name">Athlete Height Setting</span>
+              <span class="c3d-spec-val" id="c3dDimAthleteHeight">5'4" (H02)</span>
+            </div>
+            <div class="c3d-spec-item">
+              <span class="c3d-spec-name">Working Depth</span>
+              <span class="c3d-spec-val" data-imp="75.0 in" data-met="1905 mm">75.0 in</span>
+            </div>
+            <div class="c3d-spec-item">
+              <span class="c3d-spec-name">Folded Depth</span>
+              <span class="c3d-spec-val" data-imp="20.6 in" data-met="524 mm">20.6 in</span>
+            </div>
+            <div class="c3d-spec-item">
+              <span class="c3d-spec-name">Width</span>
+              <span class="c3d-spec-val" data-imp="29.8 in" data-met="757 mm">29.8 in</span>
+            </div>
+            <div class="c3d-spec-item">
+              <span class="c3d-spec-name">Working Height</span>
+              <span
+                class="c3d-spec-val"
+                data-imp-vals="50.0,52.8,55.7,58.5,61.4"
+                data-met-vals="1270,1342,1415,1487,1560"
+                id="c3dSpecWorkingHeight"
+              >52.8 in</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Technical Specs -->
+        <div class="c3d-tab-panel" id="c3dTabPanel-specs">
+          <div class="c3d-specs-box">
+            <div class="c3d-spec-item">
+              <span class="c3d-spec-name">Suitable Athlete Height</span>
+              <span class="c3d-spec-val" data-imp="5'0" – 6'4"" data-met="152 cm – 193 cm">5'0" – 6'4"</span>
+            </div>
+            <div class="c3d-spec-item">
+              <span class="c3d-spec-name">Mounting Compatibility</span>
+              <span class="c3d-spec-val">Standard Rack Posts</span>
+            </div>
+            <div class="c3d-spec-item">
+              <span class="c3d-spec-name">Counterweight Setup</span>
+              <span class="c3d-spec-val">Uses 45lb & 10lb plates for stability</span>
+            </div>
+            <div class="c3d-spec-item">
+              <span class="c3d-spec-name">Steel Frame Construction</span>
+              <span class="c3d-spec-val">11-Gauge Heavy Duty Steel</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .c3d-section {
+    background-color: {{ section.settings.bg_color }};
+    padding-top: {{ section.settings.padding_top_mobile }}px;
+    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .c3d-section {
+      padding-top: {{ section.settings.padding_top_desktop }}px;
+      padding-bottom: {{ section.settings.padding_bottom_desktop }}px;
+    }
+  }
+  .c3d-container {
+    max-width: {{ section.settings.container_width }}px;
+    margin: 0 auto;
+    padding: 0 20px;
+    box-sizing: border-box;
+  }
+  .c3d-header { margin-bottom: 24px; }
+  .c3d-align-left { text-align: left; }
+  .c3d-align-center { text-align: center; }
+  .c3d-align-right { text-align: right; }
+  .c3d-title {
+    color: {{ section.settings.text_color }};
+    font-size: {{ section.settings.heading_size_mobile }}px;
+    font-weight: 800;
+    margin: 0 0 8px 0;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  @media screen and (min-width: 750px) {
+    .c3d-title { font-size: {{ section.settings.heading_size_desktop }}px; }
+  }
+  .c3d-subtitle { color: #64748b; font-size: {{ section.settings.body_font_size }}px; margin: 0; }
+  .c3d-grid {
+    display: flex;
+    flex-direction: column;
+    gap: {{ section.settings.grid_gap_mobile }}px;
+  }
+  @media screen and (min-width: 992px) {
+    .c3d-grid {
+      flex-direction: row;
+      gap: {{ section.settings.grid_gap_desktop }}px;
+    }
+  }
+  .c3d-viewport-card {
+    flex: 1 1 58%;
+    background-color: {{ section.settings.canvas_bg_color }};
+    border-radius: {{ section.settings.card_border_radius }}px;
+    border: 1px solid {{ section.settings.card_border_color }};
+    position: relative;
+    min-height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  }
+  @media screen and (min-width: 750px) { .c3d-viewport-card { min-height: 520px; } }
+  .c3d-loading-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255, 255, 255, 0.88);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px; z-index: 10;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .c3d-loading-overlay.active { opacity: 1; pointer-events: auto; }
+  .c3d-spinner {
+    width: 38px; height: 38px;
+    border: 4px solid #e2e8f0;
+    border-top: 4px solid {{ section.settings.accent_color }};
+    border-radius: 50%;
+    animation: c3dSpin 0.8s linear infinite;
+  }
+  @keyframes c3dSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  .c3d-loading-text { font-size: 14px; font-weight: 700; color: {{ section.settings.text_color }}; }
+  .c3d-media-element, model-viewer.c3d-media-element {
+    width: 100%; height: 100%; min-height: 380px; --poster-color: transparent;
+  }
+  @media screen and (min-width: 750px) {
+    .c3d-media-element, model-viewer.c3d-media-element { min-height: 520px; }
+  }
+  .c3d-dimensions-img { object-fit: contain; padding: 20px; background-color: #ffffff; }
+  .c3d-badges-top { position: absolute; top: 16px; left: 16px; z-index: 2; }
+  .c3d-badge-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #ffffff; border: 1px solid #e2e8f0;
+    padding: 8px 14px; border-radius: 20px;
+    font-size: {{ section.settings.body_font_size }}px;
+    font-weight: 600; color: {{ section.settings.text_color }};
+    cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .c3d-rotate-indicator {
+    position: absolute; top: 16px; right: 16px; z-index: 2;
+    background: {{ section.settings.accent_color }}; color: #ffffff;
+    padding: 8px 16px; border-radius: 20px;
+    font-size: {{ section.settings.body_font_size }}px;
+    font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .c3d-controls-card { flex: 1 1 42%; display: flex; flex-direction: column; gap: 16px; }
+  .c3d-slider-box {
+    background-color: {{ section.settings.panel_card_bg }};
+    border-radius: {{ section.settings.card_border_radius }}px;
+    border: 1px solid {{ section.settings.card_border_color }};
+    padding: 20px;
+    transition: opacity 0.2s ease;
+  }
+  .c3d-slider-box.is-locked { opacity: 0.45; pointer-events: none; }
+  .c3d-slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .c3d-step-counter { font-size: {{ section.settings.heading_size_mobile }}px; font-weight: 800; color: {{ section.settings.text_color }}; }
+  .c3d-unit-toggle { display: inline-flex; background: #f1f5f9; padding: 3px; border-radius: 20px; border: 1px solid #e2e8f0; }
+  .c3d-unit-btn {
+    border: none; background: transparent; padding: 6px 14px; border-radius: 16px;
+    font-size: 13px; font-weight: 700; cursor: pointer; color: #64748b; transition: all 0.2s ease;
+  }
+  .c3d-unit-btn.active { background: {{ section.settings.accent_color }}; color: #ffffff; }
+  .c3d-range-input { width: 100%; accent-color: {{ section.settings.accent_color }}; cursor: pointer; margin: 10px 0; }
+  .c3d-suits-info { font-size: {{ section.settings.body_font_size }}px; color: #64748b; }
+  .c3d-suits-value { font-weight: 700; color: {{ section.settings.text_color }}; }
+  .c3d-tabs-nav { display: flex; gap: 8px; overflow-x: auto; }
+  .c3d-tab-btn {
+    border: none; background: #f1f5f9; padding: 10px 18px; border-radius: 20px;
+    font-size: {{ section.settings.body_font_size }}px; font-weight: 700;
+    cursor: pointer; color: #64748b; white-space: nowrap; transition: all 0.2s ease;
+  }
+  .c3d-tab-btn.active { background: {{ section.settings.accent_color }}; color: #ffffff; }
+  .c3d-tab-panel { display: none; }
+  .c3d-tab-panel.active { display: block; }
+  .c3d-modes-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .c3d-mode-item {
+    flex: 0 0 calc((100% - (10px * ({{ section.settings.columns_mobile }} - 1))) / {{ section.settings.columns_mobile }});
+    box-sizing: border-box;
+    background: {{ section.settings.panel_card_bg }};
+    border: 2px solid {{ section.settings.card_border_color }};
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  @media screen and (min-width: 750px) {
+    .c3d-modes-grid { gap: 12px; }
+    .c3d-mode-item {
+      flex: 0 0 calc((100% - (12px * ({{ section.settings.columns_desktop }} - 1))) / {{ section.settings.columns_desktop }});
+    }
+  }
+  .c3d-mode-item:hover, .c3d-mode-item.active {
+    border-color: {{ section.settings.accent_color }};
+    transform: translateY(-2px);
+  }
+  .c3d-mode-img-wrap { width: 100%; height: 50px; display: flex; align-items: center; justify-content: center; }
+  .c3d-mode-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .c3d-placeholder-svg { width: 100%; height: 65px; fill: #e2e8f0; }
+  .c3d-mode-title {
+    display: block; margin-top: 6px; font-size: 12px; font-weight: 700;
+    color: {{ section.settings.text_color }}; line-height: 1.2;
+  }
+  .c3d-specs-box {
+    background: {{ section.settings.panel_card_bg }};
+    border-radius: {{ section.settings.card_border_radius }}px;
+    padding: 16px 20px;
+    border: 1px solid {{ section.settings.card_border_color }};
+  }
+  .c3d-spec-item {
+    display: flex; justify-content: space-between; padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9; font-size: {{ section.settings.body_font_size }}px;
+  }
+  .c3d-spec-item:last-child { border-bottom: none; }
+  .c3d-spec-name { color: #64748b; }
+  .c3d-spec-val { font-weight: 700; color: {{ section.settings.text_color }}; }
+
+  @media screen and (max-width: 767px) {
+    .c3d-slider-header { flex-wrap: wrap; gap: 5px; }
+  }
+</style>
+
+<script>
+  window.c3dHeightMatrix = {
+    1: {
+      code: "H01",
+      imp: "~5'0\"",
+      met: "~152 cm",
+      models: {
+        "1": "https://cdn.shopify.com/3d/models/83bbdc1f1b1bb345/press-exercise-v4.glb",
+        "2": "https://cdn.shopify.com/3d/models/247a9e79b592c037/press-height-adjustment.glb",
+        "3": "https://cdn.shopify.com/3d/models/a32b67526b92b93e/press-backrest-adjustment-v2.glb",
+        "4": "https://cdn.shopify.com/3d/models/d6b399281b1e9597/press-shock-motion-v2.glb",
+        "5": "https://cdn.shopify.com/3d/models/d25d10c8342c68bc/press-seat-carriage-slide.glb",
+        "6": "https://cdn.shopify.com/3d/models/6be3d7a9b1808a23/press-setup-5ft-02in-web.glb",
+        "7": "https://cdn.shopify.com/3d/models/46425da1a4cc02d5/press-weight-loading.glb",
+        "8": "https://cdn.shopify.com/3d/models/0a22f1831fcb29af/press-shoulder-motion-preview-v4.glb"
+      }
+    },
+    2: {
+      code: "H02",
+      imp: "~5'4\"",
+      met: "~163 cm",
+      models: {
+        "1": "https://cdn.shopify.com/3d/models/83bbdc1f1b1bb345/press-exercise-v4.glb",
+        "2": "https://cdn.shopify.com/3d/models/247a9e79b592c037/press-height-adjustment.glb",
+        "3": "https://cdn.shopify.com/3d/models/a32b67526b92b93e/press-backrest-adjustment-v2.glb",
+        "4": "https://cdn.shopify.com/3d/models/d6b399281b1e9597/press-shock-motion-v2.glb",
+        "5": "https://cdn.shopify.com/3d/models/d25d10c8342c68bc/press-seat-carriage-slide.glb",
+        "6": "https://cdn.shopify.com/3d/models/d5e7ee1b5564398a/press-setup-5ft-04in-web.glb",
+        "7": "https://cdn.shopify.com/3d/models/46425da1a4cc02d5/press-weight-loading.glb",
+        "8": "https://cdn.shopify.com/3d/models/0a22f1831fcb29af/press-shoulder-motion-preview-v4.glb"
+      }
+    },
+    3: {
+      code: "H03",
+      imp: "~5'8\"",
+      met: "~173 cm",
+      models: {
+        "1": "https://cdn.shopify.com/3d/models/83bbdc1f1b1bb345/press-exercise-v4.glb",
+        "2": "https://cdn.shopify.com/3d/models/247a9e79b592c037/press-height-adjustment.glb",
+        "3": "https://cdn.shopify.com/3d/models/a32b67526b92b93e/press-backrest-adjustment-v2.glb",
+        "4": "https://cdn.shopify.com/3d/models/d6b399281b1e9597/press-shock-motion-v2.glb",
+        "5": "https://cdn.shopify.com/3d/models/d25d10c8342c68bc/press-seat-carriage-slide.glb",
+        "6": "https://cdn.shopify.com/3d/models/05d8d45473705445/press-setup-5ft-08in-web.glb",
+        "7": "https://cdn.shopify.com/3d/models/46425da1a4cc02d5/press-weight-loading.glb",
+        "8": "https://cdn.shopify.com/3d/models/0a22f1831fcb29af/press-shoulder-motion-preview-v4.glb"
+      }
+    },
+    4: {
+      code: "H04",
+      imp: "~6'0\"",
+      met: "~183 cm",
+      models: {
+        "1": "https://cdn.shopify.com/3d/models/83bbdc1f1b1bb345/press-exercise-v4.glb",
+        "2": "https://cdn.shopify.com/3d/models/247a9e79b592c037/press-height-adjustment.glb", 
+        "3": "https://cdn.shopify.com/3d/models/a32b67526b92b93e/press-backrest-adjustment-v2.glb", 
+        "4": "https://cdn.shopify.com/3d/models/d6b399281b1e9597/press-shock-motion-v2.glb", 
+        "5": "https://cdn.shopify.com/3d/models/d25d10c8342c68bc/press-seat-carriage-slide.glb", 
+        "6": "https://cdn.shopify.com/3d/models/adec63824d224bc0/press-setup-6ft-00in-web.glb",
+        "7": "https://cdn.shopify.com/3d/models/46425da1a4cc02d5/press-weight-loading.glb",
+        "8": "https://cdn.shopify.com/3d/models/0a22f1831fcb29af/press-shoulder-motion-preview-v4.glb"
+      }
+    },
+    5: {
+      code: "H05",
+      imp: "~6'4\"",
+      met: "~193 cm",
+      models: {
+        "1": "https://cdn.shopify.com/3d/models/83bbdc1f1b1bb345/press-exercise-v4.glb",
+        "2": "https://cdn.shopify.com/3d/models/247a9e79b592c037/press-height-adjustment.glb", 
+        "3": "https://cdn.shopify.com/3d/models/a32b67526b92b93e/press-backrest-adjustment-v2.glb", 
+        "4": "https://cdn.shopify.com/3d/models/d6b399281b1e9597/press-shock-motion-v2.glb", 
+        "5": "https://cdn.shopify.com/3d/models/d25d10c8342c68bc/press-seat-carriage-slide.glb", 
+        "6": "https://cdn.shopify.com/3d/models/9a2eebe273c65795/press-setup-6ft-04in-web.glb",
+        "7": "https://cdn.shopify.com/3d/models/46425da1a4cc02d5/press-weight-loading.glb",
+        "8": "https://cdn.shopify.com/3d/models/0a22f1831fcb29af/press-shoulder-motion-preview-v4.glb"
+      }
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const sectionContainer = document.getElementById('C3DSection');
+    if (!sectionContainer) return;
+
+    const modelViewer = sectionContainer.querySelector('#c3dModelViewer');
+    const rotateIndicator = sectionContainer.querySelector('#c3dRotateIndicator');
+    const dimensionsImg = sectionContainer.querySelector('#c3dDimensionsImg');
+    const dimensionsBadgeBtn = sectionContainer.querySelector('#c3dDimensionsBtn');
+    const loadingOverlay = sectionContainer.querySelector('#c3dLoadingOverlay');
+    const sliderBox = sectionContainer.querySelector('#c3dSliderBox');
+    const rangeSlider = sectionContainer.querySelector('#c3dRangeSlider');
+    const currentStepVal = sectionContainer.querySelector('#c3dCurrentStep');
+    const suitsHeightVal = sectionContainer.querySelector('#c3dSuitsVal');
+    const unitBtns = sectionContainer.querySelectorAll('.c3d-unit-btn');
+    const tabBtns = sectionContainer.querySelectorAll('.c3d-tab-btn');
+    const tabPanels = sectionContainer.querySelectorAll('.c3d-tab-panel');
+    const modeItems = sectionContainer.querySelectorAll('.c3d-mode-item');
+    const specVals = sectionContainer.querySelectorAll('.c3d-spec-val');
+
+    let currentUnit = 'imperial';
+    let activeTab = 'modes';
+    let isHeightInspectMode = false;
+
+    // Fixed camera angle when adjusting height (Side-profile view for clear height comparison)
+    const HEIGHT_INSPECT_ORBIT = "150deg 80deg 4m";
+
+    if (modelViewer) {
+      modelViewer.addEventListener('load', () => {
+        if (loadingOverlay) loadingOverlay.classList.remove('active');
+
+        // Stop automatic 360-degree rotation
+        modelViewer.removeAttribute('auto-rotate');
+
+        // Keep model animation playing
+        modelViewer.play();
+
+        if (isHeightInspectMode) {
+          modelViewer.setAttribute('camera-orbit', HEIGHT_INSPECT_ORBIT);
+        }
+      });
+
+      modelViewer.addEventListener('error', () => {
+        if (loadingOverlay) loadingOverlay.classList.remove('active');
+      });
+    }
+
+    function updateHeightReadouts(heightIndex) {
+      const profile = window.c3dHeightMatrix[heightIndex] || window.c3dHeightMatrix[2];
+      if (currentStepVal) currentStepVal.textContent = heightIndex;
+      if (suitsHeightVal) {
+        suitsHeightVal.textContent = currentUnit === 'imperial' ? profile.imp : profile.met;
+      }
+
+      const athleteHeightEl = sectionContainer.querySelector('#c3dDimAthleteHeight');
+      if (athleteHeightEl) {
+        const label = currentUnit === 'imperial' ? profile.imp.replace('~', '') : profile.met.replace('~', '');
+        athleteHeightEl.textContent = `${label} (${profile.code})`;
+      }
+
+      const workingHeightEl = sectionContainer.querySelector('#c3dSpecWorkingHeight');
+      if (workingHeightEl) {
+        const impArr = workingHeightEl.getAttribute('data-imp-vals').split(',');
+        const metArr = workingHeightEl.getAttribute('data-met-vals').split(',');
+        const idx = Math.max(0, Math.min(4, heightIndex - 1));
+        workingHeightEl.textContent = currentUnit === 'imperial' ? `${impArr[idx]} in` : `${metArr[idx]} mm`;
+      }
+    }
+
+    function syncConfigurator() {
+      const heightIndex = rangeSlider ? parseInt(rangeSlider.value, 10) : 2;
+      const profile = window.c3dHeightMatrix[heightIndex] || window.c3dHeightMatrix[2];
+
+      const activeModeItem = sectionContainer.querySelector('.c3d-mode-item.active');
+      const modeStep = activeModeItem ? activeModeItem.getAttribute('data-step-index') : '1';
+      const modeTitle = activeModeItem ? activeModeItem.querySelector('.c3d-mode-title').textContent.trim() : '';
+      const cameraOrbit = activeModeItem ? activeModeItem.getAttribute('data-camera-orbit') : '';
+      const dimensionsUrl = activeModeItem ? activeModeItem.getAttribute('data-dimensions-url') : '';
+      const isLocked = activeModeItem && activeModeItem.getAttribute('data-lock-slider') === 'true';
+
+      if (sliderBox) {
+        sliderBox.classList.toggle('is-locked', isLocked);
+      }
+
+      const activeModeNameEl = sectionContainer.querySelector('#c3dActiveModeName');
+      if (activeModeNameEl && modeTitle) activeModeNameEl.textContent = modeTitle;
+
+      updateHeightReadouts(heightIndex);
+
+      if (activeTab === 'dimensions') {
+        if (loadingOverlay) loadingOverlay.classList.remove('active');
+        if (modelViewer) modelViewer.style.display = 'none';
+        if (rotateIndicator) rotateIndicator.style.display = 'none';
+        if (dimensionsImg) {
+          if (dimensionsUrl) dimensionsImg.setAttribute('src', dimensionsUrl);
+          dimensionsImg.style.display = 'block';
+        }
+      } else {
+        if (dimensionsImg) dimensionsImg.style.display = 'none';
+        if (rotateIndicator) rotateIndicator.style.display = 'inline-flex';
+        if (modelViewer) {
+          const targetUrl = profile.models[modeStep];
+          if (targetUrl && targetUrl !== '') {
+            if (modelViewer.getAttribute('src') !== targetUrl) {
+              if (loadingOverlay) loadingOverlay.classList.add('active');
+              modelViewer.setAttribute('src', targetUrl);
+            } else if (isHeightInspectMode) {
+              modelViewer.removeAttribute('auto-rotate');
+              modelViewer.setAttribute('camera-orbit', HEIGHT_INSPECT_ORBIT);
+
+              // Ensure animation continues
+              modelViewer.play();
+            }
+          } else {
+            if (loadingOverlay) loadingOverlay.classList.remove('active');
+          }
+
+          if (isHeightInspectMode) {
+            modelViewer.setAttribute('camera-orbit', HEIGHT_INSPECT_ORBIT);
+          } else if (cameraOrbit) {
+            const orbitParts = cameraOrbit.split(' ');
+            orbitParts[2] = '4m';
+
+            modelViewer.setAttribute('camera-orbit', orbitParts.join(' '));
+          }
+
+          modelViewer.style.display = 'block';
+        }
+      }
+    }
+
+    if (rangeSlider) {
+      rangeSlider.addEventListener('input', function() {
+        isHeightInspectMode = true;
+        syncConfigurator();
+      });
+    }
+
+    unitBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        unitBtns.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentUnit = this.getAttribute('data-unit');
+
+        specVals.forEach(el => {
+          if (el.hasAttribute('data-imp') && el.hasAttribute('data-met')) {
+            el.textContent = currentUnit === 'imperial' ? el.getAttribute('data-imp') : el.getAttribute('data-met');
+          }
+        });
+
+        const heightIndex = rangeSlider ? parseInt(rangeSlider.value, 10) : 2;
+        updateHeightReadouts(heightIndex);
+      });
+    });
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        activeTab = this.getAttribute('data-tab');
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanels.forEach(p => p.classList.remove('active'));
+
+        this.classList.add('active');
+        sectionContainer.querySelector(`#c3dTabPanel-${activeTab}`).classList.add('active');
+
+        syncConfigurator();
+      });
+    });
+
+    if (dimensionsBadgeBtn) {
+      dimensionsBadgeBtn.addEventListener('click', function() {
+        const dimTabBtn = sectionContainer.querySelector('.c3d-tab-btn[data-tab="dimensions"]');
+        if (dimTabBtn) dimTabBtn.click();
+      });
+    }
+
+    modeItems.forEach(item => {
+      item.addEventListener('click', function() {
+        isHeightInspectMode = false;
+        modeItems.forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+
+        if (modelViewer) {
+          modelViewer.setAttribute('auto-rotate', '');
+          modelViewer.play();
+        }
+        syncConfigurator();
+      });
+    });
+
+    // Initial load sync
+    syncConfigurator();
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Custom 3D Configurator",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "header", "content": "Section Header Text" },
+    { "type": "text", "id": "heading", "default": "TAKE A CLOSER LOOK", "label": "Heading Text" },
+    { "type": "text", "id": "subheading", "default": "Drag slider to change height, switch modes to see setups in 3D.", "label": "Subheading Text" },
+    { "type": "select", "id": "text_alignment", "options": [{"value": "left", "label": "Left"}, {"value": "center", "label": "Center"}, {"value": "right", "label": "Right"}], "default": "left", "label": "Text Alignment" },
+    { "type": "header", "content": "Layout & Spacing Settings" },
+    { "type": "range", "id": "container_width", "min": 1000, "max": 1600, "step": 50, "default": 1400, "unit": "px", "label": "Max Container Width" },
+    { "type": "range", "id": "grid_gap_desktop", "min": 10, "max": 60, "step": 5, "default": 30, "unit": "px", "label": "Grid Gap (Desktop)" },
+    { "type": "range", "id": "grid_gap_mobile", "min": 10, "max": 40, "step": 5, "default": 20, "unit": "px", "label": "Grid Gap (Mobile)" },
+    { "type": "range", "id": "padding_top_desktop", "min": 0, "max": 120, "step": 5, "default": 60, "unit": "px", "label": "Padding Top (Desktop)" },
+    { "type": "range", "id": "padding_bottom_desktop", "min": 0, "max": 120, "step": 5, "default": 60, "unit": "px", "label": "Padding Bottom (Desktop)" },
+    { "type": "range", "id": "padding_top_mobile", "min": 0, "max": 80, "step": 5, "default": 35, "unit": "px", "label": "Padding Top (Mobile)" },
+    { "type": "range", "id": "padding_bottom_mobile", "min": 0, "max": 80, "step": 5, "default": 35, "unit": "px", "label": "Padding Bottom (Mobile)" },
+    { "type": "header", "content": "Colors Customization" },
+    { "type": "color", "id": "bg_color", "default": "#fdfbf7", "label": "Section Background Color" },
+    { "type": "color", "id": "canvas_bg_color", "default": "#ffffff", "label": "3D Canvas Background Color" },
+    { "type": "color", "id": "panel_card_bg", "default": "#ffffff", "label": "Control Card Background Color" },
+    { "type": "color", "id": "card_border_color", "default": "#e2e8f0", "label": "Card Border Color" },
+    { "type": "color", "id": "accent_color", "default": "#0f172a", "label": "Active Accent Color" },
+    { "type": "color", "id": "text_color", "default": "#000000", "label": "Primary Text Color" },
+    { "type": "header", "content": "Typography & Shapes" },
+    { "type": "range", "id": "heading_size_desktop", "min": 20, "max": 48, "step": 1, "default": 28, "unit": "px", "label": "Heading Font Size (Desktop)" },
+    { "type": "range", "id": "heading_size_mobile", "min": 16, "max": 32, "step": 1, "default": 22, "unit": "px", "label": "Heading Font Size (Mobile)" },
+    { "type": "range", "id": "body_font_size", "min": 12, "max": 18, "step": 1, "default": 14, "unit": "px", "label": "Body Font Size" },
+    { "type": "range", "id": "card_border_radius", "min": 0, "max": 32, "step": 2, "default": 16, "unit": "px", "label": "Card Border Radius" },
+    { "type": "header", "content": "Default Model & Dimensions" },
+    { "type": "url", "id": "default_3d_model_url", "label": "Default 3D Model File URL (.glb)" },
+    { "type": "image_picker", "id": "default_dimensions_image", "label": "Default Dimensions Diagram Image" },
+    { "type": "text", "id": "rotate_badge_text", "default": "Drag to rotate", "label": "Rotate Badge Text" },
+    { "type": "checkbox", "id": "show_dimensions_badge", "default": true, "label": "Show Pad Dimensions Badge" },
+    { "type": "text", "id": "dimensions_badge_text", "default": "Pad dimensions", "label": "Dimensions Badge Text" },
+    { "type": "text", "id": "suits_label_text", "default": "Suits", "label": "Suits Label" },
+    { "type": "text", "id": "unit_imperial_label", "default": "in·lb", "label": "Imperial Unit Label" },
+    { "type": "text", "id": "unit_metric_label", "default": "cm·kg", "label": "Metric Unit Label" },
+    { "type": "header", "content": "Tab Labels" },
+    { "type": "text", "id": "tab_modes_label", "default": "Modes", "label": "Tab 1 Label" },
+    { "type": "text", "id": "tab_dimensions_label", "default": "Dimensions", "label": "Tab 2 Label" },
+    { "type": "text", "id": "tab_specs_label", "default": "Specs", "label": "Tab 3 Label" },
+    { "type": "header", "content": "Modes Grid Columns" },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 6, "step": 1, "default": 4, "label": "Grid Columns (Desktop)" },
+    { "type": "range", "id": "columns_mobile", "min": 1, "max": 3, "step": 1, "default": 2, "label": "Grid Columns (Mobile)" }
+  ],
+  "blocks": [
+    {
+      "type": "mode_item",
+      "name": "Mode / Step Option",
+      "settings": [
+        { "type": "text", "id": "mode_title", "default": "Squats", "label": "Mode Title" },
+        { "type": "range", "id": "step_index", "min": 1, "max": 15, "step": 1, "default": 1, "label": "Manifest Step Number (1-15)" },
+        { "type": "image_picker", "id": "mode_image", "label": "Mode Thumbnail Image" },
+        { "type": "text", "id": "camera_orbit", "default": "45deg 75deg 2.5m", "label": "Camera Orbit Position" },
+        { "type": "image_picker", "id": "mode_dimensions_image", "label": "Specific Dimensions Diagram Image" },
+        { "type": "checkbox", "id": "lock_slider", "default": false, "label": "Disable Height Slider for this Mode (e.g. Vertical Storage)" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Custom 3D Modal Configurator" }
+  ]
+}
+{% endschema %}

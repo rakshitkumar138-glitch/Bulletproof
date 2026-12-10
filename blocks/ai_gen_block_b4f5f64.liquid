@@ -1,0 +1,618 @@
+{% doc %}
+  Product Video Gallery Block
+  - Reads from product.metafields.custom.videos (List: URL type)
+  - Supports Shopify CDN mp4 URLs and YouTube (watch, shorts, youtu.be, embed)
+  - mp4: plays inline in native video player in modal
+  - YouTube: opens in iframe modal
+  - Mobile: horizontal slider
+  - Desktop: centered grid, max 210px card width
+{% enddoc %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% assign video_list = product.metafields.custom.videos.value %}
+
+{% if video_list != blank and video_list.size > 0 %}
+
+{% style %}
+  .pvg-{{ ai_gen_id }} {
+    padding: {{ block.settings.section_padding_top }}px 0 {{ block.settings.section_padding_bottom }}px;
+  }
+  .pvg-inner-{{ ai_gen_id }} {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 var(--page-width-margin, 20px);
+  }
+  .pvg-heading-{{ ai_gen_id }} {
+    margin: 0 0 {{ block.settings.heading_spacing }}px;
+    text-align: {{ block.settings.heading_alignment }};
+    font-size: {{ block.settings.heading_font_size }}px;
+    text-transform: {{ block.settings.heading_text_transform }};
+    letter-spacing: 0.05em;
+    color: rgb(var(--color-foreground));
+  }
+
+  @media screen and (min-width: 750px) {
+    .pvg-grid-{{ ai_gen_id }} {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: {{ block.settings.grid_gap }}px;
+    }
+    .pvg-card-{{ ai_gen_id }} {
+      flex: 0 0 210px;
+      width: 210px;
+      max-width: 210px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .pvg-grid-{{ ai_gen_id }} {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      gap: {{ block.settings.grid_gap }}px;
+      padding-bottom: 12px;
+      padding-left: 16px;
+      padding-right: 16px;
+      scrollbar-width: none;
+    }
+    .pvg-grid-{{ ai_gen_id }}::-webkit-scrollbar { display: none; }
+    .pvg-card-{{ ai_gen_id }} {
+      flex: 0 0 {{ block.settings.mobile_card_width }}%;
+      width: {{ block.settings.mobile_card_width }}%;
+      max-width: {{ block.settings.mobile_card_width }}%;
+      scroll-snap-align: start;
+    }
+  }
+
+  .pvg-card-{{ ai_gen_id }} {
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    border-radius: {{ block.settings.card_border_radius }}px;
+    background-color: #111;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    display: block;
+  }
+  .pvg-card-{{ ai_gen_id }}:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  }
+
+  .pvg-thumb-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    padding-bottom: {{ block.settings.thumb_aspect_ratio }}%;
+    overflow: hidden;
+    background: #111;
+  }
+
+  .pvg-thumb-img-{{ ai_gen_id }} {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .pvg-card-{{ ai_gen_id }}:hover .pvg-thumb-img-{{ ai_gen_id }} { transform: scale(1.04); }
+
+  .pvg-thumb-video-{{ ai_gen_id }} {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  .pvg-overlay-{{ ai_gen_id }} {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.25);
+    transition: background 0.25s ease;
+  }
+  .pvg-card-{{ ai_gen_id }}:hover .pvg-overlay-{{ ai_gen_id }} { background: rgba(0,0,0,0.1); }
+
+  .pvg-play-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: {{ block.settings.play_button_size }}px;
+    height: {{ block.settings.play_button_size }}px;
+    background-color: {{ block.settings.play_button_bg }};
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .pvg-card-{{ ai_gen_id }}:hover .pvg-play-{{ ai_gen_id }} {
+    background-color: {{ block.settings.play_button_hover_bg }};
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  .pvg-play-icon-{{ ai_gen_id }} {
+    width: 38%;
+    height: 38%;
+    margin-left: 3px;
+    fill: {{ block.settings.play_icon_color }};
+  }
+
+  .pvg-modal-{{ ai_gen_id }} {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .pvg-modal-{{ ai_gen_id }}.is-open { display: flex; }
+
+  .pvg-modal-wrap-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    max-width: 860px;
+    background: #ffffff;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    padding: 20px;
+    padding-top: 48px;
+  }
+
+  .pvg-modal-ratio-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+  }
+
+  .pvg-modal-iframe-{{ ai_gen_id }},
+  .pvg-modal-video-{{ ai_gen_id }} {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 2px;
+    background: #000;
+  }
+
+  .pvg-modal-close-{{ ai_gen_id }} {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    color: #1a1a1a;
+    transition: opacity 0.2s ease;
+    padding: 0;
+  }
+  .pvg-modal-close-{{ ai_gen_id }}:hover { opacity: 0.5; }
+  .pvg-close-icon-{{ ai_gen_id }} {
+    width: 20px;
+    height: 20px;
+    stroke: #1a1a1a;
+  }
+
+  @media screen and (max-width: 749px) {
+    .pvg-modal-wrap-{{ ai_gen_id }} {
+      padding: 14px;
+      padding-top: 42px;
+    }
+  }
+{% endstyle %}
+
+<div class="pvg-{{ ai_gen_id }} color-{{ block.settings.color_scheme }}" id="pvg-{{ block.id }}" {{ block.shopify_attributes }}>
+  <div class="pvg-inner-{{ ai_gen_id }}">
+
+    {% if block.settings.heading != blank %}
+      <{{ block.settings.heading_tag }} class="pvg-heading-{{ ai_gen_id }}">
+        {{ block.settings.heading | escape }}
+      </{{ block.settings.heading_tag }}>
+    {% endif %}
+
+    <div class="pvg-grid-{{ ai_gen_id }}">
+      {% for video_url in video_list %}
+        {% assign trimmed = video_url | strip %}
+        {% assign vid_id = '' %}
+        {% assign is_short = false %}
+        {% assign is_mp4 = false %}
+
+        {% if trimmed contains 'cdn.shopify.com' and trimmed contains '.mp4' %}
+          {% assign is_mp4 = true %}
+        {% elsif trimmed contains 'youtube.com/shorts/' %}
+          {% assign vid_id = trimmed | split: 'youtube.com/shorts/' | last | split: '?' | first %}
+          {% assign is_short = true %}
+        {% elsif trimmed contains 'youtube.com/watch?v=' %}
+          {% assign vid_id = trimmed | split: 'v=' | last | split: '&' | first %}
+        {% elsif trimmed contains 'youtu.be/' %}
+          {% assign vid_id = trimmed | split: 'youtu.be/' | last | split: '?' | first %}
+        {% elsif trimmed contains 'youtube.com/embed/' %}
+          {% assign vid_id = trimmed | split: 'embed/' | last | split: '?' | first %}
+        {% endif %}
+
+        {% if is_mp4 %}
+          <div
+            class="pvg-card-{{ ai_gen_id }}"
+            data-type="mp4"
+            data-mp4-url="{{ trimmed }}"
+            role="button"
+            tabindex="0"
+            aria-label="Play video"
+          >
+            <div class="pvg-thumb-{{ ai_gen_id }}">
+              <video
+                class="pvg-thumb-video-{{ ai_gen_id }}"
+                src="{{ trimmed }}#t=0.5"
+                muted
+                playsinline
+                preload="metadata"
+              ></video>
+              <div class="pvg-overlay-{{ ai_gen_id }}"></div>
+              <div class="pvg-play-{{ ai_gen_id }}">
+                <svg class="pvg-play-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <polygon points="5,3 19,12 5,21"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+        {% elsif vid_id != blank %}
+          <div
+            class="pvg-card-{{ ai_gen_id }}"
+            data-type="youtube"
+            data-video-id="{{ vid_id }}"
+            data-is-short="{{ is_short }}"
+            role="button"
+            tabindex="0"
+            aria-label="Play video"
+          >
+            <div class="pvg-thumb-{{ ai_gen_id }}">
+              {%- comment -%}theme-check-disable RemoteAsset{%- endcomment -%}
+              <img
+                class="pvg-thumb-img-{{ ai_gen_id }}"
+                src="https://img.youtube.com/vi/{{ vid_id }}/mqdefault.jpg"
+                data-hq="https://img.youtube.com/vi/{{ vid_id }}/maxresdefault.jpg"
+                data-video-id="{{ vid_id }}"
+                data-is-short="{{ is_short }}"
+                alt="Video thumbnail"
+                loading="lazy"
+                width="320"
+                height="180"
+              >
+              {%- comment -%}theme-check-enable RemoteAsset{%- endcomment -%}
+              <div class="pvg-overlay-{{ ai_gen_id }}"></div>
+              <div class="pvg-play-{{ ai_gen_id }}">
+                <svg class="pvg-play-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <polygon points="5,3 19,12 5,21"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+      {% endfor %}
+    </div>
+
+  </div>
+
+  <div class="pvg-modal-{{ ai_gen_id }}" id="pvg-modal-{{ block.id }}" role="dialog" aria-modal="true" aria-label="Video player">
+    <div class="pvg-modal-wrap-{{ ai_gen_id }}">
+      <button class="pvg-modal-close-{{ ai_gen_id }}" aria-label="Close video">
+        <svg class="pvg-close-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <div class="pvg-modal-ratio-{{ ai_gen_id }}">
+        <iframe
+          class="pvg-modal-iframe-{{ ai_gen_id }}"
+          src=""
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          style="display:none;"
+        ></iframe>
+        <video
+          class="pvg-modal-video-{{ ai_gen_id }}"
+          src=""
+          controls
+          autoplay
+          playsinline
+          style="display:none;"
+        ></video>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var blockEl = document.getElementById('pvg-{{ block.id }}');
+  if (!blockEl) return;
+
+  var modal    = blockEl.querySelector('.pvg-modal-{{ ai_gen_id }}');
+  var iframe   = blockEl.querySelector('.pvg-modal-iframe-{{ ai_gen_id }}');
+  var videoEl  = blockEl.querySelector('.pvg-modal-video-{{ ai_gen_id }}');
+  var closeBtn = blockEl.querySelector('.pvg-modal-close-{{ ai_gen_id }}');
+  var cards    = blockEl.querySelectorAll('.pvg-card-{{ ai_gen_id }}');
+
+  /* ── YouTube thumbnail upgrade ── */
+  blockEl.querySelectorAll('.pvg-thumb-img-{{ ai_gen_id }}').forEach(function(img) {
+    var vid   = img.getAttribute('data-video-id');
+    var short = img.getAttribute('data-is-short') === 'true';
+
+    var sources = short ? [
+      'https://i.ytimg.com/vi/' + vid + '/oar2.jpg',
+      'https://i.ytimg.com/vi/' + vid + '/oardefault.jpg',
+      'https://i.ytimg.com/vi/' + vid + '/hq720.jpg',
+      'https://img.youtube.com/vi/' + vid + '/hqdefault.jpg'
+    ] : [
+      'https://img.youtube.com/vi/' + vid + '/maxresdefault.jpg',
+      'https://img.youtube.com/vi/' + vid + '/hqdefault.jpg',
+      'https://img.youtube.com/vi/' + vid + '/mqdefault.jpg'
+    ];
+
+    tryNextSrc(img, sources, 0);
+  });
+
+  function tryNextSrc(img, sources, idx) {
+    if (idx >= sources.length) return;
+    var test = new Image();
+    test.onload = function() {
+      if (test.naturalWidth <= 120) { tryNextSrc(img, sources, idx + 1); }
+      else { img.src = sources[idx]; }
+    };
+    test.onerror = function() { tryNextSrc(img, sources, idx + 1); };
+    test.src = sources[idx];
+  }
+
+  /* ── Modal open/close ── */
+  function openYoutube(videoId) {
+    iframe.src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0';
+    iframe.style.display = 'block';
+    videoEl.style.display = 'none';
+    videoEl.src = '';
+    modal.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function openMp4(url) {
+    videoEl.src = url;
+    videoEl.style.display = 'block';
+    iframe.style.display = 'none';
+    iframe.src = '';
+    modal.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    iframe.src = '';
+    iframe.style.display = 'none';
+    videoEl.pause();
+    videoEl.src = '';
+    videoEl.style.display = 'none';
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+  }
+
+  cards.forEach(function(card) {
+    function handleOpen() {
+      if (card.getAttribute('data-type') === 'mp4') {
+        openMp4(card.getAttribute('data-mp4-url'));
+      } else {
+        openYoutube(card.getAttribute('data-video-id'));
+      }
+    }
+    card.addEventListener('click', handleOpen);
+    card.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') handleOpen();
+    });
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+  });
+})();
+</script>
+
+{% endif %}
+
+{% schema %}
+{
+  "name": "Product Videos",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "SEE IT IN ACTION"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading HTML tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "header",
+      "content": "Color & Typography"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "label": "Heading font size (px)",
+      "min": 14,
+      "max": 72,
+      "step": 1,
+      "default": 30
+    },
+    {
+      "type": "select",
+      "id": "heading_text_transform",
+      "label": "Heading text transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "lowercase", "label": "Lowercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "label": "Heading bottom spacing (px)",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "label": "Top padding (px)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "label": "Bottom padding (px)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_width",
+      "label": "Mobile slider card width (%)",
+      "min": 40,
+      "max": 90,
+      "step": 5,
+      "default": 70,
+      "info": "How wide each card appears in mobile slider"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "label": "Gap between cards (px)",
+      "min": 4,
+      "max": 48,
+      "step": 4,
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Card & Thumbnail"
+    },
+    {
+      "type": "range",
+      "id": "thumb_aspect_ratio",
+      "label": "Thumbnail aspect ratio",
+      "min": 56,
+      "max": 178,
+      "step": 2,
+      "default": 178,
+      "info": "56 = 16:9 landscape | 100 = square | 178 = 9:16 portrait (Shorts)"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Card border radius (px)",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Play Button"
+    },
+    {
+      "type": "range",
+      "id": "play_button_size",
+      "label": "Play button size (px)",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "default": 50
+    },
+    {
+      "type": "color",
+      "id": "play_button_bg",
+      "label": "Play button background",
+      "default": "#222222"
+    },
+    {
+      "type": "color",
+      "id": "play_button_hover_bg",
+      "label": "Play button hover background",
+      "default": "#dc2828"
+    },
+    {
+      "type": "color",
+      "id": "play_icon_color",
+      "label": "Play icon color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Videos"
+    }
+  ]
+}
+{% endschema %}

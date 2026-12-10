@@ -1,0 +1,192 @@
+{{ 'bpft-product-story-test.css' | asset_url | stylesheet_tag }}
+{% liquid
+  assign story_key = section.settings.metafield_key | strip
+  assign story_html = product.metafields.custom[story_key].value
+  assign hero_url = ''
+  if section.settings.hero != blank
+    assign hero_url = section.settings.hero | image_url: width: 2400
+  endif
+  assign story_html = story_html | replace: 'BP_VTS_HERO_URL', hero_url
+  assign detail_url = ''
+  if section.settings.detail != blank
+    assign detail_url = section.settings.detail | image_url: width: 2400
+  endif
+  assign story_html = story_html | replace: 'BP_VTS_DETAIL_URL', detail_url
+  assign dim_front_url = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
+  if section.settings.dim_front != blank
+    assign dim_front_url = section.settings.dim_front | image_url: width: 2400
+  endif
+  assign story_html = story_html | replace: 'BP_VTS_DIM_FRONT_URL', dim_front_url
+  assign dim_side_url = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
+  if section.settings.dim_side != blank
+    assign dim_side_url = section.settings.dim_side | image_url: width: 2400
+  endif
+  assign story_html = story_html | replace: 'BP_VTS_DIM_SIDE_URL', dim_side_url
+  assign dim_top_url = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
+  if section.settings.dim_top != blank
+    assign dim_top_url = section.settings.dim_top | image_url: width: 2400
+  endif
+  assign story_html = story_html | replace: 'BP_VTS_DIM_TOP_URL', dim_top_url
+  if section.settings.poster_1 != blank
+    assign poster_url = section.settings.poster_1 | image_url: width: 900
+    assign story_html = story_html | replace: 'BP_VTS_POSTER_1_URL', poster_url
+  endif
+  if section.settings.poster_2 != blank
+    assign poster_url = section.settings.poster_2 | image_url: width: 900
+    assign story_html = story_html | replace: 'BP_VTS_POSTER_2_URL', poster_url
+  endif
+  if section.settings.poster_3 != blank
+    assign poster_url = section.settings.poster_3 | image_url: width: 900
+    assign story_html = story_html | replace: 'BP_VTS_POSTER_3_URL', poster_url
+  endif
+  if section.settings.poster_4 != blank
+    assign poster_url = section.settings.poster_4 | image_url: width: 900
+    assign story_html = story_html | replace: 'BP_VTS_POSTER_4_URL', poster_url
+  endif
+  if section.settings.poster_5 != blank
+    assign poster_url = section.settings.poster_5 | image_url: width: 900
+    assign story_html = story_html | replace: 'BP_VTS_POSTER_5_URL', poster_url
+  endif
+  if section.settings.rear_clearance != blank
+    assign fit_url = section.settings.rear_clearance | image_url: width: 2400
+    assign story_html = story_html | replace: 'BP_VTS_REAR_CLEARANCE_URL', fit_url
+  endif
+  if section.settings.side_projections != blank
+    assign fit_url = section.settings.side_projections | image_url: width: 2400
+    assign story_html = story_html | replace: 'BP_VTS_SIDE_PROJECTIONS_URL', fit_url
+  endif
+  if section.settings.measurement_reference != blank
+    assign measurement_reference_url = section.settings.measurement_reference | image_url: width: 2400
+    assign story_html = story_html | replace: 'BP_VTS_MEASUREMENT_REFERENCE_URL', measurement_reference_url
+  endif
+%}
+{% if story_html != blank %}
+<div id="bp-story-{{ section.id }}" class="bp-story{% if section.settings.dim_front != blank %} bps-has-front{% endif %}{% if section.settings.dim_side != blank %} bps-has-side{% endif %}{% if section.settings.dim_top != blank %} bps-has-top{% endif %}" style="--bps-accent: {{ section.settings.accent }}; --bps-width: {{ section.settings.max_width }}px; --bps-offset: {{ section.settings.anchor_offset }}px;">
+{{ story_html }}
+</div>
+{% endif %}
+{% schema %}
+{
+  "name": "BPFT Product Story Test",
+  "tag": "div",
+  "class": "bpft-product-story-test",
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "metafield_key",
+      "label": "HTML metafield key",
+      "default": "product_page_html_test",
+      "info": "Uses the custom namespace. Enter only the key. Displays trusted HTML from the current product."
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Content width",
+      "min": 960,
+      "max": 1600,
+      "step": 40,
+      "unit": "px",
+      "default": 1240
+    },
+    {
+      "type": "range",
+      "id": "anchor_offset",
+      "label": "Space above jump destinations",
+      "min": 0,
+      "max": 240,
+      "step": 8,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Accent color",
+      "default": "#bc2026"
+    },
+    {
+      "type": "paragraph",
+      "content": "Add once below the product purchase area. Hide BPFT Tabs in the test template only. Product HTML stays separate from the live tab fields."
+    },
+    {
+      "type": "image_picker",
+      "id": "hero",
+      "label": "VTS CAD overview image"
+    },
+    {
+      "type": "image_picker",
+      "id": "detail",
+      "label": "VTS CAD detail image"
+    },
+    {
+      "type": "image_picker",
+      "id": "dim_front",
+      "label": "Front dimension drawing"
+    },
+    {
+      "type": "image_picker",
+      "id": "dim_side",
+      "label": "Side dimension drawing"
+    },
+    {
+      "type": "image_picker",
+      "id": "dim_top",
+      "label": "Top dimension drawing"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster_1",
+      "label": "Video 1 thumbnail"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster_2",
+      "label": "Video 2 thumbnail"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster_3",
+      "label": "Video 3 thumbnail"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster_4",
+      "label": "Video 4 thumbnail"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster_5",
+      "label": "Video 5 thumbnail"
+    },
+    {
+      "type": "image_picker",
+      "id": "rear_clearance",
+      "label": "Upright rear clearance drawing"
+    },
+    {
+      "type": "image_picker",
+      "id": "side_projections",
+      "label": "Upright side projection drawing"
+    },
+    {
+      "type": "image_picker",
+      "id": "measurement_reference",
+      "label": "Body and overall measurement guide"
+    }
+  ],
+  "presets": [
+    {
+      "name": "BPFT Product Story Test"
+    }
+  ]
+}
+{% endschema %}
+
+
+

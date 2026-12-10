@@ -1,0 +1,567 @@
+{% doc %}
+  @prompt
+    Create a list of products we suggest to be purchased together and allow me to connect a metafield. Allow to control the number of products to display. , Make sure to hide the field if no products are available. 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% liquid
+  assign products_to_display = null
+  
+  if block.settings.product_metafield != blank and product.metafields[block.settings.product_metafield] != blank
+    assign products_to_display = product.metafields[block.settings.product_metafield].value
+  endif
+  
+  if products_to_display == null or products_to_display.size == 0
+    assign products_to_display = block.settings.fallback_products
+  endif
+  
+  assign max_products = block.settings.max_products
+  if max_products > products_to_display.size
+    assign max_products = products_to_display.size
+  endif
+%}
+
+{% if products_to_display.size > 0 %}
+  {% style %}
+    .ai-product-bundle-{{ ai_gen_id }} {
+      display: block;
+      width: {{ block.settings.desktop_width_percent }}%;
+      max-width: 100%;
+      padding: {{ block.settings.padding }}px;
+      background-color: {{ block.settings.background_color }};
+      border-radius: {{ block.settings.border_radius }}px;
+    }
+
+    .ai-product-bundle__heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size }}px;
+      color: {{ block.settings.text_color }};
+      margin: 0 0 {{ block.settings.spacing }}px;
+      text-align: {{ block.settings.text_alignment }};
+    }
+
+    .ai-product-bundle__grid-{{ ai_gen_id }} {
+      display: grid;
+      grid-template-columns: repeat({{ block.settings.columns_desktop }}, 1fr);
+      gap: {{ block.settings.spacing }}px;
+    }
+
+    @media screen and (max-width: 749px) {
+      .ai-product-bundle__grid-{{ ai_gen_id }} {
+        grid-template-columns: repeat({{ block.settings.columns_mobile }}, 1fr);
+      }
+    }
+
+    .ai-product-bundle__item-{{ ai_gen_id }} {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: {{ block.settings.item_padding }}px;
+      background-color: {{ block.settings.item_background_color }};
+      border: {{ block.settings.item_border_width }}px solid {{ block.settings.item_border_color }};
+      border-radius: {{ block.settings.item_border_radius }}px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ai-product-bundle__item-{{ ai_gen_id }}:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .ai-product-bundle__image-wrapper-{{ ai_gen_id }} {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: {{ block.settings.image_border_radius }}px;
+    }
+
+    .ai-product-bundle__image-{{ ai_gen_id }} {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .ai-product-bundle__image-placeholder-{{ ai_gen_id }} {
+      width: 100%;
+      height: 100%;
+      background-color: #f4f4f4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-product-bundle__image-placeholder-{{ ai_gen_id }} svg {
+      width: 60%;
+      height: 60%;
+      opacity: 0.3;
+    }
+
+    .ai-product-bundle__info-{{ ai_gen_id }} {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-grow: 1;
+    }
+
+    .ai-product-bundle__title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.product_title_size }}px;
+      color: {{ block.settings.text_color }};
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .ai-product-bundle__title-link-{{ ai_gen_id }} {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .ai-product-bundle__title-link-{{ ai_gen_id }}:hover {
+      color: {{ block.settings.link_hover_color }};
+    }
+
+    .ai-product-bundle__price-{{ ai_gen_id }} {
+      font-size: {{ block.settings.price_size }}px;
+      color: {{ block.settings.price_color }};
+      font-weight: 600;
+    }
+
+    .ai-product-bundle__button-{{ ai_gen_id }} {
+      width: 100%;
+      padding: 12px 20px;
+      background-color: {{ block.settings.button_background }};
+      color: {{ block.settings.button_text_color }};
+      border: {{ block.settings.button_border_width }}px solid {{ block.settings.button_border_color }};
+      border-radius: {{ block.settings.button_border_radius }}px;
+      font-size: {{ block.settings.button_text_size }}px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .ai-product-bundle__button-{{ ai_gen_id }}:hover {
+      background-color: {{ block.settings.button_hover_background }};
+      color: {{ block.settings.button_hover_text_color }};
+      border-color: {{ block.settings.button_hover_border_color }};
+    }
+  {% endstyle %}
+
+  <product-bundle-{{ ai_gen_id }}
+    class="ai-product-bundle-{{ ai_gen_id }}"
+    {{ block.shopify_attributes }}
+  >
+    {% if block.settings.heading != blank %}
+      <h2 class="ai-product-bundle__heading-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+    {% endif %}
+
+    <div class="ai-product-bundle__grid-{{ ai_gen_id }}">
+      {% for i in (1..max_products) %}
+        {% assign bundle_product = products_to_display[forloop.index0] %}
+        
+        <div class="ai-product-bundle__item-{{ ai_gen_id }}">
+          <div class="ai-product-bundle__image-wrapper-{{ ai_gen_id }}">
+            {% if bundle_product.featured_image %}
+              <img
+                src="{{ bundle_product.featured_image | image_url: width: 600 }}"
+                alt="{{ bundle_product.featured_image.alt | escape }}"
+                loading="lazy"
+                width="600"
+                height="600"
+                class="ai-product-bundle__image-{{ ai_gen_id }}"
+              >
+            {% else %}
+              <div class="ai-product-bundle__image-placeholder-{{ ai_gen_id }}">
+                {{ 'product-1' | placeholder_svg_tag }}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="ai-product-bundle__info-{{ ai_gen_id }}">
+            <h3 class="ai-product-bundle__title-{{ ai_gen_id }}">
+              <a
+                href="{{ bundle_product.url }}"
+                class="ai-product-bundle__title-link-{{ ai_gen_id }}"
+              >
+                {{ bundle_product.title }}
+              </a>
+            </h3>
+
+            {% if block.settings.show_price %}
+              <div class="ai-product-bundle__price-{{ ai_gen_id }}">
+                {{ bundle_product.price | money }}
+              </div>
+            {% endif %}
+          </div>
+
+          {% if block.settings.show_button %}
+            <a
+              href="{{ bundle_product.url }}"
+              class="ai-product-bundle__button-{{ ai_gen_id }}"
+            >
+              {{ block.settings.button_text }}
+            </a>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </product-bundle-{{ ai_gen_id }}>
+
+  <script>
+    (function() {
+      class ProductBundle{{ ai_gen_id }} extends HTMLElement {
+        constructor() {
+          super();
+        }
+
+        connectedCallback() {
+          this.setupAccessibility();
+        }
+
+        setupAccessibility() {
+          const links = this.querySelectorAll('a');
+          links.forEach(link => {
+            if (!link.getAttribute('aria-label') && link.textContent.trim()) {
+              link.setAttribute('aria-label', link.textContent.trim());
+            }
+          });
+        }
+      }
+
+      customElements.define('product-bundle-{{ ai_gen_id }}', ProductBundle{{ ai_gen_id }});
+    })();
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Product bundle",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Frequently bought together"
+    },
+    {
+      "type": "text",
+      "id": "product_metafield",
+      "label": "Product metafield",
+      "info": "Enter metafield namespace and key (e.g., custom.related_products). Must be a product list metafield."
+    },
+    {
+      "type": "product_list",
+      "id": "fallback_products",
+      "label": "Fallback products",
+      "limit": 12,
+      "info": "These products will display if no metafield is connected or if the metafield is empty"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "Maximum products to display",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" },
+        { "value": "6", "label": "6" }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "spacing",
+      "label": "Spacing",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Block padding",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Product display"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show price",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_button",
+      "label": "Show button",
+      "default": true
+    },
+    {
+      "type": "inline_richtext",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "View product"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price",
+      "default": "#dc2828"
+    },
+    {
+      "type": "color",
+      "id": "link_hover_color",
+      "label": "Link hover",
+      "default": "#dc2828"
+    },
+    {
+      "type": "color",
+      "id": "item_background_color",
+      "label": "Item background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "item_border_color",
+      "label": "Item border",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "header",
+      "content": "Button style"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Background",
+      "default": "#dc2828"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Border",
+      "default": "#dc2828"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Hover background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Hover text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_border_color",
+      "label": "Hover border",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "button_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "button_text_size",
+      "label": "Text size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "product_title_size",
+      "label": "Product title size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "label": "Price size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Border style"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Block border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "item_padding",
+      "label": "Item padding",
+      "min": 8,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "item_border_width",
+      "label": "Item border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "item_border_radius",
+      "label": "Item border radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image border radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product bundle"
+    }
+  ]
+}
+{% endschema %}

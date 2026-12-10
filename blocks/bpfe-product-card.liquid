@@ -1,0 +1,478 @@
+{% liquid
+  assign product = closest.product
+  assign video_url = blank
+
+  if product != blank
+    assign video_url = product.metafields.custom.youtube_video_link.value | default: product.metafields.custom.youtube_video_link
+  endif
+-%}
+
+{% capture children %}
+  {% content_for 'blocks', closest.product: product %}
+
+  {% if product != blank and block.settings.show_actions %}
+    <div
+      class="bpfe-product-card-actions"
+      style="
+        --bpfe-actions-gap: {{ block.settings.actions_gap }}px;
+        --bpfe-button-height: {{ block.settings.button_height }}px;
+        --bpfe-video-button-width: {{ block.settings.video_button_width }}px;
+        --bpfe-actions-border-width: {{ block.settings.actions_border_width }}px;
+        --bpfe-actions-border-radius: {{ block.settings.actions_border_radius }}px;
+        --bpfe-actions-border-color: {{ block.settings.actions_border_color }};
+        --bpfe-actions-hover-background: {{ block.settings.actions_hover_background }};
+        --bpfe-actions-hover-text-color: {{ block.settings.actions_hover_text_color }};
+        --bpfe-actions-text-size: {{ block.settings.actions_text_size }}px;
+        --bpfe-actions-icon-size: {{ block.settings.actions_icon_size }}px;
+      "
+    >
+      {% if block.settings.show_shop_button %}
+        <a
+          href="{{ product.url }}"
+          class="bpfe-product-card-actions__shop"
+          aria-label="{{ block.settings.shop_label }} {{ product.title | escape }}"
+        >
+          <span class="bpfe-product-card-actions__shop-label">
+            {{ block.settings.shop_label }}
+          </span>
+
+          <span class="bpfe-product-card-actions__shop-icon" aria-hidden="true">
+            {% case block.settings.shop_icon_style %}
+              {% when 'chevron' %}
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              {% when 'long-arrow' %}
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 12H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M14 6L20 12L14 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              {% else %}
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M13 6L19 12L13 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            {% endcase %}
+          </span>
+        </a>
+      {% endif %}
+
+      {% if block.settings.show_video_button and video_url != blank %}
+        <button
+          type="button"
+          class="bpfe-product-card-actions__video"
+          aria-label="Play video for {{ product.title | escape }}"
+          data-bpfe-video-trigger
+          data-video-url="{{ video_url | escape }}"
+          data-video-title="{{ product.title | escape }}"
+        >
+          <span class="bpfe-product-card-actions__video-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M8 6.5V17.5L17 12L8 6.5Z" fill="currentColor"/>
+            </svg>
+          </span>
+        </button>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endcapture %}
+
+{% render 'product-card', children: children, product: product %}
+
+<style>
+  .bpfe-product-card-actions {
+    display: flex;
+    align-items: stretch;
+    gap: var(--bpfe-actions-gap, 8px);
+    width: 100%;
+    margin-top: 14px;
+  }
+
+  .bpfe-product-card-actions__shop,
+  .bpfe-product-card-actions__video {
+    border: var(--bpfe-actions-border-width, 1px) solid var(--bpfe-actions-border-color, #e53935);
+    background: transparent;
+    color: rgb(var(--color-foreground));
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+    text-decoration: none;
+  }
+
+  .bpfe-product-card-actions__shop:hover,
+  .bpfe-product-card-actions__video:hover {
+    background: var(--bpfe-actions-hover-background, rgb(var(--color-foreground)));
+    color: var(--bpfe-actions-hover-text-color, rgb(var(--color-background)));
+    border-color: var(--bpfe-actions-hover-background, rgb(var(--color-foreground)));
+  }
+
+  .bpfe-product-card-actions__shop {
+    flex: 1 1 auto;
+    min-height: var(--bpfe-button-height, 44px);
+    border-radius: var(--bpfe-actions-border-radius, 0px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: var(--bpfe-actions-text-size, 14px);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .bpfe-product-card-actions__shop-label {
+    display: inline-block;
+  }
+
+  .bpfe-product-card-actions__shop-icon,
+  .bpfe-product-card-actions__video-icon {
+    width: var(--bpfe-actions-icon-size, 18px);
+    height: var(--bpfe-actions-icon-size, 18px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bpfe-product-card-actions__shop-icon svg,
+  .bpfe-product-card-actions__video-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .bpfe-product-card-actions__video {
+    flex: 0 0 var(--bpfe-video-button-width, 44px);
+    width: var(--bpfe-video-button-width, 44px);
+    min-height: var(--bpfe-button-height, 44px);
+    border-radius: var(--bpfe-actions-border-radius, 0px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+  }
+  .bpfe-our-system-grid .resource-list__item {
+  height: 100%;
+}
+
+.bpfe-our-system-grid .resource-list__item > * {
+  height: 100%;
+}
+
+.bpfe-our-system-grid .bpfe-product-card-actions {
+  margin-top: auto;
+}
+
+.bpfe-our-system-grid .product-card,
+.bpfe-our-system-grid .shopify-block-product-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.bpfe-our-system-grid .product-card > *,
+.bpfe-our-system-grid .shopify-block-product-card > * {
+  width: 100%;
+}
+
+  @media screen and (max-width: 749px) {
+    .bpfe-product-card-actions {
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .bpfe-product-card-actions__shop {
+      padding: 0 12px;
+      font-size: max(12px, calc(var(--bpfe-actions-text-size, 14px) - 1px));
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "BPFE Product card",
+  "blocks": [
+    { "type": "_product-card-group" },
+    { "type": "text" },
+    { "type": "image" },
+    { "type": "buy-buttons" },
+    { "type": "price" },
+    { "type": "review" },
+    { "type": "sku" },
+    { "type": "swatches" },
+    { "type": "_product-card-gallery" },
+    { "type": "product-title" },
+    { "type": "custom-liquid" },
+    { "type": "@app" }
+  ],
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Custom BPFE product card using standard Shopify product-card output."
+    },
+    {
+      "type": "range",
+      "id": "product_card_gap",
+      "label": "Vertical gap",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "Inherit color scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Borders"
+    },
+    {
+      "type": "select",
+      "id": "border",
+      "label": "Style",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "solid", "label": "Solid" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Thickness",
+      "default": 1,
+      "visible_if": "{{ block.settings.border != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "border_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "label": "Opacity",
+      "default": 100,
+      "visible_if": "{{ block.settings.border != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "Left",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "Right",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+
+    {
+      "type": "header",
+      "content": "BPFE action buttons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_actions",
+      "label": "Show action buttons",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shop_button",
+      "label": "Show shop button",
+      "default": true,
+      "visible_if": "{{ block.settings.show_actions }}"
+    },
+    {
+      "type": "text",
+      "id": "shop_label",
+      "label": "Shop label",
+      "default": "SHOP",
+      "visible_if": "{{ block.settings.show_actions and block.settings.show_shop_button }}"
+    },
+    {
+      "type": "select",
+      "id": "shop_icon_style",
+      "label": "Shop icon",
+      "options": [
+        { "value": "arrow", "label": "Arrow" },
+        { "value": "chevron", "label": "Chevron" },
+        { "value": "long-arrow", "label": "Long arrow" }
+      ],
+      "default": "arrow",
+      "visible_if": "{{ block.settings.show_actions and block.settings.show_shop_button }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_video_button",
+      "label": "Show video button",
+      "default": true,
+      "visible_if": "{{ block.settings.show_actions }}"
+    },
+    {
+      "type": "paragraph",
+      "content": "Video source: product metafield custom.youtube_video_link",
+      "visible_if": "{{ block.settings.show_actions and block.settings.show_video_button }}"
+    },
+    {
+      "type": "range",
+      "id": "actions_gap",
+      "label": "Buttons gap",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 8,
+      "visible_if": "{{ block.settings.show_actions }}"
+    },
+    {
+      "type": "range",
+      "id": "button_height",
+      "label": "Button height",
+      "min": 32,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 44,
+      "visible_if": "{{ block.settings.show_actions }}"
+    },
+    {
+      "type": "range",
+      "id": "video_button_width",
+      "label": "Video button width",
+      "min": 32,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 44,
+      "visible_if": "{{ block.settings.show_actions and block.settings.show_video_button }}"
+    },
+    {
+      "type": "range",
+      "id": "actions_text_size",
+      "label": "Button text size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ block.settings.show_actions }}"
+    },
+    {
+      "type": "range",
+      "id": "actions_icon_size",
+      "label": "Icon size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 18,
+      "visible_if": "{{ block.settings.show_actions }}"
+    },
+    {
+      "type": "range",
+      "id": "actions_border_width",
+      "label": "Actions border width",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ block.settings.show_actions }}"
+    },
+    {
+      "type": "range",
+      "id": "actions_border_radius",
+      "label": "Actions border radius",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ block.settings.show_actions }}"
+    },
+    {
+      "type": "color",
+      "id": "actions_border_color",
+      "label": "Actions border color",
+      "default": "#e53935",
+      "visible_if": "{{ block.settings.show_actions }}"
+    },
+    {
+      "type": "color",
+      "id": "actions_hover_background",
+      "label": "Hover background",
+      "default": "#111111",
+      "visible_if": "{{ block.settings.show_actions }}"
+    },
+    {
+      "type": "color",
+      "id": "actions_hover_text_color",
+      "label": "Hover text color",
+      "default": "#ffffff",
+      "visible_if": "{{ block.settings.show_actions }}"
+    }
+  ]
+}
+{% endschema %}

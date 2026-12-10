@@ -1,0 +1,275 @@
+{% doc %}
+  @prompt
+    create a rich text content block that connects to this metafield: custom.non_tab_product_info
+    
+    The block will not display if the field is empty. It will need to pass the HTML that is added to the metafield. , GIve me the option to add a fall back text or field or change the field if needed. 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% liquid
+  assign metafield_namespace = block.settings.metafield_namespace
+  assign metafield_key = block.settings.metafield_key
+  assign metafield_value = product.metafields[metafield_namespace][metafield_key]
+  
+  if metafield_value != blank
+    assign content_to_display = metafield_value
+  elsif block.settings.fallback_content != blank
+    assign content_to_display = block.settings.fallback_content
+  else
+    assign content_to_display = blank
+  endif
+%}
+
+{% if content_to_display != blank %}
+  {% style %}
+    .ai-rich-text-content-{{ ai_gen_id }} {
+      display: block;
+      width: {{ block.settings.desktop_width_percent }}%;
+      max-width: 100%;
+      padding: {{ block.settings.padding_top }}px {{ block.settings.padding_horizontal }}px {{ block.settings.padding_bottom }}px {{ block.settings.padding_horizontal }}px;
+      background-color: {{ block.settings.background_color }};
+      border-radius: {{ block.settings.border_radius }}px;
+    }
+
+    .ai-rich-text-content-{{ ai_gen_id }} * {
+      color: {{ block.settings.text_color }};
+    }
+
+    .ai-rich-text-content-{{ ai_gen_id }} h1,
+    .ai-rich-text-content-{{ ai_gen_id }} h2,
+    .ai-rich-text-content-{{ ai_gen_id }} h3,
+    .ai-rich-text-content-{{ ai_gen_id }} h4,
+    .ai-rich-text-content-{{ ai_gen_id }} h5,
+    .ai-rich-text-content-{{ ai_gen_id }} h6 {
+      color: {{ block.settings.heading_color }};
+      margin-top: 0;
+      margin-bottom: 12px;
+    }
+
+    .ai-rich-text-content-{{ ai_gen_id }} p {
+      margin-top: 0;
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .ai-rich-text-content-{{ ai_gen_id }} p:last-child {
+      margin-bottom: 0;
+    }
+
+    .ai-rich-text-content-{{ ai_gen_id }} ul,
+    .ai-rich-text-content-{{ ai_gen_id }} ol {
+      margin-top: 0;
+      margin-bottom: 16px;
+      padding-left: 24px;
+    }
+
+    .ai-rich-text-content-{{ ai_gen_id }} li {
+      margin-bottom: 8px;
+    }
+
+    .ai-rich-text-content-{{ ai_gen_id }} a {
+      color: {{ block.settings.link_color }};
+      text-decoration: underline;
+    }
+
+    .ai-rich-text-content-{{ ai_gen_id }} a:hover {
+      color: {{ block.settings.link_hover_color }};
+    }
+
+    .ai-rich-text-content-{{ ai_gen_id }} strong,
+    .ai-rich-text-content-{{ ai_gen_id }} b {
+      font-weight: 600;
+    }
+
+    .ai-rich-text-content-{{ ai_gen_id }} img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 16px 0;
+    }
+
+    .ai-rich-text-content-{{ ai_gen_id }} table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+    }
+
+    .ai-rich-text-content-{{ ai_gen_id }} table td,
+    .ai-rich-text-content-{{ ai_gen_id }} table th {
+      padding: 8px;
+      border: 1px solid {{ block.settings.text_color }};
+    }
+
+    @media screen and (max-width: 749px) {
+      .ai-rich-text-content-{{ ai_gen_id }} {
+        width: 100%;
+        padding: {{ block.settings.padding_top_mobile }}px {{ block.settings.padding_horizontal_mobile }}px {{ block.settings.padding_bottom_mobile }}px {{ block.settings.padding_horizontal_mobile }}px;
+      }
+    }
+  {% endstyle %}
+
+  <div
+    class="ai-rich-text-content-{{ ai_gen_id }}"
+    {{ block.shopify_attributes }}
+  >
+    {{ content_to_display }}
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Rich text content",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content source"
+    },
+    {
+      "type": "text",
+      "id": "metafield_namespace",
+      "label": "Metafield namespace",
+      "default": "custom"
+    },
+    {
+      "type": "text",
+      "id": "metafield_key",
+      "label": "Metafield key",
+      "default": "non_tab_product_info"
+    },
+    {
+      "type": "richtext",
+      "id": "fallback_content",
+      "label": "Fallback content",
+      "info": "Displays when metafield is empty"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding (desktop)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding (desktop)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal",
+      "label": "Horizontal padding (desktop)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal_mobile",
+      "label": "Horizontal padding (mobile)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Headings",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Links",
+      "default": "#dc2828"
+    },
+    {
+      "type": "color",
+      "id": "link_hover_color",
+      "label": "Links hover",
+      "default": "#dc2828"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Rich text content"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

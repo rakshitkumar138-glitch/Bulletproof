@@ -1,0 +1,189 @@
+.boost-sd-container .boost-sd__filter-option-heading {
+  font-size: 18px;
+    line-height: 28px;
+    font-weight: 400;
+    font-family: 'Bebas Neue';
+}
+.boost-sd__filter-option-range-slider--style-1 .noUi-connect {
+    border: 2px solid #141414!important;
+}
+.boost-sd__filter-option-range-slider--style-1 .noUi-origin .noUi-handle {
+    border: 2px solid #141414!important;
+}
+.template-squat-arm slideshow-container {
+    border: 1px solid #ddd;
+}
+
+.template-squat-arm button.slideshow-control {
+    border: 1px solid #ddd;
+}
+/* ─────────────────────────────────────────────────────────────
+   Collection Cards — Mobile Fix
+   Fixes collection name clipping on mobile Bento layout.
+   Forces content to bottom of card and removes overflow clip.
+───────────────────────────────────────────────────────────────── */
+@media screen and (max-width: 749px) {
+
+  /* Ensure card has enough height to show content */
+  .collection-card--image-bg {
+    min-height: 200px !important;
+  }
+
+  /* Push content to bottom of card, remove clipping */
+  .collection-card__inner {
+    overflow: visible !important;
+    position: relative !important;
+    justify-content: flex-end !important;
+    align-items: flex-end !important;
+  }
+
+  /* Reset absolute positioning so content flows naturally */
+  .collection-card__content {
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Reduce collection title size on mobile */
+.collection-card__content .group-block p {
+  font-size: 24px !important;
+}
+
+.rack-was {
+    padding: 20px 0;
+}
+
+.btm-cnt-bx {
+    padding: 20px 0;
+    border-bottom: 1px solid #ddd;
+    border-right: 0px;
+}
+
+.five-ways {
+    padding: 30px 20px;
+}
+
+.diff-way-lst {
+    padding: 20px 20px;
+}
+
+.insta-feed {
+    width: 100%;
+    flex: inherit !important;
+}
+.lst-hero .group-block-content {
+    gap: 0 15px;
+}
+.diff-tool .cnt-box {
+    padding-bottom: 0 !important;
+}
+
+.diff-tool .cnt-box .group-block-content {
+    padding-bottom: 0 !important;
+    gap: 0;
+}
+.section-vts-faq .vf {
+    padding: 50px 20px !important;
+}
+}
+/* ─────────────────────────────────────────────────────────────
+   Community Section — Image Row Mobile Horizontal Scroll Fix
+   Overrides the --flex-wrap-mobile inline style variable.
+───────────────────────────────────────────────────────────────── */
+@media screen and (max-width: 749px) {
+  #shopify-section-template--19113434710131__section_KXTrAU .layout-panel-flex {
+    --flex-wrap-mobile: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 0 !important;
+    padding-left: 0 !important;
+    justify-content: flex-start !important;
+  }
+
+  #shopify-section-template--19113434710131__section_KXTrAU .image-block {
+    min-width: 80vw !important;
+    flex-shrink: 0 !important;
+    scroll-snap-align: start;
+  }
+}
+/* ─── End Community Section Mobile Fix ────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────
+   Sign in / Create Account Modal — Mobile Fix
+   Prevents the modal from being cut off on mobile screens.
+───────────────────────────────────────────────────────────────── */
+@media screen and (max-width: 749px) {
+  .customer-login-drawer,
+  .drawer--account {
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+    bottom: 0 !important;
+    top: auto !important;
+  }
+  div#shopify-section-template--24676438573171__section_GkzGxk .custom-section-background img {
+    background: #000 !important;
+    opacity: 0;
+  }
+  div#shopify-section-template--24676438573171__section_GkzGxk .custom-section-background .background-image-container {
+      background: #1a1b1d;
+  }
+  div#shopify-section-template--24676438573171__section_3bkzeA .custom-section-background .background-image-container {
+    background: #0d0d0d;
+}
+
+div#shopify-section-template--24676438573171__section_3bkzeA .custom-section-background .background-image-container img {
+    opacity: 0;
+}
+}
+/* ─── End Sign in Modal Mobile Fix ────────────────────────── */
+
+
+
+
+/* ==== New Products template ( 30-Oct-2026 ) ============================= */
+
+.custom-container {
+    max-width: 1640px;
+    margin: 0 auto;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+.spping-instru {
+    border: 1px solid #D9D9D9;
+    border-radius: 15px;
+}
+.spping-instru  .__heading {
+    padding: 14px 24px;
+    background: rgb(220 40 40 / 10%);
+    border-radius: 15px 15px 0 0;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+.spping-instru .__description {
+    padding: 12px 24px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    margin: 0;
+}
+.spping-instru .__input-wrapper label {
+    display: none;
+}
+.__input-wrapper textarea {
+    height: 80px;
+    padding: 16px;
+    border: 0;
+    background: #f2f2f5;
+}
+.spping-instru .__field {
+    padding: 24px;
+    padding-top: 0;
+}
+
+body.gm-menu-installed .gm-menu.gm-menu-183286 .gm-item.gm-level-0 > .gm-target{padding: 15px 10px !important;}
+.template-vts-new-template img.mounting-setup__image {
+    border: 1px solid #ddd;
+}

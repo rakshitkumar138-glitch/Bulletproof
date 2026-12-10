@@ -1,0 +1,26 @@
+{%- comment -%}
+  Renders border override CSS
+{%- endcomment -%}
+{% assign border_opacity = settings.border_opacity | divided_by: 100.0 %}
+{% assign border_color = settings.border_color | color_modify: 'alpha', border_opacity %}
+ {% assign shadow_opacity = block.settings.shadow_opacity | divided_by: 100.0 %}
+  {% assign shadow_color = block.settings.shadow_color | color_modify: 'alpha', shadow_opacity %}
+
+--border-width: {{ settings.border_top }}px
+    {{ settings.border_right }}px
+    {{ settings.border_bottom }}px
+    {{ settings.border_left }}px; --border-style: {{ settings.border }};border-color: {{ border_color }}; --border-radius:
+{{ settings.border_radius }}px; {% if settings.border_radius > 0 %} overflow: hidden; {% endif %}
+{% if block.settings.enable_shadow %}
+  box-shadow:
+    {{ block.settings.shadow_horizontal }}px
+    {{ block.settings.shadow_vertical }}px
+    {{ block.settings.shadow_blur }}px
+    {{ block.settings.shadow_spread }}px
+    {{ shadow_color }};
+{% else %}
+  box-shadow: none;
+{% endif %}
+
+
+

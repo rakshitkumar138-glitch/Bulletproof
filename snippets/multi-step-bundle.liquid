@@ -1,0 +1,1918 @@
+            {% assign steps = product.metafields.custom.bundle.value %}
+            <!-- Pre-Built BUNDLE -->
+            {% assign step_prebuilt = steps.prebuilt.value %}
+            <div class="form-upper-card">
+                <div class="form-heading">
+                  <p>{{ step_prebuilt.subheading }}</p>
+                  <h4>{{ step_prebuilt.step_name }}</h4>
+                </div>
+                <div class="bundle-builder">
+
+                <!-- BUNDLE OPTIONS -->
+                <div class="form-upper-items">
+                  {% for option in step_prebuilt.option_1.value %}
+                    {% assign total_price = 0 %}
+                    {% assign variant_ids = '' %}
+                    {% for items in option.bundle_items.value %}
+                      {% assign total_price = total_price | plus: items.price %}
+                      {% unless forloop.first %}{% assign variant_ids = variant_ids | append: ',' %}{% endunless %}
+                      {% assign variant_ids = variant_ids | append: items.id %}
+                    {% endfor %}
+                    <label class="bundle-card">
+                      <input 
+                        type="radio" 
+                        name="bundle_path" 
+                        value="{% if option.bundle_name != blank %}{{ option.bundle_name }}{% endif %}"
+                        data-variants="{{ variant_ids }}"
+                        data-prices="{{ total_price }}"
+                      >
+                      <div class="bundle-card-inner">
+                        
+                        <div class="bundle-card-icon">
+                          {% render 'icon-new' %}
+                        </div>
+
+                        <div class="bundle-card-body">
+                          <h3 class="bundle-card-title">{{ option.bundle_name }}</h3>
+                          <p class="bundle-card-tagline">{{ option.subheading }}</p>
+
+                          <ul class="bundle-card-features">
+                            {% for item in option.highlights.value %}
+                              <li>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                  <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span>{{ item }}</span>
+                              </li>
+                            {% endfor %}
+                          </ul>
+
+                          <button type="button" class="bundle-card-cta">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <circle cx="9" cy="21" r="1"></circle>
+                              <circle cx="20" cy="21" r="1"></circle>
+                              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                            </svg>
+                            ADD TO CART — {{ total_price | money_without_trailing_zeros }}
+                          </button>
+                        </div>
+
+                        <div class="bundle-card-price">
+                          {{ total_price | money_without_trailing_zeros }}
+                        </div>
+
+                      </div>
+                    </label>
+                  {% endfor %}
+                </div>
+
+
+
+                  </div> 
+
+
+               
+        
+                <div class="form-upper-ctas">
+                  <button type="button" class="form-cta primary js-open-builder" data-target="build">
+                    Build Your Own
+                  </button>
+                </div>
+                
+            </div>
+    
+            <form id="configForm" class="multi-step-form" style="display:none;">
+                {% assign step_1 = steps.step_1.value %}
+                {% comment %} FIX 2: build video arrays WITHOUT leading empty element {% endcomment %}
+                {% assign video_text_array = '' | split: ',' %}
+                {% assign video_url_array = '' | split: ',' %}
+                {% for item in step_1.videos.value %}
+                    {% assign video_text_array = video_text_array | append: item.text | append: '||' %}
+                    {% assign video_url_array = video_url_array | append: item.url | append: '||' %}
+                {% endfor %}
+                {% assign video_text_array = video_text_array | split: '||' %}
+                {% assign video_url_array = video_url_array | split: '||' %}
+              <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+              <fieldset class="form-step active" data-flow="config">
+                <div class="form-lower-card">
+                  <div class="form-heading">
+                    <h4>Options</h4>
+                    <p>Select your preferred options</p>
+                  </div> 
+                  <div class="form-option-wrapper mt-30">
+                    <div class="form-option-item">
+                        <div class="form-option-item-head">
+                            <h5>Frame Color</h5>
+                            <a href="{{ video_url_array[1] }}" class="form-option-item-link">{{ video_text_array[1] }}</a>
+                        </div>
+                        <div class="form-option-label-list">
+                            {% comment %} FIX 3: radio names prefixed with config_ to avoid cross-form interference {% endcomment %}
+                            <label class="form-option-label-item  uppercase checker">
+                                <div class="form-option-label-color">
+                                  <span class="color" style="--color:rgb(26, 26, 26)"> </span>  
+                                  <input type="radio" checked name="config_frameColor" value="Matte Black" required>  
+                                  Matte Black 
+                                </div>
+                                <span class="icon">{% render 'check-icon' %}</span>  
+                            </label>
+                            <label class="form-option-label-item  uppercase checker">
+                                <div class="form-option-label-color">
+                                  <span class="color" style="--color:rgb(220, 38, 38)"> </span>  
+                                  <input type="radio"  name="config_frameColor" value="Racing Red">  
+                                  Racing Red  
+                                </div>
+                                <span class="icon">{% render 'check-icon' %}</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-option-item">
+                        <div class="form-option-item-head">
+                            <h5>Upright Size</h5>*
+                            <a href="{{ video_url_array[2] }}" class="form-option-item-link">{{ video_text_array[2] }}</a>
+                        </div>
+                        <div class="form-option-label-list">
+                            {% for option in step_1.option_1.value %}
+                                <label class="form-option-label-item checker">
+                                    <input 
+                                        type="radio" 
+                                        name="config_uprightSize" 
+                                        value="{{ option.upright_size }}" 
+                                        required
+                                    >
+                                    <h6>{{ option.upright_size }}</h6>
+                                    <p>{{ option.info }}</p>
+                                    <span class="icon">{% render 'check-icon' %}</span>  
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="form-option-item">
+                        <div class="form-option-item-head">
+                            <h5>Pin Size</h5>
+                            <a href="{{ video_url_array[3] }}" class="form-option-item-link">{{ video_text_array[3] }}</a>
+                        </div>
+                        <div class="form-option-label-list x2">
+                            {% for option in step_1.option_2.value %}
+                                <label class="form-option-label-item checker">
+                                    <input 
+                                        type="radio" 
+                                        name="config_pinSize" 
+                                        value="{{ option.pin_size }}" 
+                                        required
+                                    >
+                                    <h6>{{ option.pin_size }}</h6>
+                                    <p>{{ option.info }}</p> 
+                                    <span class="icon">{% render 'check-icon' %}</span>  
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                  
+                  </div>
+                  <div class="step-form-controls"> 
+                    <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                    <button type="button" class="next-btn form-cta primary">ADD TO CART</button>
+                  </div>
+                </div>
+              </fieldset>
+            </form>            
+
+            {% comment %} build own form {% endcomment %}
+            <form id="buildForm" class="multi-step-form" style="display:none;">
+                <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                
+
+              <!-- Step-1 Base Options  -->
+              <fieldset class="form-step" data-flow="scratch">
+              <div class="form-lower-card scratch">
+              {%- assign v = product.selected_or_first_available_variant -%}
+              {%- assign featured = product.featured_media -%}
+
+              <div class="configration-card">
+              <div class="configration-card-thumb">
+              {%- if featured != blank -%}
+              <img
+              src="{{ featured | image_url: width: 600 }}"
+              srcset="
+              {{ featured | image_url: width: 360 }} 360w,
+              {{ featured | image_url: width: 480 }} 480w,
+              {{ featured | image_url: width: 600 }} 600w,
+              {{ featured | image_url: width: 800 }} 800w
+              "
+              sizes="(max-width: 749px) 120px, 180px"
+              width="{{ featured.width }}"
+              height="{{ featured.height }}"
+              loading="lazy"
+              alt="{{ featured.alt | default: product.title | escape }}"
+              >
+              {%- else -%}
+              <img src="{{ 'placeholder-image' | placeholder_svg_tag }}" alt="{{ product.title | escape }}">
+              {%- endif -%}
+              </div>
+
+              <div class="configration-card-content">
+              <h3>{{ product.title }}</h3>
+              <p>Configure your frame, upright size, and pin options</p>
+
+              <div class="configration-card-label">
+              <span class="ccl-sm">Current Total:</span>
+              <span class="ccl-lg js-bundle-total">{{ product.selected_or_first_available_variant.price | money }}</span>
+              </div>
+              </div>
+              </div>
+
+              {% comment %} Re-build step_1 video arrays for buildForm (same step data) {% endcomment %}
+              {% assign build_step1_text_array = '' | split: ',' %}
+              {% assign build_step1_url_array = '' | split: ',' %}
+              {% for item in step_1.videos.value %}
+              {% assign build_step1_text_array = build_step1_text_array | append: item.text | append: '||' %}
+              {% assign build_step1_url_array = build_step1_url_array | append: item.url | append: '||' %}
+              {% endfor %}
+              {% assign build_step1_text_array = build_step1_text_array | split: '||' %}
+              {% assign build_step1_url_array = build_step1_url_array | split: '||' %}
+
+              {% comment %} ---- Step-1 options pulled dynamically from product variants ---- {% endcomment %}
+              {%- assign frameColorOpt = null -%}
+              {%- assign uprightSizeOpt = null -%}
+              {%- assign pinSizeOpt = null -%}
+              {%- for opt in product.options_with_values -%}
+              {%- case opt.name -%}
+              {%- when 'Frame Color' -%}{%- assign frameColorOpt = opt -%}
+              {%- when 'Frame Size' -%}{%- assign uprightSizeOpt = opt -%}
+              {%- when 'PIN' -%}{%- assign pinSizeOpt = opt -%}
+              {%- endcase -%}
+              {%- endfor -%}
+
+              <div class="form-option-wrapper mt-30">
+              <div class="form-option-item">
+              <div class="form-option-item-head">
+              <h5>Frame Color</h5>
+              <a href="{{ build_step1_url_array[1] }}" class="form-option-item-link">{{ build_step1_text_array[1] }}</a>
+              </div>
+              <div class="form-option-label-list">
+              {%- if frameColorOpt -%}
+              {%- for value in frameColorOpt.values -%}
+              <label class="form-option-label-item uppercase checker">
+              <div class="form-option-label-color">
+              {%- if value.swatch.image -%}
+                  <span class="color" style="background-image:url({{ value.swatch.image | image_url: width: 48 }});background-size:cover;"> </span>
+              {%- elsif value.swatch.color -%}
+                  <span class="color" style="--color:{{ value.swatch.color }}"> </span>
+              {%- else -%}
+                  <span class="color" style="--color:#cccccc"> </span>
+              {%- endif -%}
+              <input type="radio" name="build_frameColor" value="{{ value.name | escape }}"{% if forloop.first %} checked required{% endif %}>
+              {{ value.name }}
+              </div>
+              <span class="icon">{% render 'check-icon' %}</span>
+              </label>
+              {%- endfor -%}
+              {%- endif -%}
+              </div>
+              </div>
+              <div class="form-option-item">
+              <div class="form-option-item-head">
+              <h5>Upright Size</h5>
+              <a href="{{ build_step1_url_array[2] }}" class="form-option-item-link">{{ build_step1_text_array[2] }}</a>
+              </div>
+              <div class="form-option-label-list">
+              {%- if uprightSizeOpt -%}
+              {%- for value in uprightSizeOpt.values -%}
+              <label class="form-option-label-item checker">
+              <input type="radio" name="build_uprightSize" value="{{ value.name | escape }}" required>
+              <h6>{{ value.name }}</h6>
+              <span class="icon">{% render 'check-icon' %}</span>
+              </label>
+              {%- endfor -%}
+              {%- endif -%}
+              </div>
+              </div>
+              <div class="form-option-item">
+              <div class="form-option-item-head">
+              <h5>Pin Size</h5>
+              <a href="{{ build_step1_url_array[3] }}" class="form-option-item-link">{{ build_step1_text_array[3] }}</a>
+              </div>
+              <div class="form-option-label-list x2">
+              {%- if pinSizeOpt -%}
+              {%- for value in pinSizeOpt.values -%}
+              <label class="form-option-label-item checker">
+              <input type="radio" name="build_pinSize" value="{{ value.name | escape }}" required>
+              <h6>{{ value.name }}</h6>
+              <span class="icon">{% render 'check-icon' %}</span>
+              </label>
+              {%- endfor -%}
+              {%- endif -%}
+              </div>
+              </div>
+              </div>
+              <div class="step-form-controls">
+              <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+              <button type="button" class="next-btn form-cta primary">Next</button>
+              </div>
+              </div>
+              </fieldset>              
+
+
+                <!-- Step-2 Load Source  -->
+                <fieldset class="form-step both" data-flow="both">
+                    {% assign step_2 = steps.step_2.value %}
+                    {% comment %} FIX 2 applied: video arrays built after loop with || separator, no leading empty element {% endcomment %}
+                    {% assign step2_text_array = '' %}
+                    {% assign step2_url_array = '' %}
+                    {% for item in step_2.videos.value %}
+                        {% assign step2_text_array = step2_text_array | append: item.text | append: '||' %}
+                        {% assign step2_url_array = step2_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step2_text_array = step2_text_array | split: '||' %}
+                    {% assign step2_url_array = step2_url_array | split: '||' %}
+                  <div class="form-lower-card">
+                    <div class="form-heading">
+                      <h4>{{ step_2.step_name }}</h4>
+                      <p>{{ step_2.subheading }}</p>
+                      <a href="{{ step2_url_array[0] }}" class="form-option-item-link">{{ step2_text_array[0] }}</a>
+                    </div>
+                    <div class="form-upper-items load-source-type">
+                        {% for option in step_2.option_1.value %}
+                            <label class="form-upper-item checker">
+                                <input 
+                                    type="radio" 
+                                    name="loadSourceType" 
+                                    value="{% if option.load_source_type == "Cable Based" %}cable{% else %}lever{% endif %}" 
+                                    required
+                                >
+                                <span class="form-upper-item-icon">
+                                    {% assign icon = option.load_source_type %}
+                                    {% case icon %}
+                                    {% when 'Cable Based' %}
+                                        {% render 'icon-cable' %}
+                                    {% when 'Lever Based' %}
+                                        {% render 'icon-lever' %}
+                                    {% endcase %}
+                                </span>
+                                <h3>{{ option.load_source_type }}</h3>
+                                <p>{{ option.info }}</p>           
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <div class="step-form-controls"> 
+                      <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                      <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                    </div>
+                  </div>
+                </fieldset>            
+
+
+                 
+                 <!-- Step-3 Cable System Type  -->
+                <fieldset class="form-step cable" data-flow="cable">
+                    {% assign step_3 = steps.step_3.value %}
+                    {% assign step3_text_array = '' %}
+                    {% assign step3_url_array = '' %}
+                    {% for item in step_3.videos.value %}
+                        {% assign step3_text_array = step3_text_array | append: item.text | append: '||' %}
+                        {% assign step3_url_array = step3_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step3_text_array = step3_text_array | split: '||' %}
+                    {% assign step3_url_array = step3_url_array | split: '||' %}
+                  <div class="form-lower-card">
+                    <div class="form-heading">
+                      <h4>{{ step_3.step_name }}</h4>
+                      <p>{{ step_3.subheading }}</p>
+                    </div>
+                    <div class="form-upper-items load-source-type">
+                        {% for option in step_3.option_1.value %}
+                            <label class="form-upper-item checker">
+                                <input 
+                                    type="radio" 
+                                    name="cableSystemType" 
+                                    value="{% if option.cable_system_type == "Own System" %}ownSystem{% else %}ourSystem{% endif %}" 
+                                    required
+                                >
+                                <span class="form-upper-item-icon">
+                                        {% assign icon = option.cable_system_type %}
+                                        {% case icon %}
+                                        {% when 'Own System' %}
+                                            {% render 'icon-setting' %}
+                                        {% when 'Our System' %}
+                                            {% render 'icon-system' %}
+                                        {% endcase %}
+                                </span>
+                                <h3>{{ option.cable_system_type }}</h3>
+                                <p>{{ option.info }}</p>           
+                            </label>
+                        {% endfor %} 
+                    </div>
+                    <div class="step-form-controls"> 
+                      <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                      <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                    </div>
+                  </div>
+                </fieldset>                
+
+
+                 <!-- Step-4 Configure Your Cable System  -->
+                <fieldset class="form-step ownSystem" data-flow="cable ownSystem">
+                    {% assign step_4 = steps.step_4.value %}
+                    {% assign step4_text_array = '' %}
+                    {% assign step4_url_array = '' %}
+                    {% for item in step_4.videos.value %}
+                        {% assign step4_text_array = step4_text_array | append: item.text | append: '||' %}
+                        {% assign step4_url_array = step4_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step4_text_array = step4_text_array | split: '||' %}
+                    {% assign step4_url_array = step4_url_array | split: '||' %}
+                  <div class="form-lower-card">
+                    <div class="form-heading">
+                      <h4>{{ step_4.step_name }}</h4>
+                      <p>{{ step_4.subheading }}</p>
+                    </div>
+
+                    <div class="form-option-wrapper">
+                      <div class="form-option-item">
+                        <div class="form-option-item-head">
+                          <h5>Cam Type</h5>
+                        </div>
+
+                        <div class="form-option-label-list x2">
+                            {% for option in step_4.option_1.value %}
+                              {% assign items_price = 0 %}
+                                <label class="form-option-label-item checker">
+                                    <input 
+                                        type="radio" 
+                                        name="camType" 
+                                        value="{% if option.cam_type == "Cam" %}cam{% else %}crossbow{% endif %}" 
+                                        required
+                                        {% if option.product.value %}
+                                        data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                        data-prices="{% assign items_price = 0 %}{% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}{{ items_price }}" 
+                                        {% endif %}
+                                    >
+                                    <h6>{{ option.cam_type}}</h6>
+                                    <p>{{ option.info }}</p>
+                                    <span class="icon">{% render 'check-icon' %}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                      </div>
+                      <div class="camtype mt-30">
+                        <div class="form-option-item">
+                          <div class="form-option-item-head">
+                            <h5>Choose Ratio</h5>
+                          </div>
+
+                          <div class="form-option-label-list x2">
+                            {% for option in step_4.option_2.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                <label class="form-option-label-item checker">
+                                <input 
+                                    type="radio" 
+                                    name="step4_chooseRatio" 
+                                    value="{{ option.ratio }}"
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}
+                                    required
+                                >
+                                <h6>{{ option.ratio }}</h6>
+                                <p>{{ option.info }}</p>
+                                <p class="red info">{% render 'info' %} {{  option.warning }}</p>
+                                <span class="icon">{% render 'check-icon' %}</span>
+                                </label>
+                            {% endfor %}
+                          </div>
+                        </div>
+                        <div class="form-option-item">
+                          <div class="form-option-item-head">
+                            <h5>Want the Guide Pulley Bracket? Choose Location (Optional)</h5>
+                          </div>
+
+                          <div class="form-option-label-list x2">
+                            {% for option in step_4.option_3.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                <label class="form-option-label-item checker">
+                                <input 
+                                    type="radio" 
+                                    name="guidePulleyBracketPosition" 
+                                    value="{{ option.location }}"
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}
+                                >
+                                <h6>{{ option.location }}</h6>
+                                <p>{{ option.info }}</p>
+                                <span class="icon">{% render 'check-icon' %}</span>
+                                </label>
+                            {% endfor %}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="crossbowType mt-30">                        
+                        <div class="form-option-item">
+                          <div class="form-option-item-head">
+                              <h5>Quantity</h5>
+                          </div>
+                          <div class="form-option-label-list x2">
+                                {% for option in step_4.option_4.value %}
+                                  {% assign items_price = 0 %}
+                                  {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                <label class="form-option-label-item checker">
+                                    <input 
+                                        type="radio" 
+                                        name="camQuantity"
+                                        {% if option.product.value %}
+                                        data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                        data-prices="{{ items_price }}" 
+                                        {% endif %}                                        
+                                    >  
+                                    <h6>{{ option.quantity }}</h6> 
+                                    <p>{{ option.info }}</p>
+                                    <p class="red info"> 
+                                        {% render 'info' %}
+                                        Includes lead cable
+                                    </p>
+                                    <span class="icon">{% render 'check-icon' %}</span> 
+                                </label>
+                                {% endfor %}
+                          </div>
+                        </div>
+                        <div class="form-option-item">
+                          <div class="form-option-item-head">
+                              <h5>Cam Ratio</h5>
+                          </div>
+                          <div class="form-option-label-list x2">
+                            {% for option in step_4.option_5.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                              <label class="form-option-label-item checker">
+                                  <input 
+                                    type="radio" 
+                                    name="camRatio"
+                                    required
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}                                   
+                                >  
+                                  <h6>{{ option.ratio }}</h6> 
+                                  <p>{{ option.info }}</p>
+                                  <span class="icon">{% render 'check-icon' %}</span> 
+                              </label>
+                            {% endfor %}
+                          </div>
+                        </div>
+                        <div class="form-option-item">
+                          <div class="form-option-item-head">
+                              {% comment %} FIX 4: renamed from camRatioYesNo to topPulleyBracket to avoid name collision {% endcomment %}
+                              <h5>Want the Top Guide Pulley Bracket (Optional)</h5>
+                          </div>
+                          <div class="form-option-label-list x2">
+                            {% for option in step_4.option_6.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                              <label class="form-option-label-item checker">
+                                  <input 
+                                    type="radio" 
+                                    name="topPulleyBracket"
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}                                    
+                                >  
+                                  <h6>{{ option.pulley_bracket}}</h6> 
+                                  <span class="icon">{% render 'check-icon' %}</span> 
+                              </label>
+                            {% endfor %}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="step-form-controls">
+                        <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                        <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>                
+                
+
+
+                 <!-- Step-5 Do You Already Own Our System  -->
+                <fieldset class="form-step ourSystem" data-flow="cable ourSystem">
+                    {% assign step_5 = steps.step_5.value %}
+                    {% assign step5_text_array = '' %}
+                    {% assign step5_url_array = '' %}
+                    {% for item in step_5.videos.value %}
+                        {% assign step5_text_array = step5_text_array | append: item.text | append: '||' %}
+                        {% assign step5_url_array = step5_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step5_text_array = step5_text_array | split: '||' %}
+                    {% assign step5_url_array = step5_url_array | split: '||' %}
+                  <div class="form-lower-card">
+                    <div class="form-heading">
+                      <h4>{{ step_5.step_name }}</h4> 
+                      <p>{{ step_5.subheading }}</p>
+                    </div> 
+                    <div class="form-upper-items load-source-type kamal">
+                        {% for option in step_5.option_1.value %}
+                          {% assign items_price = 0 %}
+                          {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                          {% comment %} Ownership answer: "…purchase/need" => buys (adds to cart); otherwise info-only. {% endcomment %}
+                          {% assign os_dc = option.our_system | downcase %}
+                          {% assign is_purchase_opt = false %}
+                          {% if os_dc contains 'purchase' or os_dc contains 'need' %}{% assign is_purchase_opt = true %}{% endif %}
+                            <label class="form-upper-item checker form-option-label-item  text-left">
+                                <input 
+                                    type="checkbox" 
+                                    name="alreadyOwnOurSystem"
+                                    value="{% if is_purchase_opt %}purchase{% else %}own{% endif %}"
+                                    data-cart-gate="{% if is_purchase_opt %}normal{% else %}never{% endif %}"
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}                                     
+                                >
+                                <span class="form-upper-item-icon sm">
+                                        {% assign icon = option.our_system %}
+                                        {% case icon %}
+                                        {% when 'Yes, I Own One' %}
+                                            {% render 'icon-new' %}
+                                        {% when 'No, I Need To Purchase' %}
+                                          {% render 'icon-cart' %}
+                                        {% endcase %}                                    
+                                </span>
+                                <h3>{{ option.our_system }}</h3>
+                                <p>{{ option.info }}</p>    
+                                <span class="icon">{% render 'check-icon' %}</span>        
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <div class="form-option-item mt-30">
+                      <div class="form-option-item-head">
+                          <h5>Which System?</h5>
+                      </div>
+                      <div class="form-option-label-list x2">
+                        {% for option in step_5.option_2.value %}
+                          {% assign items_price = 0 %}
+                          {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                          <label class="form-option-label-item checker">
+                              <input 
+                                type="radio" 
+                                name="whichSystemOwn" 
+                                value="{% if option.label == "Load Trolley" %}trolley{% else %}vts{% endif %}" 
+                                required
+                                data-cart-gate="purchase"
+                                {% if option.product.value %}
+                                data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                data-prices="{{ items_price }}" 
+                                {% endif %}                                
+                            >  
+                              <h6>{{ option.label }}</h6>  
+                              <p>{{ option.info}}</p>
+                              <span class="icon">{% render 'check-icon' %}</span> 
+                          </label>
+                        {% endfor %}
+                      </div>
+                    </div>
+                    <div class="step-form-controls"> 
+                      <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                      <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                    </div>
+                  </div>
+                </fieldset>              
+
+
+
+                 <!-- Step-6 Configure Load Trolley  -->
+                <fieldset class="form-step trolley" data-flow="cable ourSystem trolley">
+                    {% assign step_6 = steps.step_6.value %}
+                    {% assign step6_text_array = '' %}
+                    {% assign step6_url_array = '' %}
+                    {% for item in step_6.videos.value %}
+                        {% assign step6_text_array = step6_text_array | append: item.text | append: '||' %}
+                        {% assign step6_url_array = step6_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step6_text_array = step6_text_array | split: '||' %}
+                    {% assign step6_url_array = step6_url_array | split: '||' %}
+                  <div class="form-lower-card">
+                    <div class="form-heading">
+                      {%  comment %}
+                        <h4>{{ step_6.step_name }}</h4>
+                        <p>{{ step_6.subheading }}</p>
+                      {% endcomment %}
+                      
+                    </div>
+                    <div class="form-option-wrapper">
+                      <div class="form-option-item">
+                        <div class="form-option-item-head">
+                            <h5>Choose Style</h5>
+                        </div>
+                        <div class="form-option-label-list">
+                            {% for option in step_6.option_1.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                <label class="form-option-label-item checker">
+                                    <input 
+                                        type="radio" 
+                                        name="trolleyStyle" 
+                                        required
+                                        {% if option.product.value %}
+                                        data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                        data-prices="{{ items_price }}" 
+                                        {% endif %}                                        
+                                    >  
+                                    <h6>{{ option.label }}</h6>  
+                                    <p>{{ option.info }}</p>
+                                    <span class="icon">{% render 'check-icon' %}</span> 
+                                </label>
+                            {% endfor %}
+                        </div>
+                      </div>
+                      <div class="form-option-item">
+                        <div class="form-option-item-head">
+                            <h5>Choose Cam</h5>
+                        </div>
+                        <div class="form-option-label-list x2">
+                            {% for option in step_6.option_2.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                <label class="form-option-label-item checker">
+                                    <input 
+                                        type="radio" 
+                                        name="choossCam" 
+                                        required
+                                        {% if option.product.value %}
+                                        data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                        data-prices="{{ items_price }}" 
+                                        {% endif %}                                        
+                                    >  
+                                    <h6 class="mb-0">{{ option.label }}</h6>  
+                                    <span class="icon">{% render 'check-icon' %}</span> 
+                                </label>
+                            {% endfor %}
+                        </div>
+                      </div>
+                      <div class="form-option-item">
+                        <div class="form-option-item-head">
+                            <h5>Choose Ratio</h5>
+                        </div>
+                        <div class="form-option-label-list x2">
+                            {% for option in step_6.option_3.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                            <label class="form-option-label-item checker">
+                                <input 
+                                    type="radio" 
+                                    name="step6_chooseRatio" 
+                                    required
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}                                    
+                                >  
+                                <h6 class="mb-0">{{ option.label }}</h6>  
+                                <span class="icon">{% render 'check-icon' %}</span> 
+                            </label>
+                            {% endfor %}
+                        </div>
+                      </div>
+                      <div class="form-option-item">
+                        <div class="form-option-item-head">
+                            <h5>Upright Preference for Pulley Setup</h5>
+                        </div>
+                        <div class="form-option-label-list x2">
+                            {% for option in step_6.option_4.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                            <label class="form-option-label-item checker">
+                                <input 
+                                    type="radio" 
+                                    name="preferencePulley" 
+                                    required
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}                                     
+                                >  
+                                <h6>{{ option.label }}</h6>  
+                                <p>{{ option.info }}</p>
+                                <span class="icon">{% render 'check-icon' %}</span> 
+                            </label>
+                            {% endfor %}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="step-form-controls">
+                      <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                      <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                    </div>
+                  </div>
+                </fieldset>                
+
+
+                 <!-- Step-7 Lever Position  
+                <fieldset class="form-step lever" data-flow="lever">
+                    {% assign step_7 = steps.step_7.value %}
+                    {% assign step7_text_array = '' %}
+                    {% assign step7_url_array = '' %}
+                    {% for item in step_7.videos.value %}
+                        {% assign step7_text_array = step7_text_array | append: item.text | append: '||' %}
+                        {% assign step7_url_array = step7_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step7_text_array = step7_text_array | split: '||' %}
+                    {% assign step7_url_array = step7_url_array | split: '||' %}
+                  <div class="form-lower-card">
+                    <div class="form-heading">
+                      <h4>{{ step_7.step_name }}</h4>
+                      <p>{{ step_7.subheading }}</p>
+                    </div>
+                    <div class="lever-position-label-list">
+                        {% for option in step_7.option_1.value %}
+                          {% assign items_price = 0 %}
+                          {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                            <label class="form-option-label-item checker">
+                                <input 
+                                    type="radio" 
+                                    name="leverPosition" 
+                                    value="{{ option.label }}" 
+                                    required
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}                                    
+                                >
+                                {% comment %} FIX 5: use pre-computed items_price instead of chaining .selected_or_first_available_variant on an array {% endcomment %}
+                                <h6 class="uppercase">{{ option.label }} <span>{{ items_price | money_without_trailing_zeros }}</span></h6>
+                                <p>{{ option.info }}</p> 
+                                <span class="icon">{% render 'check-icon' %}</span>  
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <div class="step-form-controls"> 
+                      <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                      <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                    </div>
+                  </div>
+                </fieldset>    -->               
+
+
+                <!-- Step-8 Lever Configuration  -->
+                <fieldset class="form-step lever2" data-flow="lever">
+                    {% assign step_8 = steps.step_8.value %}
+                    {% assign step8_text_array = '' %}
+                    {% assign step8_url_array = '' %}
+                    {% for item in step_8.videos.value %}
+                        {% assign step8_text_array = step8_text_array | append: item.text | append: '||' %}
+                        {% assign step8_url_array = step8_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step8_text_array = step8_text_array | split: '||' %}
+                    {% assign step8_url_array = step8_url_array | split: '||' %}
+                  <div class="form-lower-card">
+                    <div class="form-heading">
+                      <h4>{{ step_8.step_name }}</h4>
+                      <p>{{ step_8.subheading }}</p>
+                    </div>
+                    <div class="form-option-wrapper">
+                      <div class="form-option-item">
+                          <div class="form-option-item-head">
+                              <h5>Arm Type</h5>
+                          </div>
+                          <div class="form-option-label-list x2 configuration-label-item">
+                            {% for option in step_8.option_1.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                <label class="form-option-label-item checker">
+                                    <input 
+                                        type="checkbox"  
+                                        name="armtype" 
+                                        value="{{ option.label | handleize | replace: '-', '_' }}"
+                                        {% if forloop.first %}required{% endif %}
+                                        {% if option.product.value %}
+                                        data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                        data-prices="{{ items_price }}" 
+                                        {% endif %}                                    
+                                    >  
+                                    <h6>{{ option.label }}</h6>
+                                    <p>{{ option.info }}</p>
+                                    <span class="icon">{% render 'check-icon' %}</span>  
+                                </label>
+                            {% endfor %}
+                          </div>
+                      </div>
+                      <div class="form-option-item">
+                          <div class="form-option-item-head">
+                              <h5>Weight Horn</h5>
+                          </div>
+                          <div class="form-option-label-list x2 configuration-label-item">
+                            {% for option in step_8.option_2.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                              <label class="form-option-label-item checker">
+                                  <input 
+                                    type="checkbox" 
+                                    name="weighthorn" 
+                                    value="{{ option.label | handleize | replace: '-', '_' }}"
+                                    {% if forloop.first %}required{% endif %}
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}                                    
+                                >  
+                                  <h6>{{ option.label }}</h6>
+                                  <p>{{ option.info }}</p>
+                                  <span class="icon">{% render 'check-icon' %}</span>  
+                              </label>
+                            {% endfor %}
+                          </div>
+                      </div>                      
+                      <div class="form-option-item lever-optional-field">
+                          <div class="form-option-item-head">
+                              <h5>Multi Horn (Optional)</h5>
+                          </div>
+                          <div class="form-option-label-list x2 configuration-label-item">
+                            {% for option in step_8.option_3.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                <label class="form-option-label-item checker">
+                                    <input 
+                                        type="radio" 
+                                        name="multiHorn"
+                                        {% if option.product.value %}
+                                        data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                        data-prices="{{ items_price }}" 
+                                        {% endif %}                                         
+                                    >  
+                                    <h6>{{ option.label }}</h6>
+                                    <p>{{ option.info }}</p>
+                                    <span class="icon">{% render 'check-icon' %}</span>  
+                                </label>
+                            {%  endfor %}
+                          </div>
+                      </div>
+                    </div> 
+                    <div class="step-form-controls"> 
+                      <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                      <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                    </div>
+                  </div>
+                </fieldset>            
+              
+
+<!-- Step-9 Choose Your Lever Arm  -->
+                <fieldset class="form-step both2" data-flow="both">
+                    {% assign step_9 = steps.step_9.value %}
+                    {% assign step9_text_array = '' %}
+                    {% assign step9_url_array = '' %}
+                    {% for item in step_9.videos.value %}
+                        {% assign step9_text_array = step9_text_array | append: item.text | append: '||' %}
+                        {% assign step9_url_array = step9_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step9_text_array = step9_text_array | split: '||' %}
+                    {% assign step9_url_array = step9_url_array | split: '||' %}
+                  <div class="form-lower-card">
+                    <div class="form-heading">
+                      <h4>{{ step_9.step_name }}</h4>
+                      <p>{{ step_9.subheading }}</p>
+                    </div>
+                    <div class="lever-position-label-list">
+                        {% for option in step_9.option_1.value %} 
+                            {% assign items_price = 0 %}
+                            {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                            <label class="form-option-label-item checker">
+                                <input 
+                                    type="checkbox" 
+                                    name="choosearmlovel" 
+                                    value="{{ option.label | handleize | replace: '-', '_' }}"                                     
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}
+                                >  
+                                <h6>{{ option.label }}</h6>
+                                <p>{{ option.info }}</p>
+                                <h6 class="label__price">{{ items_price | money_without_trailing_zeros }}</h6>
+                                <span class="icon">{% render 'check-icon' %}</span>  
+                            </label>
+                        {% endfor %}
+                    </div> 
+
+                    <div class="step-form-controls"> 
+                      <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                      <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                    </div>
+                  </div>
+                </fieldset>            
+
+
+              <!-- Step-10+11 MERGED — Pads / Lock N Float (shown by Step 9 selection) -->
+                <fieldset class="form-step build_options_step pads_step lock_n_float" data-flow="build_options">
+                    {% assign step_10 = steps.step_10.value %}
+                    {% assign step_11 = steps.step_11.value %}
+                    {% assign step10_text_array = '' %}{% assign step10_url_array = '' %}
+                    {% for item in step_10.videos.value %}
+                        {% assign step10_text_array = step10_text_array | append: item.text | append: '||' %}
+                        {% assign step10_url_array = step10_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step10_text_array = step10_text_array | split: '||' %}
+                    {% assign step10_url_array = step10_url_array | split: '||' %}
+                    {% assign step11_text_array = '' %}{% assign step11_url_array = '' %}
+                    {% for item in step_11.videos.value %}
+                        {% assign step11_text_array = step11_text_array | append: item.text | append: '||' %}
+                        {% assign step11_url_array = step11_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step11_text_array = step11_text_array | split: '||' %}
+                    {% assign step11_url_array = step11_url_array | split: '||' %}
+                  <div class="form-lower-card">
+
+                    {% comment %} ===== PADS SECTION — revealed by Short/Long lever arm ===== {% endcomment %}
+                    <div class="merged-build-section pads-build-section" data-show-for="short_lever_arm long_lever_arm" style="display:none;">
+                      <div class="form-heading">
+                        <h4>{{ step_10.step_name }}</h4>
+                        <p>{{ step_10.subheading }}</p>
+                      </div>
+                      <div class="available-pads-wrapper"> 
+                        <div class="available-pads-item mt-30"> 
+                          <div class="form-option-item-head">
+                            <h5>Your Selected Pads</h5>
+                          </div>
+
+                          {% for option in step_10.option_1.value %} 
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                              {% assign pad_index = forloop.index %}
+                              <div class="selected-pads-box is-open">
+                              <div class="selected-pads-head">
+                                  <button type="button" class="selected-pads-head-button">
+                                  <h4>{{ option.label }}</h4>
+                                  <p>{{ option.info }}</p>
+                                  
+                                  </button>
+                                  
+                              </div>  
+
+                              <div class="selected-pads-list">
+
+                                  <div class="selected-pads-item">
+                                  <h5>Quantity</h5>
+                                  <div class="qty-selector">
+                                      <button type="button" class="qty-btn qty-minus">-</button>
+                                      <input 
+                                          type="number" 
+                                          class="qty-input" 
+                                          name="qty_pad_{{ pad_index }}" 
+                                          value="1" 
+                                          min="1"
+                                          {% if option.product.value %}
+                                          data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                          data-prices="{{ items_price }}" 
+                                          {% endif %}                                        
+                                      >
+                                      <button type="button" class="qty-btn qty-plus">+</button>
+                                  </div>
+                                  </div>
+
+                                  {% assign pad_product = option.single_product.value %}
+                                  {% if pad_product and pad_product.options_with_values.size > 0 %}
+                                    {% for opt in pad_product.options_with_values %}
+                                      {% unless opt.values.size == 1 and opt.values.first.name == 'Default Title' %}
+                                        <div class="selected-pads-item">
+                                          <h5>{{ opt.name }}</h5>
+                                          <div class="selected-pads-label-list">
+                                            {% for value in opt.values %}
+                                              <label class="selected-pads-label-item">
+                                                <input type="radio" name="pad_{{ pad_index }}_{{ opt.name | handleize }}" value="{{ value.name | escape }}">
+                                                <span>{{ value.name }}</span>
+                                              </label>
+                                            {% endfor %}
+                                          </div>
+                                        </div>
+                                      {% endunless %}
+                                    {% endfor %}
+                                  {% endif %}
+                              </div> 
+                              </div>
+                          {% endfor %} 
+                        </div>  
+
+                        {% comment %} ---- Curl Arm: own field of PRODUCT refs; multiselect, variations reveal on check ---- {% endcomment %}
+                        {% if step_10.curl_arm.value != blank %}
+                        <div class="available-pads-item mt-30">
+                          
+                          <div class="selected-pads-box is-open curl-arm-box">
+                            <div class="selected-pads-head">
+                                  <button type="button" class="selected-pads-head-button">
+                                  <h4>Curl Arm</h4>                                
+                                  </button>  
+                            </div>  
+                            <div class="selected-pads-list">
+                              {% for prod in step_10.curl_arm.value %}
+                                {% assign p_index = forloop.index %}
+                                <div class="curl-product">
+                                  <label class="form-option-label form-option-label-item checker curl-product-head">
+                                    <input 
+                                      type="checkbox"
+                                      class="js-curl-product"
+                                      name="curl_{{ p_index }}"
+                                      value="{{ prod.title | escape }}"
+                                      data-variants="{{ prod.id }}"
+                                      data-prices="{{ prod.price }}"
+                                    >
+                                    <h6 class="mb-0">{{ prod.title }}</h6>
+                                    <span class="icon">{% render 'check-icon' %}</span>
+                                  </label>
+
+                                  <div class="curl-product-variations" style="display:none;">
+                                    {% if prod.options_with_values.size > 0 %}
+                                      {% for opt in prod.options_with_values %}
+                                        {% unless opt.values.size == 1 and opt.values.first.name == 'Default Title' %}
+                                          <div class="selected-pads-item">
+                                            <h5>{{ opt.name }}</h5>
+                                            <div class="selected-pads-label-list">
+                                              {% for value in opt.values %}
+                                                <label class="selected-pads-label-item">
+                                                  <input type="radio" name="curlvar_{{ p_index }}_{{ opt.name | handleize }}" value="{{ value.name | escape }}">
+                                                  <span>{{ value.name }}</span>
+                                                </label>
+                                              {% endfor %}
+                                            </div>
+                                          </div>
+                                        {% endunless %}
+                                      {% endfor %}
+                                    {% endif %}
+                                  </div>
+                                </div>
+                              {% endfor %}
+                            </div>
+                          </div>
+                        </div>
+                        {% endif %}
+                      </div> 
+                    </div>
+
+                    {% comment %} ===== LOCK N FLOAT SECTION — revealed by Lock N Float ===== {% endcomment %}
+                    <div class="merged-build-section lnf-build-section" data-show-for="lock_n_float" style="display:none;">
+                      <div class="form-heading">
+                        <h4>{{ step_11.step_name }}</h4>
+                        <p>{{ step_11.subheading }}</p>
+                      </div>
+
+                      {% for option in step_11.option_1.value %} 
+                          {% assign items_price = 0 %}
+                          {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                          {% assign attach_index = forloop.index %}
+                          {% assign attach_product = option.product.value %}
+                          <div class="selected-pads-box is-open">
+                              <div class="selected-pads-head">
+                                  <button type="button" class="selected-pads-head-button">
+                                  <h4 class="mb-0">{{ option.label }}</h4> 
+                                  
+                                  </button>
+                                  
+                              </div>  
+
+                              <div class="selected-pads-list">
+
+                                  {% unless option.hide_quantity %}
+                                  <div class="selected-pads-item">
+                                  <h5>Quantity</h5>
+                                  <div class="qty-selector">
+                                      <button type="button" class="qty-btn qty-minus">-</button>
+                                      <input 
+                                          type="number" 
+                                          class="qty-input" 
+                                          name="qty_attachment_{{ attach_index }}" 
+                                          value="1" 
+                                          min="1"
+                                          {% if option.product.value %}
+                                          data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                          data-prices="{{ items_price }}" 
+                                          {% endif %}                                    
+                                      >
+                                      <button type="button" class="qty-btn qty-plus">+</button>
+                                  </div>
+                                  </div>
+                                  {% endunless %}
+
+                                  {% if attach_product and attach_product.options_with_values.size > 0 %}
+                                    {% for opt in attach_product.options_with_values %}
+                                      {% unless opt.values.size == 1 and opt.values.first.name == 'Default Title' %}
+                                        <div class="selected-pads-item">
+                                          <h5>{{ opt.name }}</h5>
+                                          <div class="selected-pads-label-list">
+                                            {% for value in opt.values %}
+                                              <label class="selected-pads-label-item">
+                                                <input type="radio" name="attach_{{ attach_index }}_{{ opt.name | handleize }}" value="{{ value.name | escape }}">
+                                                <span>{{ value.name }}</span>
+                                              </label>
+                                            {% endfor %}
+                                          </div>
+                                        </div>
+                                      {% endunless %}
+                                    {% endfor %}
+                                  {% endif %}
+                              </div> 
+                          </div>
+                      {% endfor %}
+                    </div>
+
+                    <div class="step-form-controls"> 
+                      <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                      <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                    </div>
+                  </div>
+                </fieldset>
+
+
+
+               <!-- Step-12 Choose Your Seat & Step-13 Choose Your Seat Support-->
+                <fieldset class="form-step both3" data-flow="both">
+                      {% assign step_12 = steps.step_12.value %}
+                      {% assign step12_text_array = '' %}
+                      {% assign step12_url_array = '' %}
+                      {% for item in step_12.videos.value %}
+                          {% assign step12_text_array = step12_text_array | append: item.text | append: '||' %}
+                          {% assign step12_url_array = step12_url_array | append: item.url | append: '||' %}
+                      {% endfor %}
+                      {% assign step12_text_array = step12_text_array | split: '||' %}
+                      {% assign step12_url_array = step12_url_array | split: '||' %}
+                    <div class="form-lower-card">
+                      <div class="form-heading">
+                        <h4>{{ step_12.step_name }}</h4>
+                        <p>{{ step_12.subheading }}</p>
+                      </div>
+                      <!-- Option-Set 1 Seat Type --> 
+                      {% if step_12.option_1.value != blank %}
+                        <div class="mt-30">
+                          <div class="form-option-item-head">
+                            <h5>Seat Type</h5>
+                          </div>
+                          <div class="form-option-label-list x1">
+                            {% for option in step_12.option_1.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                              <label class="form-option-label-item checker">
+                                  <input 
+                                    type="radio" 
+                                    name="seatType"
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}                                   
+                                    
+                                  >  
+                                  <h6>{{ option.label }}</h6>
+                                  <p>{{ option.info }}</p> 
+                                  <span class="icon">{% render 'check-icon' %}</span>  
+                              </label>
+                          {% endfor %}
+                          </div>
+                        </div>
+                      {% endif %}
+
+                      {% comment %} Seat Material + Seat Color come from the SEAT TYPE entry's assigned product.
+                         Nesting: option_1 (Seat Type entries) -> that entry's product -> product's variant options.
+                         Single seat type for now (Original Seat -> Short Pad), so resolve the first entry's product. {% endcomment %}
+                      {% assign seat_product = null %}
+                      {% for st in step_12.option_1.value %}
+                        {% assign seat_product = st.product.value %}
+                        {% break %}
+                      {% endfor %}
+
+                      {% comment %} <!-- DEBUG seat: product={{ seat_product.title }} | opts={{ seat_product.options_with_values.size }} --> {% endcomment %}
+
+                      <div class="seat-variation-wrapper" style="display:none;">
+                        {% if seat_product and seat_product.options_with_values.size > 0 %}
+                          {% for opt in seat_product.options_with_values %}
+                            {% assign opt_key = opt.name | downcase %}
+                            {% unless opt.values.size == 1 and opt.values.first.name == 'Default Title' %}
+                              {% if opt_key contains 'material' %}
+                                <!-- Seat Material (from the seat product's variant option) -->
+                                <div class="mt-30">
+                                  <div class="form-option-item-head">
+                                    <h5>Seat Material</h5>
+                                  </div>
+                                  <div class="form-option-label-list x2">
+                                    {% for value in opt.values %}
+                                      <label class="form-option-label-item checker">
+                                          <input type="radio" name="seatMaterial" value="{{ value.name | escape }}" required>
+                                          <h6 class="mb-0">{{ value.name }}</h6>
+                                          <span class="icon">{% render 'check-icon' %}</span>  
+                                      </label>
+                                    {% endfor %}
+                                  </div>
+                                </div>
+                              {% elsif opt_key contains 'color' %}
+                                <!-- Seat Color (from the seat product's variant option) -->
+                                <div class="mt-30">
+                                  <div class="form-option-item-head">
+                                    <h5>Seat Color</h5>
+                                  </div>
+                                  <div class="form-option-label-list x2">
+                                    {% for value in opt.values %}
+                                      <label class="form-option-label-item checker">
+                                          <input type="radio" name="seatColor" value="{{ value.name | escape }}" >
+                                          <h6 class="mb-0">{{ value.name }}</h6>
+                                          <span class="icon">{% render 'check-icon' %}</span>  
+                                      </label>
+                                    {% endfor %}
+                                  </div>
+                                </div>
+                              {% endif %}
+                            {% endunless %}
+                          {% endfor %}
+                        {% endif %}
+                      </div>
+
+                      <!-- Option-Set 4 Seat Support -->
+                      {% assign step_13 = steps.step_13.value %}
+                      {% if step_13.option_1.value != blank %}
+                        <div class="mt-30">
+                          <div class="form-option-item-head">
+                            <h5>Seat Support</h5>
+                          </div>
+                          <div class="form-option-label-list x2">
+                            {% for option in step_13.option_1.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                              <label class="form-option-label-item checker">
+                                  <input 
+                                    type="radio" 
+                                    name="seatSupport"
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}                                 
+                                    
+                                  >  
+                                  <h6>{{ option.label }}</h6>
+                                  <p>{{ option.info }}</p>
+                                  <span class="icon">{% render 'check-icon' %}</span>  
+                              </label>
+                            {% endfor %}
+                          </div>
+                        </div>
+                      {% endif %}
+                      <!-- Option-Set 5 Additional -->
+                      {% comment %} FIX 8: guard changed to option_2 (was incorrectly option_1) {% endcomment %}
+                      
+                      {% if step_13.option_2.value != blank %}
+                      <div class="mt-30 seat-add-wrapper" style="display:none;">
+                        <div class="form-option-item-head">
+                          <h5>Add</h5>
+                        </div>
+                        <div class="form-option-label-list x2">
+                          {% for option in step_13.option_2.value %}
+                            {% assign items_price = 0 %}
+                            {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                          <label class="form-option-label-item checker">
+                              <input 
+                                type="radio" 
+                                name="seatSupportAdd"
+                                {% if option.product.value %}
+                                data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                data-prices="{{ items_price }}" 
+                                {% endif %}                               
+                              >  
+                              <h6 class="mb-0">{{ option.label }}</h6>
+                              <span class="icon">{% render 'check-icon' %}</span>  
+                          </label>
+                        {% endfor %}
+                        </div>
+                      </div>
+                  {% endif %}
+
+                      <div class="step-form-controls"> 
+                        <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                        <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                      </div>
+                    </div>
+                  </fieldset>     
+
+
+                <!-- Step-14 Back Pad Setup  -->
+                <fieldset class="form-step both4" data-flow="both">
+                    {% assign step_14 = steps.step_14.value %}
+                    {% assign step14_text_array = '' %}
+                    {% assign step14_url_array = '' %}
+                    {% for item in step_14.videos.value %}
+                        {% assign step14_text_array = step14_text_array | append: item.text | append: '||' %}
+                        {% assign step14_url_array = step14_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step14_text_array = step14_text_array | split: '||' %}
+                    {% assign step14_url_array = step14_url_array | split: '||' %}
+                  <div class="form-lower-card">
+                    <div class="form-heading">
+                      <h4>{{ step_14.step_name }}</h4>
+                      <p>{{ step_14.subheading }}</p>
+                    </div>
+                    <!-- Option Set 1  -->
+                    {% if step_14.option_1.value != blank %}
+                      <div class="mt-30">
+                        <div class="form-option-item-head">
+                          <h5>Back Pad Type </h5>
+                        </div>
+                        <div class="form-option-label-list x1">
+                          {% for option in step_14.option_1.value %} 
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                              <label class="form-option-label-item checker">
+                                  <input 
+                                    type="radio" 
+                                    name="backPadType"
+                                    {% if option.product.value %}
+                                    data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                    data-prices="{{ items_price }}" 
+                                    {% endif %}                                     
+                                  >  
+                                  <h6>{{ option.label }}</h6>
+                                  <p>{{ option.info }}</p>
+                                  <p class="red"> {% render 'info' %} {{ option.warning }} </p>
+                                  <span class="icon">{% render 'check-icon' %}</span>  
+                              </label>
+                          {% endfor %}
+                        </div>
+                      </div>
+                    {% endif %}
+                    <!-- Option Set 2 — each pad + its variations grouped in ONE card -->
+                    {% if step_14.option_2.value != blank %}
+                      <div class="mt-30">
+                        <div class="form-option-item-head">
+                          <h5>Choose Pad for Back Support</h5>
+                        </div>
+                        <div class="back-support-list">
+                          {% for option in step_14.option_2.value %} 
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                              {% assign back_index = forloop.index %}
+                              {% assign back_product = option.product.value %}
+
+                              {% comment %} does this entry's product have real (non-default) options? {% endcomment %}
+                              {% assign back_has_options = false %}
+                              {% if back_product and back_product.options_with_values.size > 0 %}
+                                {% for opt in back_product.options_with_values %}
+                                  {% unless opt.values.size == 1 and opt.values.first.name == 'Default Title' %}
+                                    {% assign back_has_options = true %}
+                                  {% endunless %}
+                                {% endfor %}
+                              {% endif %}
+
+                              <div class="back-support-card mt-20">
+                                <!-- the pad checkbox (card header) -->
+                                <div class="form-option-label-list x1">
+                                  <label class="form-option-label-item checker back-support-head">
+                                      <input type="checkbox" 
+                                        name="padforBack_{{ back_index }}" 
+                                        data-back-index="{{ back_index }}"
+                                        value="{{ option.label | handleize | replace: '-', '_'  }}"
+                                        {% if option.product.value %}
+                                        data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                        data-prices="{{ items_price }}" 
+                                        {% endif %}                                 
+                                      >  
+                                      <h6 class="mb-0">{{ option.label }}</h6> 
+                                      <span class="icon">{% render 'check-icon' %}</span>  
+                                  </label>
+                                </div>
+
+                                <!-- variations nested inside the same card; shown on selection -->
+                                {% if back_has_options %}
+                                <div class="long-leg-pad-box back-support-body" data-back-index="{{ back_index }}">
+                                  <div class="attachment-box">
+                                      {% for opt in back_product.options_with_values %}
+                                        {% assign opt_key = opt.name | downcase %}
+                                        {% unless opt.values.size == 1 and opt.values.first.name == 'Default Title' %}
+                                          {% if opt_key contains 'color' %}
+                                            <div class="">
+                                              <div class="form-option-item-head">
+                                                <h5>Color</h5>
+                                              </div>
+                                              <div class="form-option-label-list x2">
+                                                {% for value in opt.values %}
+                                                  <label class="form-option-label-item checker">
+                                                      <input type="radio" name="backpad_{{ back_index }}_color" value="{{ value.name | escape }}">
+                                                      <h6 class="mb-0">{{ value.name }}</h6>
+                                                      <span class="icon">{% render 'check-icon' %}</span>  
+                                                  </label>
+                                                {% endfor %}
+                                              </div>
+                                            </div>
+                                          {% elsif opt_key contains 'texture' or opt_key contains 'material' %}
+                                            <div class="mt-30">
+                                              <div class="form-option-item-head">
+                                                <h5>Texture</h5>
+                                              </div>
+                                              <div class="form-option-label-list x2">
+                                                {% for value in opt.values %}
+                                                  <label class="form-option-label-item checker">
+                                                      <input type="radio" name="backpad_{{ back_index }}_texture" value="{{ value.name | escape }}">
+                                                      <h6 class="mb-0">{{ value.name }}</h6>
+                                                      <span class="icon">{% render 'check-icon' %}</span>  
+                                                  </label>
+                                                {% endfor %}
+                                              </div>
+                                            </div>
+                                          {% endif %}
+                                        {% endunless %}
+                                      {% endfor %}
+                                      {% assign addon = option.product.value %}
+                                      {% if addon.addon_product.value != blank %}
+                                          <label class="attachment-check-item mt-10">
+                                            {% assign items_price = 0 %}
+                                            {% for item in addon.addon_product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                            <input 
+                                              type="checkbox"
+                                              data-variants="{% for item in addon.addon_product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                              data-prices="{{ items_price }}"                                                                 
+                                            >
+                                            <span> Include sleeve (+$29)</span>
+                                          </label>
+                                      {% endif %} 
+                                  </div>
+                                </div>
+                                {% endif %}
+                              </div>
+                          {% endfor %}
+                        </div>
+                      </div>
+                    {% endif %}
+                    <div class="step-form-controls"> 
+                      <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                      <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                    </div>
+                  </div>
+                </fieldset>
+
+
+               <!-- Step-15 Seated Leg Curl Thigh Pad  -->
+                <fieldset class="form-step both5" data-flow="both">
+                    {% assign step_15 = steps.step_15.value %}
+                    {% assign step15_text_array = '' %}
+                    {% assign step15_url_array = '' %}
+                    {% for item in step_15.videos.value %}
+                        {% assign step15_text_array = step15_text_array | append: item.text | append: '||' %}
+                        {% assign step15_url_array = step15_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step15_text_array = step15_text_array | split: '||' %}
+                    {% assign step15_url_array = step15_url_array | split: '||' %}
+                  <div class="form-lower-card">
+                    <div class="form-heading">
+                      <h4>{{ step_15.step_name }}</h4>
+                      <p>{{ step_15.subheading }}</p>
+                    </div>
+                    <div class="alert-note-wrapper">
+                      <span calss="alert-note-icon">
+                        {% render 'info' %}
+                      </span>
+                      {{ step_15.warning }}
+                    </div>
+                    <!-- Option set-1 -->
+                    {% if step_15.option_1.value != blank %}
+                      <div class="form-option-item mt-30">
+                        <div class="form-option-item-head">
+                          <h5>Include Thigh Pad?</h5>
+                        </div> 
+                        <div class="form-option-label-list x2">
+                            {% for option in step_15.option_1.value %}
+                              {% assign items_price = 0 %}
+                              {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                <label class="form-option-label-item checker">
+                                    <input 
+                                      type="radio" 
+                                      name="includeThighPad" 
+                                      value="{% if option.label != "Skip" %}include_yes{% else %}include_no{% endif %}"
+                                      {% if option.product.value %}
+                                      data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                      data-prices="{{ items_price }}" 
+                                      {% endif %}                              
+                                    >  
+                                    <h6>{{ option.label }}</h6> 
+                                    <p>{{ option.info }}</p>
+                                    <span class="icon">{% render 'check-icon' %}</span>  
+                                </label>
+                            {% endfor %}
+                        </div>
+                      </div>
+                    {% endif %}
+                    <!-- Option set-1A — product cards (2-col); selected card reveals its variant block below -->
+                    <div class="thigh-pad-items-wrapper" style="display:none;">
+                      {% for option in step_15.option_1.value %}
+                        {% if option.label != "Skip" %}
+
+                          <!-- Selectable product cards, 2 per row; paired to blocks by product handle -->
+                          <div class="form-option-label-list x2 mt-30">
+                            {% for prod in option.product.value %}
+                              <label class="form-option-label-item checker">
+                                <input type="radio" class="js-thigh-product" name="thighPadProduct" value="{{ prod.title | escape }}" data-prod="{{ prod.handle }}">
+                                <h6 class="mb-0">{{ prod.title }}</h6>
+                                <span class="icon">{% render 'check-icon' %}</span>
+                              </label>
+                            {% endfor %}
+                          </div>
+
+                          <!-- Variant blocks — render whenever the product has real variants (>1) -->
+                          {% for prod in option.product.value %}
+                            {% if prod.variants.size > 1 %}
+                              <div class="thigh-variant-block typeColorTexture" data-prod="{{ prod.handle }}" style="display:none;">
+                                {% if prod.options_with_values.size > 0 %}
+                                  {% comment %} preferred path: split by named options {% endcomment %}
+                                  {% for opt in prod.options_with_values %}
+                                    {% assign opt_key = opt.name | downcase %}
+                                    {% unless opt.values.size == 1 and opt.values.first.name == 'Default Title' %}
+                                      {% assign group_head = opt.name %}
+                                      {% if opt_key contains 'texture' or opt_key contains 'material' %}{% assign group_head = 'Texture' %}{% elsif opt_key contains 'color' %}{% assign group_head = 'Color' %}{% endif %}
+                                      <div class="mt-30">
+                                        <div class="form-option-item-head"><h5>{{ group_head }}</h5></div>
+                                        <div class="form-option-label-list x2">
+                                          {% for value in opt.values %}
+                                            <label class="form-option-label-item checker">
+                                              <input type="radio" name="thighPad_{{ prod.handle }}_{{ opt.name | handleize }}" value="{{ value.name | escape }}">
+                                              <h6 class="m-0">{{ value.name }}</h6>
+                                              <span class="icon">{% render 'check-icon' %}</span>
+                                            </label>
+                                          {% endfor %}
+                                        </div>
+                                      </div>
+                                    {% endunless %}
+                                  {% endfor %}
+                                {% else %}
+                                  {% comment %} fallback: options_with_values empty on the metaobject reference — list variant titles {% endcomment %}
+                                  <div class="mt-30">
+                                    <div class="form-option-item-head"><h5>{{ prod.options.first | default: 'Option' }}</h5></div>
+                                    <div class="form-option-label-list x2">
+                                      {% for variant in prod.variants %}
+                                        <label class="form-option-label-item checker">
+                                          <input type="radio" name="thighPad_{{ prod.handle }}_option" value="{{ variant.title | escape }}"
+                                            data-variants="{{ variant.id }}" data-prices="{{ variant.price }}">
+                                          <h6 class="m-0">{{ variant.title }}</h6>
+                                          <span class="icon">{% render 'check-icon' %}</span>
+                                        </label>
+                                      {% endfor %}
+                                    </div>
+                                  </div>
+                                {% endif %}
+                              </div>
+                            {% endif %}
+                          {% endfor %}
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                    <script>
+                      (function () {
+                        var wrapper = document.querySelector('.thigh-pad-items-wrapper');
+                        if (!wrapper) return;
+
+                        function updateThighVisibility() {
+                          var incl = document.querySelector('input[name*="includethighpad" i]:checked');
+                          var showBlock = incl && incl.value === 'include_yes';
+                          wrapper.style.display = showBlock ? '' : 'none';
+
+                          if (!showBlock) {
+                            wrapper.querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = false; });
+                            wrapper.querySelectorAll('.thigh-variant-block').forEach(function (b) { b.style.display = 'none'; });
+                            return;
+                          }
+
+                          var chosen = wrapper.querySelector('.js-thigh-product:checked');
+                          var handle = chosen ? chosen.getAttribute('data-prod') : null;
+
+                          wrapper.querySelectorAll('.thigh-variant-block').forEach(function (block) {
+                            var match = handle && block.getAttribute('data-prod') === handle;
+                            block.style.display = match ? '' : 'none';
+                            if (!match) {
+                              block.querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = false; });
+                            }
+                          });
+                        }
+
+                        document.addEventListener('change', function (e) {
+                          var t = e.target;
+                          if (!t) return;
+                          if (t.classList.contains('js-thigh-product') ||
+                              (t.name && t.name.toLowerCase().indexOf('includethighpad') !== -1)) {
+                            updateThighVisibility();
+                          }
+                        });
+
+                        document.addEventListener('DOMContentLoaded', updateThighVisibility);
+                        updateThighVisibility();
+                      })();
+                    </script>
+                    <div class="step-form-controls"> 
+                      <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                      <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                    </div>
+                  </div>
+                </fieldset>           
+
+               <!-- Step-16 Choose Other Add-on Attachments  -->
+                <fieldset class="form-step both6" data-flow="both">
+                    {% assign step_16 = steps.step_16.value %}
+                    {% assign step16_text_array = '' %}
+                    {% assign step16_url_array = '' %}
+                    {% for item in step_16.videos.value %}
+                        {% assign step16_text_array = step16_text_array | append: item.text | append: '||' %}
+                        {% assign step16_url_array = step16_url_array | append: item.url | append: '||' %}
+                    {% endfor %}
+                    {% assign step16_text_array = step16_text_array | split: '||' %}
+                    {% assign step16_url_array = step16_url_array | split: '||' %}
+                  <div class="form-lower-card">
+                    <div class="form-heading">
+                      <h4>{{ step_16.step_name }}</h4>
+                      <p>{{ step_16.subheading }}</p>
+                    </div>
+                    <div class="attachments-list">
+                        <div class="attachments-item">
+                            <div class='form-upper-item'>
+                              <!-- Option Set-1 (Pullover Attachment — Yes/No; Yes triggers ISO Arms) -->
+                              <div class="form-option-item">
+                                <div class="form-option-item-head">
+                                  <h5>Do you want to add the pullover attachment?</h5>
+                                </div>
+                                <div class="form-option-label-list x2">
+                                  {% for option in step_16.option_1.value %} 
+                                    {% assign items_price = 0 %}
+                                    {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                    <label class="form-option-label-item checker">
+                                        <input 
+                                          type="radio"
+                                          name="pulloverChoice"
+                                          class="js-pullover-trigger"
+                                          data-pullover="yes"
+                                          value="{{ option.label | handleize | replace: '-', '_' }}"
+                                          {% if option.product.value %}
+                                          data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                          data-prices="{{ items_price }}" 
+                                          {% endif %}                                          
+                                        >
+                                        <h6 class="mb-0">{{ option.label }}</h6> 
+                                        <span class="icon">{% render 'check-icon' %}</span> 
+                                    </label>
+                                  {% endfor %}
+                                  <!-- Hardcoded "No" — declining adds nothing to cart, so no product needed -->
+                                  <label class="form-option-label-item checker">
+                                      <input 
+                                        type="radio"
+                                        name="pulloverChoice"
+                                        class="js-pullover-trigger"
+                                        data-pullover="no"
+                                        value="no"
+                                      >
+                                      <h6 class="mb-0">No</h6>
+                                      <span class="icon">{% render 'check-icon' %}</span>
+                                  </label>
+                                </div> 
+                              </div>
+                              <!-- Option Set-2 ISO Arms — shown only when Pullover = Yes -->
+                              <div class="form-option-item js-iso-arms-wrapper" style="display:none;">
+                                <div class="form-option-item-head">
+                                  <h5>Do you want to add the pullover opposite upright brace?</h5>
+                                </div>
+                                <div class="form-option-label-list x1">
+                                  {% for option in step_16.option_2.value %} 
+                                    {% assign items_price = 0 %}
+                                    {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                    <label class="form-option-label-item checker">
+                                        <input 
+                                          type="checkbox"
+                                          class="js-iso-arms-trigger"
+                                          {% if option.product.value %}
+                                          data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                          data-prices="{{ items_price }}" 
+                                          {% endif %}                                          
+                                        >
+                                        <h6 class="mb-0">{{ option.label }}</h6>
+                                        <span class="icon">{% render 'check-icon' %}</span>  
+                                    </label>
+                                  {% endfor %}  
+                                </div> 
+                              </div>
+                              <!-- Option Set-3 Choose your handles — shown only when ISO Arms is checked -->
+                               <div class="form-option-item js-handles-wrapper" style="display:none;">
+                                   <div class="form-option-item-head">
+                                      <h5>Choose your handles</h5>
+                                   </div>
+                                    <div class="form-option-label-list x3">
+                                      {% for option in step_16.option_3.value %}
+                                        {% assign items_price = 0 %}
+                                        {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                        <label class="form-option-label-item checker">
+                                            <input 
+                                              type="radio" 
+                                              name='chooseYourHandles'
+                                              {% if option.product.value %}
+                                              data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                              data-prices="{{ items_price }}" 
+                                              {% endif %}                                              
+                                            >
+                                            <h6 class="mb-0">{{ option.label }}</h6> 
+                                            <span class="icon">{% render 'check-icon' %}</span>  
+                                        </label>
+                                      {% endfor %} 
+                                    </div> 
+                               </div>
+                            </div>    
+                        </div>
+                        <!-- Option Set-4 Choose Your Curl Arms — REMOVED per spec -->
+                        <!-- Option Set-5 -->
+                        <div class="attachments-item">
+                            <div class="attachments-box checker">
+                                <div class="attachments-box-upper">
+                                    <label class="attachments-head-checkbox">
+                                        <input type="checkbox">
+                                        <h4>Choose Storage</h4>
+                                        <span class="attachments-head-checkbox-icon">
+                                            <span class="icon">{% render 'check-icon' %}</span> 
+                                        </span>
+                                    </label>
+                                    <p>Description of the add on storage</p>
+                                </div>
+                                <div class="attachments-box-lower"> 
+                                    <div class="attachments-box-option"> 
+                                        <div class="form-option-label-list x2 configuration-label-item">
+                                            {% for option in step_16.option_6.value %} 
+                                                {% assign items_price = 0 %}
+                                                {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                                <label class="form-option-label-item checker">
+                                                    <input 
+                                                      type="radio" 
+                                                      name="storage"
+                                                      {% if option.product.value %}
+                                                      data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                                      data-prices="{{ items_price }}" 
+                                                      {% endif %}                                                  
+                                                    >
+                                                    <h6 class="mb-0">{{ option.label }}</h6>
+                                                </label>
+                                            {% endfor %}
+                                        </div>
+                                      </div>    
+                                </div>    
+                          </div>     
+                        </div>
+                        <!-- Option Set-6 -->
+                        <div class="attachments-item">
+                            <div class="attachments-box checker">
+                                <div class="attachments-box-upper">
+                                    <label class="attachments-head-checkbox">
+                                        <input type="checkbox">
+                                        <h4>Choose Counterweight</h4>
+                                        <span class="attachments-head-checkbox-icon">
+                                            <span class="icon">{% render 'check-icon' %}</span> 
+                                        </span>
+                                    </label>
+                                    <p>Description of the add on counterweight</p>
+                                </div>
+                                <div class="attachments-box-lower">
+                                    <div class="attachments-box-option"> 
+                                        <div class="form-option-label-list x2 configuration-label-item">
+                                            {% for option in step_16.option_7.value %} 
+                                                {% assign items_price = 0 %}
+                                                {% for item in option.product.value %}{% assign items_price = items_price | plus: item.price %}{% endfor %}
+                                                <label class="form-option-label-item checker">
+                                                    <input 
+                                                      type="radio" 
+                                                      name="counterweight"
+                                                      {% if option.product.value %}
+                                                      data-variants="{% for item in option.product.value %}{{ item.id }}{% unless forloop.last %},{% endunless %}{% endfor %}" 
+                                                      data-prices="{{ items_price }}" 
+                                                      {% endif %}                                                  
+                                                    >
+                                                    <h6 class="mb-0">{{ option.label }}</h6>
+                                                </label>
+                                            {% endfor %} 
+                                        </div>
+                                      </div>    
+                                </div>    
+                          </div>     
+                        </div>
+                    </div>
+                    <div class="step-form-controls"> 
+                      <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                      <button type="button" class="next-btn form-cta primary">CONTINUE</button>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="form-step both7" data-flow="both">
+                  <div class="form-lower-card">
+                    <div class="form-heading">
+                      <h4>Order Summary</h4>
+                      <p>Review your configuration before adding to cart</p>
+                    </div>
+                    <div class="order-summary-box">
+                       <h4>Subtotal</h4>
+                       <p>Excludes items marked as "already have"</p>
+                       {% comment %} FIX 10: js-summary-total class added so JS can populate the real computed total {% endcomment %}
+                       <div class="order-summary-box-price js-summary-total">
+                           $0.00
+                       </div>  
+                    </div>  
+                    <div class="step-form-controls"> 
+                      <button type="button" class="prev-btn form-cta primary-outline">Back</button>
+                      <button type="button" class="next-btn form-cta primary js-add-to-cart">Add to Cart — <span class="js-summary-total-btn">$0.00</span></button>
+                    </div>
+                  </div>
+                </fieldset>
+            </form>
