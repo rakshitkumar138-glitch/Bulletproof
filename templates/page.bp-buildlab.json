@@ -12,13 +12,14 @@
     "main": {
       "type": "bp-buildlab-embed",
       "settings": {
-        "show_intro": false,
         "heading": "BP BuildLab",
         "description": "Configure your rack and explore your setup in 3D.",
-        "app_url": "https://bp-buildlab-git-main-rakshitkumar138-2339.vercel.app",
+        "app_url": "https://bp-buildlab-rakshitkumar138-2339.vercel.app",
         "frame_height": 1040
       }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }
