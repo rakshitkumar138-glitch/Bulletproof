@@ -325,3 +325,32 @@ body{background:var(--paper);color:var(--ink);font-family:Inter,Manrope,Arial,sa
  .dashboard-content .results .result{grid-template-columns:8px minmax(0,1fr)}
  .dashboard-content .results .result em{grid-column:2}
 }
+
+
+/* FINAL FIX: isolate the R3F canvas from the dimension-label overlay */
+.dashboard-content .canvas{height:clamp(460px,42vw,620px);min-height:460px;max-height:620px;overflow:hidden;position:relative}
+.dashboard-content .canvas>div:first-child{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:0}
+.dashboard-content .canvas>canvas{display:block!important;width:100%!important;height:100%!important}
+.dashboard-content .canvas>.dimension-labels{position:absolute!important;inset:auto auto 14px 14px!important;width:auto!important;height:auto!important;display:flex!important;flex-direction:row!important;align-items:center;gap:6px;z-index:5;pointer-events:none}
+.dashboard-content .canvas>.dimension-labels span{display:inline-flex;align-items:center;justify-content:center;min-height:27px;padding:6px 9px;background:#fffffff0;border:1px solid #dfe1dc;border-radius:2px;font-size:9px;line-height:1;white-space:nowrap;color:#535b56}
+.dashboard-content .viewer{overflow:hidden}
+.dashboard-content .viewer-head{position:relative;z-index:2;background:#fff}
+.dashboard-content .viewer-foot{position:relative;z-index:2;background:#fff}
+.dashboard-content .product-panel{min-width:0;overflow:hidden}
+.dashboard-content .product-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+.dashboard-content .product-card{grid-template-columns:112px minmax(0,1fr);min-height:140px;align-items:center}
+.dashboard-content .product-photo{height:122px;min-height:122px}
+.dashboard-content .product-info{justify-content:center;overflow:hidden}
+.dashboard-content .product-info>b{font-size:10px;line-height:1.35}
+.dashboard-content .product-actions{margin-top:6px}
+.dashboard-content .product-actions button,.dashboard-content .product-actions a{min-height:30px;padding:0 9px;font-size:8px}
+@media(max-width:1180px){
+ .dashboard-content .canvas{height:clamp(440px,54vw,600px);min-height:440px}
+}
+@media(max-width:760px){
+ .dashboard-content .canvas{height:430px;min-height:430px;max-height:430px}
+ .dashboard-content .canvas>.dimension-labels{left:9px!important;bottom:9px!important;gap:4px}
+ .dashboard-content .canvas>.dimension-labels span{font-size:8px;padding:5px 6px;min-height:24px}
+ .dashboard-content .product-card{grid-template-columns:96px minmax(0,1fr);min-height:126px}
+ .dashboard-content .product-photo{height:108px;min-height:108px}
+}
