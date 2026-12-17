@@ -354,3 +354,82 @@ body{background:var(--paper);color:var(--ink);font-family:Inter,Manrope,Arial,sa
  .dashboard-content .product-card{grid-template-columns:96px minmax(0,1fr);min-height:126px}
  .dashboard-content .product-photo{height:108px;min-height:108px}
 }
+
+
+/* BUILDLAB STUDIO — original three-zone rack configurator inspired by the supplied reference */
+.dashboard-content .builder{
+ display:grid;
+ grid-template-columns:minmax(235px,270px) minmax(420px,1fr) minmax(285px,335px);
+ grid-template-areas:
+  "toolbar toolbar toolbar"
+  "presets presets presets"
+  "geometry viewport products"
+  "placement review products";
+ grid-template-rows:auto auto minmax(590px,auto) auto;
+ gap:12px;
+ align-items:stretch;
+}
+.dashboard-content .builder>.builder-commandbar{grid-area:toolbar;grid-column:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 16px;background:#171b19;color:#f5f6f1;border:1px solid #292f2b;border-radius:6px}
+.dashboard-content .builder-command-title{display:grid;gap:4px}
+.dashboard-content .builder-command-title>span{font-size:8px;letter-spacing:1.4px;color:#b6e84b;font-weight:800}
+.dashboard-content .builder-command-title>b{font-size:14px;color:#fff}
+.dashboard-content .builder-command-title>small{font-size:9px;color:#aab2ac}
+.dashboard-content .builder-command-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px}
+.dashboard-content .builder-command-actions button{height:33px;padding:0 10px;border:1px solid #454d47;background:#242a26;color:#f4f5f0;border-radius:4px;font-size:9px}
+.dashboard-content .builder-command-actions button:hover{border-color:#b5e94b;color:#c8f477}
+.dashboard-content .builder-command-actions .snap-toggle{display:flex;align-items:center;gap:6px;color:#d7ded8;font-size:9px;margin-right:5px}
+.dashboard-content .preset-strip{grid-area:presets;grid-column:auto;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #e4e7df;background:#fff;border-radius:6px;overflow-x:auto}
+.dashboard-content .preset-strip>div{min-width:120px;display:grid;gap:3px;margin-right:5px}
+.dashboard-content .preset-strip>div small{font-size:7px;letter-spacing:1px;color:#818a83;font-weight:800}
+.dashboard-content .preset-strip>div b{font-size:11px;color:#242a26}
+.dashboard-content .preset-strip>button{min-width:145px;display:grid;grid-template-columns:26px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:8px;text-align:left;padding:7px 9px;border:1px solid #e5e8e1;border-radius:4px;background:#fafbf8}
+.dashboard-content .preset-strip>button>span{grid-row:1/3;width:26px;height:26px;display:grid;place-items:center;border-radius:4px;background:#edf5dc;color:#52731d;font-size:9px;font-weight:900}
+.dashboard-content .preset-strip>button>b{font-size:9px;color:#252b26}
+.dashboard-content .preset-strip>button>small{font-size:8px;color:#879087}
+.dashboard-content .preset-strip>button.preset-selected{border:1.5px solid #9ecb43;background:#f4fae8}
+.dashboard-content .builder>.editor,.dashboard-content .builder>.visual{display:contents}
+.dashboard-content .editor>.panel:first-child{grid-area:geometry}
+.dashboard-content .visual>.viewer{grid-area:viewport;min-width:0;display:flex;flex-direction:column;border:1px solid #dfe4dc;border-radius:6px;background:#fff;overflow:hidden}
+.dashboard-content .editor>.product-panel{grid-area:products;max-height:900px;overflow:auto;align-self:stretch;scrollbar-width:thin}
+.dashboard-content .editor>.panel:last-child{grid-area:placement}
+.dashboard-content .visual>.results{grid-area:review}
+.dashboard-content .builder>.panel,.dashboard-content .builder>.viewer{min-width:0}
+.dashboard-content .builder>.panel{border:1px solid #e0e4dc;border-radius:6px;box-shadow:0 2px 9px #17201808}
+.dashboard-content .builder .panel-head{padding-bottom:12px;border-bottom:1px solid #edf0e9;margin-bottom:13px}
+.dashboard-content .builder .panel-head small{font-size:7px;letter-spacing:1.15px;color:#7e8980}
+.dashboard-content .builder .panel-head h2{font-size:14px;letter-spacing:-.2px}
+.dashboard-content .builder .canvas{flex:1;height:auto;min-height:590px;max-height:none;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f2f4f0 72%,#e9ede7 100%)}
+.dashboard-content .builder .viewer-head{padding:16px 18px;border-bottom:1px solid #e8ebe5}
+.dashboard-content .builder .viewer-head h2{font-size:15px}
+.dashboard-content .builder .viewer-head small{color:#859087;letter-spacing:1.1px}
+.dashboard-content .builder .viewer-foot{height:38px;flex:none;border-top:1px solid #e7ebe4;background:#fff}
+.dashboard-content .builder .product-panel .product-grid{display:flex;flex-direction:column;gap:8px}
+.dashboard-content .builder .product-panel .product-card{grid-template-columns:84px minmax(0,1fr);min-height:112px;padding:7px;gap:9px}
+.dashboard-content .builder .product-panel .product-photo{height:96px;min-height:96px}
+.dashboard-content .builder .product-panel .product-info>b{font-size:9px}
+.dashboard-content .builder .product-panel .product-info>small,.dashboard-content .builder .product-panel .product-info>em{font-size:7px}
+.dashboard-content .builder .product-panel .product-info>strong{font-size:9px}
+.dashboard-content .builder .product-panel .product-actions{gap:5px}
+.dashboard-content .builder .product-panel .product-actions button,.dashboard-content .builder .product-panel .product-actions a{font-size:7px;min-height:27px;padding:0 7px}
+.dashboard-content .builder .placement-tools{display:flex;flex-wrap:wrap;gap:6px}
+.dashboard-content .builder .part-tabs{display:flex;flex-direction:column;max-height:180px;overflow:auto}
+.dashboard-content .builder .part-tabs button{text-align:left}
+.dashboard-content .builder .coords{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dashboard-content .builder .results{padding:15px}
+.dashboard-content .builder .results .result{padding:9px 0;border-bottom:1px solid #edf0e9}
+@media(max-width:1250px){
+ .dashboard-content .builder{grid-template-columns:minmax(220px,250px) minmax(350px,1fr);grid-template-areas:"toolbar toolbar" "presets presets" "geometry viewport" "placement viewport" "products products" "review review";grid-template-rows:auto auto minmax(520px,auto) auto auto auto}
+ .dashboard-content .editor>.product-panel{max-height:none}
+ .dashboard-content .builder .product-panel .product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .dashboard-content .builder{display:flex;flex-direction:column;gap:10px}
+ .dashboard-content .builder>.editor,.dashboard-content .builder>.visual{display:flex;flex-direction:column;gap:10px}
+ .dashboard-content .builder-commandbar{align-items:flex-start;flex-direction:column}
+ .dashboard-content .builder-command-actions{justify-content:flex-start}
+ .dashboard-content .preset-strip{align-items:stretch}
+ .dashboard-content .builder .canvas{height:470px;min-height:470px;max-height:470px}
+ .dashboard-content .builder .product-panel .product-grid{display:flex;flex-direction:column}
+ .dashboard-content .builder .product-panel .product-card{grid-template-columns:100px minmax(0,1fr)}
+ .dashboard-content .builder .product-panel .product-photo{height:110px;min-height:110px}
+}
