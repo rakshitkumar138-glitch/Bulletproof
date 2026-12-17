@@ -433,3 +433,83 @@ body{background:var(--paper);color:var(--ink);font-family:Inter,Manrope,Arial,sa
  .dashboard-content .builder .product-panel .product-card{grid-template-columns:100px minmax(0,1fr)}
  .dashboard-content .builder .product-panel .product-photo{height:110px;min-height:110px}
 }
+
+
+/* Rack Studio layout corrections: full-width controls, compact geometry, larger model */
+.dashboard-content .builder>.builder-commandbar,
+.dashboard-content .builder>.preset-strip{
+  grid-column:1 / -1 !important;
+  width:100%;
+  min-width:0;
+}
+.dashboard-content .builder>.builder-commandbar{min-height:78px}
+.dashboard-content .builder>.preset-strip{min-height:68px}
+.dashboard-content .builder>.editor,
+.dashboard-content .builder>.visual{min-width:0}
+.dashboard-content .editor>.panel:first-child{
+  align-self:start;
+  height:max-content;
+  min-height:0;
+}
+.dashboard-content .editor>.panel:last-child{
+  align-self:start;
+  height:max-content;
+  min-height:0;
+}
+.dashboard-content .visual>.viewer{
+  min-width:0;
+  min-height:0;
+  align-self:stretch;
+}
+.dashboard-content .builder .canvas{
+  height:clamp(590px,58vw,760px);
+  min-height:590px;
+  max-height:760px;
+  flex:1 1 auto;
+}
+.dashboard-content .builder .viewer .canvas>div:first-child{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+}
+.dashboard-content .builder .viewer .canvas>.dimension-labels{
+  position:absolute!important;
+  inset:auto auto 14px 14px!important;
+  display:flex!important;
+  flex-direction:row!important;
+  width:auto!important;
+  height:auto!important;
+  gap:6px;
+  z-index:5;
+}
+.dashboard-content .builder .viewer .canvas>.dimension-labels span{
+  display:inline-flex;
+  width:auto;
+  min-width:0;
+  white-space:nowrap;
+}
+.dashboard-content .builder .product-panel{
+  align-self:stretch;
+  min-width:0;
+  max-height:760px;
+  overflow:auto;
+}
+.dashboard-content .builder .product-panel .product-grid{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+@media(max-width:1180px){
+ .dashboard-content .builder>.builder-commandbar,
+ .dashboard-content .builder>.preset-strip{grid-column:1/-1!important}
+ .dashboard-content .builder .canvas{height:clamp(520px,62vw,680px);min-height:520px}
+ .dashboard-content .editor>.panel:first-child,
+ .dashboard-content .editor>.panel:last-child{align-self:stretch}
+}
+@media(max-width:760px){
+ .dashboard-content .builder>.builder-commandbar,
+ .dashboard-content .builder>.preset-strip{width:100%}
+ .dashboard-content .builder .canvas{height:470px;min-height:470px;max-height:470px}
+ .dashboard-content .builder .product-panel{max-height:none}
+}
